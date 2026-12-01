@@ -1,22 +1,43 @@
 import type {
   ThemeTokens,
+  ThemeTokenValue,
   TypographyPreset,
   TypographyPresets,
 } from "@tenphi/docs";
+
+/**
+ * Where borders are a `0.5px` hairline: screens of 2dppx and up, outside high
+ * contrast. The palette in `@tenphi/docs` steps the border colors further under
+ * the same state, and `index.test.ts` checks that the two match. It is written
+ * out here so the styling entry does not load the docs package.
+ */
+const HAIRLINE_STATE =
+  "@media(resolution >= 2dppx) & !(contrast=more | (@media(prefers-contrast: more) & :not([data-contrast])))";
+
+/**
+ * A site's tokens over Cookbook's defaults. A default can be a Tasty state
+ * map; a site's own value is always a single value.
+ */
+export interface ResolvedThemeTokens {
+  [name: `$${string}`]:
+    ThemeTokenValue | Record<string, ThemeTokenValue> | undefined;
+}
 
 export const DEFAULT_THEME_TOKENS = {
   $gap: "0.5rem",
   $radius: "8px",
   "$header-control-radius": "999px",
   "$card-radius": "16px",
-  "$border-width": "1px",
+  // A `0.5px` hairline on screens of 2dppx and up, `1px` on lower-density
+  // screens and in high contrast.
+  "$border-width": { "": "1px", [HAIRLINE_STATE]: "0.5px" },
   "$outline-width": "2px",
   "$outline-offset": "2px",
   "$layout-width": "87.5rem",
   "$content-width": "58rem",
   "$sidebar-width": "17.5rem",
   "$control-height": "2.5rem",
-} satisfies ThemeTokens;
+} satisfies ResolvedThemeTokens;
 
 const BODY_FONT =
   "'Onest Variable', Onest, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -105,7 +126,9 @@ function derivedPreset(
   };
 }
 
-export function resolveThemeTokens(tokens: ThemeTokens = {}): ThemeTokens {
+export function resolveThemeTokens(
+  tokens: ThemeTokens = {},
+): ResolvedThemeTokens {
   return { ...DEFAULT_THEME_TOKENS, ...tokens };
 }
 

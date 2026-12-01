@@ -1,16 +1,19 @@
 import {
   resolveColorTheme,
   type ThemeConfig,
-  type ThemeTokens,
   type TypographyPreset,
 } from "@tenphi/docs";
-import { resolveThemeTokens, resolveTypographyPresets } from "./defaults.js";
+import {
+  resolveThemeTokens,
+  resolveTypographyPresets,
+  type ResolvedThemeTokens,
+} from "./defaults.js";
 import { fontFamilies } from "./fonts.js";
 
 export interface ResolvedDocsTheme extends ReturnType<
   typeof resolveColorTheme
 > {
-  tokens: ThemeTokens;
+  tokens: ResolvedThemeTokens;
   presets: Record<string, TypographyPreset>;
 }
 

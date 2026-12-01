@@ -13,7 +13,9 @@ import {
   type ShadowColorDef,
   type GlazeColorValue,
   type GlazeTheme,
+  type GlazeTastyOptions,
   type RegularColorDef,
+  type RelativeValue,
 } from "@tenphi/glaze";
 import type {
   BrandConfig,
@@ -48,6 +50,34 @@ export interface ResolvedColorTheme {
   contrastChecks: ColorContrastCheck[];
   diagnostics: DocsDiagnostic[];
 }
+
+const DARK_STATE =
+  "theme=dark | (@media(prefers-color-scheme: dark) & :not([data-theme]))";
+const HIGH_CONTRAST_STATE =
+  "contrast=more | (@media(prefers-contrast: more) & :not([data-contrast]))";
+
+/**
+ * Where Cookbook draws borders as a `0.5px` hairline instead of `1px`. The
+ * default `$border-width` in `@tenphi/renderer` and the hairline border colors
+ * share this state.
+ *
+ * - At 2dppx and up, `0.5px` is a whole device pixel, so it renders crisp and
+ *   `1bw` math matches the drawn border.
+ * - Below 2dppx a browser rounds a `0.5px` border up to a whole device pixel
+ *   while `calc(1bw)` stays `0.5px`, so offsets built from `bw` would drift.
+ *   Borders stay `1px` there.
+ * - High contrast keeps `1px`: a thinner line is harder to see.
+ */
+export const HAIRLINE_STATE = `@media(resolution >= 2dppx) & !(${HIGH_CONTRAST_STATE})`;
+
+/**
+ * How much further a border color steps from its base where it is drawn as a
+ * hairline. The thinner line reads lighter, so the color takes a quarter more
+ * tone to keep the edge as visible. High contrast keeps its `1px` border and
+ * its own tone.
+ */
+const HAIRLINE_TONE_FACTOR = 1.25;
+const HAIRLINE_COLORS = ["border", "border-strong"] as const;
 
 /**
  * The site's colors as one Glaze theme, with every color Cookbook defines from
@@ -87,14 +117,14 @@ export function resolveColorTheme(theme: ThemeConfig = {}): ResolvedColorTheme {
   const outputOptions = { modes: { highContrast: true } } as const;
   const tastyOptions = {
     ...outputOptions,
-    states: {
-      dark: "theme=dark | (@media(prefers-color-scheme: dark) & :not([data-theme]))",
-      highContrast:
-        "contrast=more | (@media(prefers-contrast: more) & :not([data-contrast]))",
-    },
+    states: { dark: DARK_STATE, highContrast: HIGH_CONTRAST_STATE },
   } as const;
   const resolvedPalette = colorTheme.json(outputOptions);
   const colorTokens = colorTheme.tasty(tastyOptions);
+  // A site that sets its own `$border-width` gets that width everywhere, so
+  // its borders keep their regular colors.
+  if (theme.tokens?.["$border-width"] === undefined)
+    foldHairlineColors(colorTheme, definitions, colorTokens, tastyOptions);
   const colors = {
     surface: requiredJsonColor(resolvedPalette, "surface"),
     "surface-2": requiredJsonColor(resolvedPalette, "surface-2"),
@@ -422,6 +452,51 @@ function definePalette(theme: ThemeConfig): {
   }
   colorTheme.colors(definitions);
   return { colorTheme, definitions, normalTarget, highTarget };
+}
+
+/**
+ * Adds each border color's hairline variant under {@link HAIRLINE_STATE}, in
+ * light and dark. A child theme redefines the border colors with the stronger
+ * step, so the site's palette keeps no extra color names. A border declared
+ * without a relative tone, such as a literal color, keeps one color.
+ */
+function foldHairlineColors(
+  colorTheme: GlazeTheme,
+  definitions: ColorMap,
+  colorTokens: Record<string, Record<string, string>>,
+  options: GlazeTastyOptions,
+): void {
+  const hairlines: ColorMap = {};
+  for (const name of HAIRLINE_COLORS) {
+    const hairline = hairlineColor(definitions[name]);
+    if (hairline) hairlines[name] = hairline;
+  }
+  if (!Object.keys(hairlines).length) return;
+  const hairlineTokens = colorTheme
+    .extend({ colors: hairlines })
+    .tasty(options);
+  for (const name of Object.keys(hairlines)) {
+    const token = colorTokens[`#${name}`];
+    const { "": light, [DARK_STATE]: dark } = hairlineTokens[`#${name}`] ?? {};
+    if (!token || !light || !dark) continue;
+    colorTokens[`#${name}`] = {
+      ...token,
+      [HAIRLINE_STATE]: light,
+      [`${HAIRLINE_STATE} & ${DARK_STATE}`]: dark,
+    };
+  }
+}
+
+/** The color with its normal-contrast tone step scaled by {@link HAIRLINE_TONE_FACTOR}. */
+function hairlineColor(color: ColorDef | undefined): ColorDef | undefined {
+  if (!color || "type" in color) return undefined;
+  const [normal, highContrast] = Array.isArray(color.tone)
+    ? color.tone
+    : [color.tone, color.tone];
+  if (typeof normal !== "string" || !/^[+-]\d/.test(normal)) return undefined;
+  const scaled = Number(normal) * HAIRLINE_TONE_FACTOR;
+  const tone: RelativeValue = scaled < 0 ? `-${-scaled}` : `+${scaled}`;
+  return { ...color, tone: [tone, highContrast ?? tone] };
 }
 
 function mix(
