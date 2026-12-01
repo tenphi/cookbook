@@ -4,10 +4,32 @@ import {
   mergeDocsConfig,
   validateConfig,
 } from "../config/index.js";
-import { resolveColorTheme } from "./palette.js";
-import type { ThemePaletteConfig } from "../types.js";
+import { HAIRLINE_STATE, resolveColorTheme } from "./palette.js";
+import type { ThemeConfig, ThemePaletteConfig } from "../types.js";
 
 describe("shared Glaze palette graph", () => {
+  it("adds a hairline border color to borders stepped from their base", () => {
+    const hairlineStates = (theme: ThemeConfig) =>
+      Object.keys(resolveColorTheme(theme).colorTokens["#border"]!).filter(
+        (state) => state.startsWith(HAIRLINE_STATE),
+      ).length;
+    expect(hairlineStates({})).toBe(2);
+    expect(
+      hairlineStates({ palette: { border: { tone: ["-12", "-30"] } } }),
+    ).toBe(2);
+    // A literal or absolute border color has no step to scale.
+    expect(hairlineStates({ palette: { border: "#cccccc" } })).toBe(0);
+    expect(hairlineStates({ palette: { border: { tone: 85 } } })).toBe(0);
+    // A site that sets its own width draws it everywhere.
+    expect(hairlineStates({ tokens: { "$border-width": "2px" } })).toBe(0);
+
+    const regular = resolveColorTheme({
+      tokens: { "$border-width": "1px" },
+    }).colorTokens["#border"]!;
+    // The light, dark and high-contrast colors stay as they were.
+    expect(resolveColorTheme({}).colorTokens["#border"]).toMatchObject(regular);
+  });
+
   it("tints the dark syntax surface with the brand while keeping light code white", () => {
     const blue = resolveColorTheme({ brand: { from: "#315efb" } });
     const orange = resolveColorTheme({ brand: { from: "#d97706" } });

@@ -52,11 +52,13 @@ Local Markdown needs no lock update.
 Borders, dividers, and buttons look slightly different. Configuration needs
 changes only if `theme.styles` customizes `Tabs`, `Tab`, or `CodeGroup`.
 
-- **Borders.** `$border-width` defaults to `0.5px` in every appearance mode. A
-  screen with standard pixel density draws it as one device pixel. The
-  `border` and `border-strong` colors step about 25% further from the surface,
-  so the thinner lines keep their visual contrast. Custom styles that use
-  `border: true` or the `bw` unit follow the new width.
+- **Borders.** On screens of 2dppx and up, such as Retina displays,
+  `$border-width` defaults to a `0.5px` hairline, and the `border` and
+  `border-strong` colors step a quarter further from the surface, so the
+  thinner lines stay as visible. Lower-density screens and high contrast keep
+  `1px` borders and the earlier colors. Custom styles that use `border: true`
+  or the `bw` unit follow the width that is drawn; size anything that sits
+  against a border with `bw`, not a literal `1px`.
 - **Button shadows.** Outline and primary buttons get a soft resting shadow
   from the new `$button-shadow` and `$button-primary-shadow` tokens. The
   outline shadow uses the `shadow` color. The primary one uses the new
@@ -64,9 +66,8 @@ changes only if `theme.styles` customizes `Tabs`, `Tab`, or `CodeGroup`.
   `shadow` in light and lighter in dark. Both stay transparent in high
   contrast.
 - **The previous look.** Set `"$border-width": "1px"` and both shadow tokens
-  to `"none"` in `theme.tokens`. In `theme.palette`, set
-  `border: { base: "surface", tone: ["-9", "-22"], saturation: 0.12 }` and
-  `"border-strong": { base: "surface", tone: ["-20", "-38"], saturation: 0.12 }`.
+  to `"none"` in `theme.tokens`. With a set width, borders keep the earlier
+  colors on every screen.
 - **Table header corners.** `MarkdownTable.HeaderCell` rounds only the outer
   corners of the header row, with `borderStartStartRadius` on the first cell
   and `borderStartEndRadius` on the last, so adjacent header cells no longer
