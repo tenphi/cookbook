@@ -10,6 +10,12 @@ import { resolveDocsTheme } from "./index.js";
 import { tastyTokens } from "./tasty-config.js";
 import validationConfig from "../tasty.config.js";
 
+const DARK_STATE =
+  "theme=dark | (@media(prefers-color-scheme: dark) & :not([data-theme]))";
+const HIGH_CONTRAST_STATE =
+  "contrast=more | (@media(prefers-contrast: more) & :not([data-contrast]))";
+const HAIRLINE_STATE = `@media(resolution >= 2dppx) & !(${HIGH_CONTRAST_STATE})`;
+
 describe("Glaze theme adapter", () => {
   it("registers specialized typography and keeps it linked to customized base roles", () => {
     const theme = resolveDocsTheme({
@@ -368,7 +374,8 @@ describe("Glaze theme adapter", () => {
     for (const [name, states] of Object.entries(tokens).filter(([name]) =>
       name.startsWith("#"),
     )) {
-      const colorStates = states as Record<string, string>;
+      // The hairline arms of the border colors have their own test.
+      const colorStates = schemeStates(states);
       expect(name).not.toBe("#current");
       expect(Object.keys(colorStates)).toHaveLength(4);
       expect(Object.values(colorStates)).toEqual(
@@ -393,7 +400,7 @@ describe("Glaze theme adapter", () => {
         ]),
       );
     }
-    const borderStates = tokens["#border"] as Record<string, string>;
+    const borderStates = schemeStates(tokens["#border"]);
     const lightHighContrast = Object.keys(borderStates).find(
       (state) =>
         state.includes("contrast=more") && !state.includes("theme=dark"),
@@ -415,7 +422,7 @@ describe("Glaze theme adapter", () => {
     );
     const brandStates = tokens["#accent-surface"] as Record<string, string>;
     for (const tokenName of ["#border", "#border-strong"] as const) {
-      const borderRoleStates = tokens[tokenName] as Record<string, string>;
+      const borderRoleStates = schemeStates(tokens[tokenName]);
       for (const [state, border] of Object.entries(borderRoleStates)) {
         const brandColor = brandStates[state];
         expect(brandColor).toBeDefined();
@@ -573,6 +580,62 @@ describe("Glaze theme adapter", () => {
     expect(tokens["$project-space"]).toBe("3rem");
   });
 
+  it("draws borders as a hairline on dense screens, outside high contrast", () => {
+    const dark = DARK_STATE;
+    const hairlineDark = `${HAIRLINE_STATE} & ${dark}`;
+    const theme = resolveDocsTheme();
+    const tokens = tastyTokens(theme);
+    // The renderer's width and the palette's border colors are written in two
+    // packages: both must use this same state.
+    expect(tokens["$border-width"]).toEqual({
+      "": "1px",
+      [HAIRLINE_STATE]: "0.5px",
+    });
+    const surface = tokens["#surface"] as Record<string, string>;
+    for (const name of ["#border", "#border-strong"] as const) {
+      const border = tokens[name] as Record<string, string>;
+      expect(Object.keys(border)).toEqual([
+        "",
+        dark,
+        HIGH_CONTRAST_STATE,
+        `${dark} & ${HIGH_CONTRAST_STATE}`,
+        HAIRLINE_STATE,
+        hairlineDark,
+      ]);
+      // A quarter more tone reads as about a quarter more contrast in light
+      // and dark: a thin line that stays as visible, not a darker one.
+      for (const [regular, hairline, base] of [
+        [border[""], border[HAIRLINE_STATE], surface[""]],
+        [border[dark], border[hairlineDark], surface[dark]],
+      ]) {
+        const contrast = (color = "") =>
+          contrastRatioFromLuminance(
+            readingLuminance(color),
+            readingLuminance(base ?? ""),
+          ) - 1;
+        const gain = contrast(hairline) / contrast(regular);
+        expect(gain, name).toBeGreaterThan(1.15);
+        expect(gain, name).toBeLessThan(1.45);
+      }
+    }
+    const withHairline = Object.keys(tokens).filter((name) =>
+      Object.keys(tokens[name] as object).includes(HAIRLINE_STATE),
+    );
+    expect(withHairline.sort()).toEqual([
+      "#border",
+      "#border-strong",
+      "$border-width",
+    ]);
+
+    // A site's own width is drawn everywhere, with the regular border colors.
+    const fixed = tastyTokens(
+      resolveDocsTheme({ tokens: { "$border-width": "1px" } }),
+    );
+    expect(fixed["$border-width"]).toBe("1px");
+    expect(Object.keys(fixed["#border"] as object)).toHaveLength(4);
+    expect(Object.keys(fixed["#border-strong"] as object)).toHaveLength(4);
+  });
+
   it("applies font roles before explicit preset overrides", () => {
     const theme = resolveDocsTheme({
       fonts: {
@@ -614,6 +677,15 @@ describe("Glaze theme adapter", () => {
     );
   });
 });
+
+/** A color token's light, dark and high-contrast states, without its hairline arms. */
+function schemeStates(states: unknown): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(states as Record<string, string>).filter(
+      ([state]) => !state.startsWith(HAIRLINE_STATE),
+    ),
+  );
+}
 
 function colorSaturation(color: string): number {
   return variantToOkhsl(

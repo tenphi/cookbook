@@ -566,7 +566,6 @@ theme: {
   tokens: {
     "$radius": "8px",
     "$card-radius": "16px",
-    "$border-width": "1px",
     "$layout-width": "87.5rem",
     "$content-width": "58rem",
     "$sidebar-width": "17.5rem"
