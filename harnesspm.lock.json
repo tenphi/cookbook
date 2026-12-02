@@ -16,9 +16,9 @@
       "integrity": "sha512-Euak2FqbV75xW8eh0U7SD+LmlOGjyehFTNNC/CXZP97N3/yW645LwKq8+ce7C4hvRxMr/F9jH5h43QYTjQ0ARw=="
     },
     "@tenphi/glaze": {
-      "version": "3.2.0",
+      "version": "3.3.0",
       "plugin": "glaze",
-      "integrity": "sha512-KcI9hpEeBQtf5Yy93KwQ+APrPPO3a8/HHXSVeRmuqCLhAo1SSjVBpZX5HGzDFPczAwqCbu9/fWYjxVVLY658dQ=="
+      "integrity": "sha512-PS6uBTQ+nJX5ZIt1c8h28OE0lAxh20mxJo5wm+n7IdWPu//5GEqIOzkOiK97pw0CZHXS5ciykJSqGUHqtMZ8NQ=="
     },
     "@tenphi/tasty": {
       "version": "3.19.2",
@@ -33,23 +33,27 @@
     },
     "glaze:docs": {
       "kind": "docs",
-      "hash": "01faa2a9664b0f07"
+      "hash": "4aba279433ee03a7"
     },
     "glaze:rules/colors": {
       "kind": "rules",
-      "hash": "37bd08b6bb8840c4"
+      "hash": "048bd842b1a3ccd4"
+    },
+    "glaze:scripts/audit": {
+      "kind": "scripts",
+      "hash": "76c8bd4f3a932cbe"
     },
     "glaze:scripts/color": {
       "kind": "scripts",
-      "hash": "83a0a05025c783ae"
+      "hash": "123bd7c4f7267ef4"
     },
     "glaze:scripts/contrast": {
       "kind": "scripts",
-      "hash": "0f19c41b5b03c811"
+      "hash": "69eeb42b1f80d1ee"
     },
     "glaze:scripts/inspect": {
       "kind": "scripts",
-      "hash": "b01aa78b18b19580"
+      "hash": "e3de51c647c2eb7b"
     },
     "glaze:skills/glaze-theme": {
       "kind": "skills",
