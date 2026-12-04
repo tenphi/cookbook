@@ -1,5 +1,17 @@
 # @tenphi/cookbook
 
+## 0.34.3
+
+### Patch Changes
+
+- [#222](https://github.com/tenphi/cookbook/pull/222) [`ca30c07`](https://github.com/tenphi/cookbook/commit/ca30c07acb6038c81c568d06da463667f86e493c) Thanks [@tenphi](https://github.com/tenphi)! - Update Glaze to 3.3.0 for documentation theme generation.
+
+- [#224](https://github.com/tenphi/cookbook/pull/224) [`9099932`](https://github.com/tenphi/cookbook/commit/909993297f4baf1da4b5d0afb0efe1bad889f10e) Thanks [@tenphi](https://github.com/tenphi)! - Update Glaze to 3.4.0 for documentation theme generation.
+
+- Updated dependencies [[`ca30c07`](https://github.com/tenphi/cookbook/commit/ca30c07acb6038c81c568d06da463667f86e493c), [`9099932`](https://github.com/tenphi/cookbook/commit/909993297f4baf1da4b5d0afb0efe1bad889f10e)]:
+  - @tenphi/docs@0.34.3
+  - @tenphi/renderer@0.34.3
+
 ## 0.34.2
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @tenphi/create-cookbook
 
+## 0.34.3
+
+### Patch Changes
+
+- Updated dependencies [[`ca30c07`](https://github.com/tenphi/cookbook/commit/ca30c07acb6038c81c568d06da463667f86e493c), [`9099932`](https://github.com/tenphi/cookbook/commit/909993297f4baf1da4b5d0afb0efe1bad889f10e)]:
+  - @tenphi/docs@0.34.3
+
 ## 0.34.2
 
 ### Patch Changes
