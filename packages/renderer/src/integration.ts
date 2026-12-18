@@ -6,7 +6,7 @@ import {
 import { resolveSiteLogo, type SiteLogoSet } from "./site-logo.js";
 import { assertTastyOutput } from "./output-styles.js";
 import { adaptPagefindUI } from "./pagefind-adapter.js";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import {
   cp,
   mkdir,
@@ -513,6 +513,22 @@ function configuredCookbook(options: CookbookOptions): AstroIntegration {
                   if (this.environment.config.consumer === "server") return;
                   for (const id of this.getModuleIds())
                     if (isStylingRuntime(id)) this.error(stylingRuntimeError);
+                },
+              },
+              {
+                // A server build bundles React for every page it renders, so
+                // each importer must reach the same file: on Windows with pnpm,
+                // Tasty's and React DOM's `react` could resolve to two spellings
+                // of one path, two module instances, and hooks then fail.
+                name: "cookbook-server-react",
+                enforce: "pre",
+                apply: "build",
+                resolveId(id) {
+                  if (
+                    this.environment.config.consumer === "server" &&
+                    /^react(?:-dom)?(?:\/|$)/.test(id)
+                  )
+                    return realpathSync.native(packageRequire.resolve(id));
                 },
               },
               {
