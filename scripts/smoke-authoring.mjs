@@ -327,10 +327,11 @@ try {
   );
   config.tableOfContents = { mobile: true };
   await writeConfig();
-  // Doctor names the page, the fence's line and the included file.
+  // Doctor names the page, the line in the file (frontmatter included) and
+  // the included file, and reports a heading ID block that lists no IDs.
   await writeFile(
     join(fixture, "docs/broken.md"),
-    '# Broken\n\n```ts file="./examples/Field.tsx" region="focus"\n```\n',
+    '---\ntitle: Broken\n---\n# Broken\n\n```ts file="./examples/Field.tsx" region="focus"\n```\n\n## Setup {#set up}\n',
   );
   const doctor = await promisify(execFile)(
     process.execPath,
@@ -342,7 +343,13 @@ try {
   );
   assert.ok(
     doctor.includes(
-      "ERROR DOCS_CODE_REGION_NOT_FOUND docs/broken.md:3: Code file ./examples/Field.tsx: no region is named focus; regions: hover.",
+      "ERROR DOCS_CODE_REGION_NOT_FOUND docs/broken.md:6: Code file ./examples/Field.tsx: no region is named focus; regions: hover.",
+    ),
+    doctor,
+  );
+  assert.ok(
+    doctor.includes(
+      'ERROR DOCS_HEADING_ID_INVALID docs/broken.md:9: Heading ID block {#set up} must list IDs as #id, using letters, digits, "-" and "_".',
     ),
     doctor,
   );

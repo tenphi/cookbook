@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parseMarkdown, serializeMarkdown, splitHeadingIds } from "./index.js";
+import {
+  parseMarkdown,
+  readHeadingIdsMarker,
+  serializeMarkdown,
+} from "./index.js";
 
 describe("Markdown metadata", () => {
   it("uses GitHub-compatible duplicate slugs and infers prose descriptions", () => {
@@ -108,9 +112,11 @@ describe("Markdown metadata", () => {
   });
 
   it("writes IDs back only for the renderer, escaped for MDX", () => {
-    const markdown = parseMarkdown("## Value {#value #old}\n\n## Plain\n");
+    const markdown = parseMarkdown(
+      "## Value {#value #old_value}\n\n## Plain\n",
+    );
     expect(serializeMarkdown(markdown.ast, { headingIds: true })).toBe(
-      "## Value {#value #old}\n\n## Plain\n",
+      "## Value {#value #old%5Fvalue}\n\n## Plain\n",
     );
     expect(serializeMarkdown(markdown.ast)).toBe("## Value\n\n## Plain\n");
     const mdx = parseMarkdown("## Value {#value}\n", { mdx: true });
@@ -119,16 +125,46 @@ describe("Markdown metadata", () => {
     );
   });
 
-  it("splits rendered heading text for the renderer", () => {
-    expect(splitHeadingIds("Value {#value #old}")).toEqual({
+  it("reads the written-back block from rendered heading text", () => {
+    expect(readHeadingIdsMarker("Value {#value #input%2D%2Doutput}")).toEqual({
       text: "Value",
-      ids: ["value", "old"],
+      ids: ["value", "input--output"],
     });
-    expect(splitHeadingIds("{#only}")).toEqual({ text: "", ids: ["only"] });
-    expect(splitHeadingIds("Set {x}")).toEqual({ text: "Set {x}" });
-    expect(splitHeadingIds("Bad {#a b}")).toEqual({
-      text: "Bad {#a b}",
-      invalid: "{#a b}",
+    expect(readHeadingIdsMarker("{#%5F%5Finit%5F%5F}")).toEqual({
+      text: "",
+      ids: ["__init__"],
     });
+    expect(readHeadingIdsMarker("Set {x}")).toEqual({ text: "Set {x}" });
+    expect(readHeadingIdsMarker("Bad {#a b}")).toEqual({ text: "Bad {#a b}" });
+  });
+
+  it("keeps punctuation in IDs from becoming emphasis", () => {
+    const parsed = parseMarkdown("## Initialize {#init #__init__}\n");
+    expect(parsed.headings).toEqual([
+      expect.objectContaining({
+        text: "Initialize",
+        slug: "init",
+        aliases: ["__init__"],
+      }),
+    ]);
+    expect(
+      parseMarkdown("## Bad {#*a*}\n").invalidHeadingIds?.[0]?.marker,
+    ).toBe("{#*a*}");
+  });
+
+  it.each([
+    [
+      "an indented heading in a component",
+      "<div>\n    ## Inside {#inside}\n</div>",
+    ],
+    ["a blockquote", "> ## Inside {#inside}"],
+    ["a list item", "- ## Inside {#inside}"],
+    ["a setext heading", "Inside {#inside}\n---"],
+    ["closing hashes", "## Inside {#inside} ##"],
+  ])("reads an MDX heading ID in %s", (_name, body) => {
+    const parsed = parseMarkdown(`${body}\n`, { mdx: true });
+    expect(parsed.headings).toEqual([
+      expect.objectContaining({ text: "Inside", slug: "inside" }),
+    ]);
   });
 });

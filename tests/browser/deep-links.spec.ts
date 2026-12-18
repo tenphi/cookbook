@@ -63,6 +63,28 @@ test("an old link clicked on the page follows the moved section", async ({
   await expect(page).toHaveURL(/\/deep-links\/$/);
 });
 
+test("an old link on the page follows the moved section once the router loaded", async ({
+  page,
+}) => {
+  await page.goto(`${site}/deep-links/`);
+  // Load the router first, as a reader's pointer would.
+  await page
+    .getByRole("navigation", { name: "Primary" })
+    .getByRole("link", { name: "Guide" })
+    .hover();
+  await page.waitForFunction(() =>
+    performance
+      .getEntriesByType("resource")
+      .some((entry) => entry.name.includes("navigation-router")),
+  );
+  await page
+    .getByRole("link", { name: "An old link this build cannot rewrite" })
+    .click();
+  await expect(page).toHaveURL(/\/guide\/#update-the-site$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/deep-links\/$/);
+});
+
 test("client navigation to a moved section follows it", async ({ page }) => {
   await page.goto(`${site}/contents/`);
   // Load the router first, as a reader's pointer would.

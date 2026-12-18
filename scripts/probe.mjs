@@ -17,7 +17,8 @@ import { extname, join, resolve, sep } from "node:path";
 import { URL, pathToFileURL } from "node:url";
 import { parseArgs, promisify } from "node:util";
 
-const usage = `Usage: pnpm probe [page.md|page.mdx|-] [options]
+const usage =
+  `Usage: pnpm probe [page.md|page.mdx|-] [options]
 
 Builds a throwaway Cookbook site whose docs/index page is the snippet (a file,
 or stdin), then prints the graph diagnostics, the rendered content HTML and the
@@ -25,7 +26,9 @@ page's exported Markdown. Run \`pnpm build\` first: the probe uses the built pac
 
 Options:
   --mdx                 Read stdin as MDX (a file's extension decides otherwise)
-  --files <dir>         Copy a folder into docs/ first (examples, extra pages)
+  --files <dir>         Copy a folder into docs/ first (examples, extra pages);
+                        stdin is then read only when the page is ` -
+  `
   --config <json>       Merge into docs.config, e.g. '{"redirects":{"/a":"/b"}}'
   --route <route>       Page to inspect (default /)
   --only <parts>        Comma list of diagnostics, html, markdown (default all)
@@ -100,7 +103,9 @@ let mdx = Boolean(values.mdx);
 if (input && input !== "-") {
   snippet = await readFile(resolve(input), "utf8");
   mdx = extname(input).toLowerCase() === ".mdx";
-} else if (!process.stdin.isTTY) {
+} else if (input === "-" || (!values.files && !process.stdin.isTTY)) {
+  // With --files, stdin is read only for an explicit `-`: an agent's shell
+  // has no terminal, and an empty read would replace the folder's index page.
   snippet = await readStream(process.stdin);
 }
 if (snippet === undefined && !values.files)

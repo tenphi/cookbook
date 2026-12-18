@@ -749,7 +749,24 @@ async function readEntry(
   validateFrontmatter(frontmatter, source.sourcePath, diagnostics);
   if (diagnostics.length > diagnosticCount) return undefined;
   const mdx = extname(source.sourcePath).toLowerCase() === ".mdx";
-  const parsed = parseMarkdown(parsedMatter.content, { mdx });
+  // Blank lines in place of the frontmatter keep every position, and so every
+  // diagnostic's line, the line in the file.
+  const body = "\n".repeat(parsedMatter.lines) + parsedMatter.content;
+  let parsed: ReturnType<typeof parseMarkdown>;
+  try {
+    parsed = parseMarkdown(body, { mdx });
+  } catch (error) {
+    const place = error as { line?: number; place?: { line?: number } };
+    const line = place.line ?? place.place?.line;
+    diagnostics.push({
+      code: "DOCS_MARKDOWN_INVALID",
+      severity: "error",
+      message: `Could not parse ${mdx ? "MDX" : "Markdown"}: ${errorMessage(error)}.`,
+      file: source.sourcePath,
+      ...(line ? { line } : {}),
+    });
+    return undefined;
+  }
   const route = normalizeRoute(
     frontmatter.slug !== undefined
       ? `${source.routeBase ?? ""}/${frontmatter.slug}`
@@ -770,7 +787,7 @@ async function readEntry(
       message: `Heading ID block ${issue.marker} must list IDs as #id, using letters, digits, "-" and "_".`,
       file: source.sourcePath,
       ...(issue.line ? { line: issue.line } : {}),
-      hint: "Write the canonical ID first and old IDs after it: {#new-id #old-id}.",
+      hint: "Write the canonical ID first and old IDs after it: {#new-id #old-id}. To show the braces as text, put them in inline code.",
     });
   }
   const idOwners = new Map<string, DocsHeading>();
@@ -1801,12 +1818,14 @@ class OutsideRootError extends Error {
 function parseFrontmatter(source: string): {
   data: DocsFrontmatter;
   content: string;
+  /** Lines the frontmatter takes, so diagnostics can name the file's lines. */
+  lines: number;
 } {
   const match =
     /^(?:\uFEFF)?---[\t ]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[\t ]*(?:\r?\n|$)/.exec(
       source,
     );
-  if (!match) return { data: {}, content: source };
+  if (!match) return { data: {}, content: source, lines: 0 };
   const value = parseYaml(match[1] ?? "");
   if (value !== null && !isPlainRecord(value)) {
     throw new Error("Markdown frontmatter must be a YAML object.");
@@ -1818,7 +1837,11 @@ function parseFrontmatter(source: string): {
   ) {
     data.lastUpdated = new Date(data.lastUpdated);
   }
-  return { data, content: source.slice(match[0].length) };
+  return {
+    data,
+    content: source.slice(match[0].length),
+    lines: match[0].split("\n").length - 1,
+  };
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {

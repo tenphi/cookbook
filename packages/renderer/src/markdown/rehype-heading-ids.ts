@@ -1,4 +1,4 @@
-import { splitHeadingIds } from "@tenphi/docs/markdown";
+import { readHeadingIdsMarker } from "@tenphi/docs/markdown";
 
 type HastNode = {
   type: string;
@@ -50,7 +50,7 @@ function headingWithIds(node: HastNode): HastNode | undefined {
   const children = node.children ?? [];
   const last = children.at(-1);
   if (last?.type !== "text" || !last.value) return;
-  const { text, ids } = splitHeadingIds(last.value);
+  const { text, ids } = readHeadingIdsMarker(last.value);
   if (!ids) return;
   const [id, ...aliases] = ids;
   const rest = text.replace(/[ \t]+$/, "");

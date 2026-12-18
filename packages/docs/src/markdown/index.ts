@@ -26,18 +26,16 @@ export interface ParsedMarkdown {
 }
 
 /** An explicit heading ID: letters, marks, digits, `-` and `_`, as slugs use. */
-export const HEADING_ID_PATTERN = /^[\p{L}\p{M}\p{N}_-]+$/u;
+const HEADING_ID_PATTERN = /^[\p{L}\p{M}\p{N}_-]+$/u;
 // `## Title {#id #old-id}` at the end of the heading's text.
 const HEADING_ID_BLOCK = /(?:^|[ \t]+)\{[ \t]*(#[^{}\n]*?)[ \t]*\}[ \t]*$/;
-const ATX_HEADING_ID_BLOCK =
-  /^( {0,3}#{1,6}[ \t].*?[ \t])\{([ \t]*#[^{}\n]*)\}([ \t]*\r?)$/;
 
 /**
  * Split a heading ID block's content (`#id #old-id`) into IDs. The first is the
  * heading's canonical ID; the rest keep legacy links working. Returns undefined
  * when a token is not `#` followed by a valid ID.
  */
-export function parseHeadingIds(content: string): string[] | undefined {
+function parseHeadingIds(content: string): string[] | undefined {
   const ids = content
     .trim()
     .split(/\s+/)
@@ -46,10 +44,9 @@ export function parseHeadingIds(content: string): string[] | undefined {
 }
 
 /**
- * Remove a trailing `{#id #old-id}` block from rendered heading text. Shared
- * with the renderer, which applies the IDs the graph wrote back.
+ * Remove a trailing `{#id #old-id}` block from a parsed heading's text.
  */
-export function splitHeadingIds(text: string): {
+function splitHeadingIds(text: string): {
   text: string;
   ids?: string[];
   invalid?: string;
@@ -61,27 +58,76 @@ export function splitHeadingIds(text: string): {
   return ids ? { text: rest, ids } : { text, invalid: match[0].trim() };
 }
 
-/** The block the graph writes back for the renderer, escaped for MDX. */
-export function headingIdsMarker(ids: string[], mdx: boolean): string {
-  const block = ids.map((id) => `#${id}`).join(" ");
+/**
+ * The block the graph writes back for the renderer, escaped for MDX. It spells
+ * `_` and runs of `-` as `%5F` and `%2D`, so smart punctuation (`--` to a dash)
+ * and emphasis (`__init__`) cannot change an ID before the renderer reads it.
+ */
+function headingIdsMarker(ids: string[], mdx: boolean): string {
+  const block = ids
+    .map(
+      (id) =>
+        `#${id
+          .replace(/_/g, "%5F")
+          .replace(/-{2,}/g, (run) => "%2D".repeat(run.length))}`,
+    )
+    .join(" ");
   return mdx ? `\\{${block}\\}` : `{${block}}`;
 }
 
-// MDX reads `{` as an expression, so `{#id}` is a syntax error there. Escape a
-// trailing ID block on ATX heading lines outside fenced code before parsing.
-function escapeMdxHeadingIds(body: string): string {
+/**
+ * Remove the block the graph wrote back with {@link headingIdsMarker} from
+ * rendered heading text, and return its IDs.
+ */
+export function readHeadingIdsMarker(text: string): {
+  text: string;
+  ids?: string[];
+} {
+  const match = HEADING_ID_BLOCK.exec(text);
+  const ids =
+    match &&
+    parseHeadingIds(match[1]!.replace(/%2D/g, "-").replace(/%5F/g, "_"));
+  return ids ? { text: text.slice(0, match.index), ids } : { text };
+}
+
+// A heading line: ATX, possibly in a blockquote or list item, with optional
+// closing hashes after the block, or the text line of a setext heading. MDX
+// has no indented code, so its headings may sit at any indentation.
+const HEADING_PREFIX = {
+  md: String.raw`(?: {0,3}(?:>|[-*+]|\d{1,9}[.)])[ \t]?)*[ ]{0,3}`,
+  mdx: String.raw`(?:[ \t]*(?:>|[-*+]|\d{1,9}[.)])[ \t]?)*[ \t]*`,
+};
+const headingLine = (prefix: string) =>
+  new RegExp(
+    String.raw`^(${prefix}#{1,6}[ \t].*?[ \t])\{([ \t]*#[^{}\n]*)\}([ \t]+#+)?([ \t]*\r?)$`,
+  );
+const HEADING_LINE = {
+  md: headingLine(HEADING_PREFIX.md),
+  mdx: headingLine(HEADING_PREFIX.mdx),
+};
+const SETEXT_TEXT = /^(.*?[ \t])\{([ \t]*#[^{}\n]*)\}([ \t]*\r?)$/;
+const SETEXT_UNDERLINE = /^[ \t]*(?:>[ \t]?)*[ \t]*(?:=+|-+)[ \t]*\r?$/;
+
+/**
+ * Escape a heading's trailing ID block before parsing, outside fenced code:
+ * its punctuation, so `{#init #__init__}` is not emphasis, and its braces,
+ * which MDX would read as an expression.
+ */
+function escapeHeadingIds(body: string, mdx: boolean): string {
+  const escape = (content: string) =>
+    content.replace(/[!-"$-/:-@[-`{-~]/g, "\\$&");
+  const lines = body.split("\n");
+  const prefix = mdx ? HEADING_PREFIX.mdx : HEADING_PREFIX.md;
+  const heading = mdx ? HEADING_LINE.mdx : HEADING_LINE.md;
+  const fenceOpen = new RegExp(`^${prefix}(\`{3,}|~{3,})`);
+  const fenceClose = new RegExp(`^${prefix}(\`{3,}|~{3,})[ \\t]*\\r?$`);
   let fence: string | undefined;
-  return body
-    .split("\n")
-    .map((line) => {
-      const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+  return lines
+    .map((line, index) => {
+      const marker = fenceOpen.exec(line)?.[1];
       if (fence) {
-        if (
-          marker &&
-          marker[0] === fence[0] &&
-          marker.length >= fence.length &&
-          /^ {0,3}[`~]+[ \t]*\r?$/.test(line)
-        )
+        const close = fenceClose.exec(line)?.[1];
+        if (close && close[0] === fence[0] && close.length >= fence.length)
           fence = undefined;
         return line;
       }
@@ -89,7 +135,13 @@ function escapeMdxHeadingIds(body: string): string {
         fence = marker;
         return line;
       }
-      return line.replace(ATX_HEADING_ID_BLOCK, "$1\\{$2\\}$3");
+      const atx = heading.exec(line);
+      if (atx)
+        return `${atx[1]}\\{${escape(atx[2]!)}\\}${atx[3] ?? ""}${atx[4]}`;
+      const setext = SETEXT_TEXT.exec(line);
+      if (setext && SETEXT_UNDERLINE.test(lines[index + 1] ?? ""))
+        return `${setext[1]}\\{${escape(setext[2]!)}\\}${setext[3]}`;
+      return line;
     })
     .join("\n");
 }
@@ -98,7 +150,7 @@ export function parseMarkdown(
   body: string,
   options: { mdx?: boolean } = {},
 ): ParsedMarkdown {
-  const ast = fromMarkdown(options.mdx ? escapeMdxHeadingIds(body) : body, {
+  const ast = fromMarkdown(escapeHeadingIds(body, Boolean(options.mdx)), {
     extensions: [gfm(), ...(options.mdx ? [mdxjs()] : [])],
     mdastExtensions: [
       gfmFromMarkdown(),
@@ -271,10 +323,7 @@ export function childrenOf(ast: Root): Content[] {
 }
 
 export {
-  extractCodeRegion,
   fenceLineMarks,
-  fenceLineRange,
   fenceMetaTokens,
-  type CodeRegionError,
   type FenceMetaToken,
 } from "./code-fence.js";
