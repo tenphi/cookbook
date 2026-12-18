@@ -619,7 +619,7 @@ export const COOKBOOK_COMPONENT_SUB_ELEMENTS = {
   Card: ["Heading2", "Heading3", "Paragraph", "Body"],
   CardGrid: ["Card"],
   Callout: ["Title", "Body"],
-  MovedSection: [],
+  MovedSection: ["Title", "Body"],
   CodeGroup: ["Caption", "MarkdownCodeBlock", "Pre", "Code"],
   Tab: ["Heading", "HiddenHeading", "Body"],
   MobileTableOfContents: [
@@ -794,6 +794,11 @@ export const COOKBOOK_COMPONENT_SUB_ELEMENTS = {
     "CodeTabs",
   ],
   CodeTabs: [
+    "List",
+    "Tab",
+    "Button",
+    "SelectedButton",
+    "FocusedButton",
     "CopyButton",
     "CopyIcon",
     "CodePanel",

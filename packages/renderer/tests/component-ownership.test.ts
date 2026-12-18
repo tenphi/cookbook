@@ -39,7 +39,15 @@ const globalOwners = new Set([
 
 // Inspect the authoring boundary without executing styling outside a page collector.
 function inventory(source: string) {
-  const surfaces: { name: string; global: boolean; parts: string[] }[] = [];
+  const surfaces: {
+    name: string;
+    global: boolean;
+    parts: string[];
+    // The exported binding and, for extendComponent, the base it extends:
+    // an extension's tree holds its base's parts too.
+    binding?: string;
+    base?: string;
+  }[] = [];
   const failures: string[] = [];
   const messages = new Linter().verify(
     source,
@@ -129,6 +137,14 @@ function inventory(source: string) {
                           name: node.arguments[0].value,
                           global: false,
                           parts: parts(styles),
+                          binding:
+                            node.parent.type === "VariableDeclarator"
+                              ? node.parent.id.name
+                              : undefined,
+                          base:
+                            node.callee.name === "extendComponent"
+                              ? node.arguments[1].name
+                              : undefined,
                         });
                       }
                       if (
@@ -298,20 +314,36 @@ export const Root = defineComponent("Hero", { styles: {
 
   it("registers the complete public anatomy once, in component-owned modules", () => {
     const actual = [];
+    const found: (ReturnType<typeof inventory>["surfaces"][number] & {
+      file: string;
+    })[] = [];
     for (const [file, source] of sources) {
       expect(source, file).not.toContain("@media(prefers-color-scheme:");
       expect(source, file).not.toContain("customizeComponent");
       const { surfaces, failures } = inventory(source);
       expect(failures, file).toEqual([]);
-      for (const surface of surfaces) {
-        const name =
-          surface.name as keyof typeof COOKBOOK_COMPONENT_SUB_ELEMENTS;
-        expect(surface.parts, `${file}: ${name}`).toEqual(
-          [...COOKBOOK_COMPONENT_SUB_ELEMENTS[name]].sort(),
-        );
-        expect(surface.global, name).toBe(globalOwners.has(name));
-        actual.push(name);
-      }
+      found.push(...surfaces.map((surface) => ({ ...surface, file })));
+    }
+    const byBinding = new Map(
+      found.flatMap((surface) =>
+        surface.binding ? [[surface.binding, surface] as const] : [],
+      ),
+    );
+    const allParts = (surface: (typeof found)[number]): string[] => {
+      const base = surface.base ? byBinding.get(surface.base) : undefined;
+      if (surface.base && !base)
+        throw new Error(`${surface.file}: unknown base ${surface.base}`);
+      return [
+        ...new Set([...(base ? allParts(base) : []), ...surface.parts]),
+      ].sort();
+    };
+    for (const surface of found) {
+      const name = surface.name as keyof typeof COOKBOOK_COMPONENT_SUB_ELEMENTS;
+      expect(allParts(surface), `${surface.file}: ${name}`).toEqual(
+        [...COOKBOOK_COMPONENT_SUB_ELEMENTS[name]].sort(),
+      );
+      expect(surface.global, name).toBe(globalOwners.has(name));
+      actual.push(name);
     }
     expect(actual.sort()).toEqual([...COOKBOOK_COMPONENT_NAMES].sort());
   });

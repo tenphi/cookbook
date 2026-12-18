@@ -144,9 +144,9 @@ it stays complete when a surface changes.
 - `Card`: `Heading2`, `Heading3`, `Paragraph`, `Body`
 - `CardGrid`: `Card`
 - `Callout`: `Title`, `Body`
-- `MovedSection`: None
+- `MovedSection`: `Title`, `Body`
 - `CodeGroup`: `Caption`, `MarkdownCodeBlock`, `Pre`, `Code`
-- `CodeTabs`: `CopyButton`, `CopyIcon`, `CodePanel`, `Label`, `Code`, `Disclosure`, `Summary`
+- `CodeTabs`: `List`, `Tab`, `Button`, `SelectedButton`, `FocusedButton`, `CopyButton`, `CopyIcon`, `CodePanel`, `Label`, `Code`, `Disclosure`, `Summary`
 - `Tab`: `Heading`, `HiddenHeading`, `Body`
 - `Tabs`: `List`, `Tab`, `Button`, `SelectedButton`, `FocusedButton`
 - `Steps`: `Item`, `Marker`
