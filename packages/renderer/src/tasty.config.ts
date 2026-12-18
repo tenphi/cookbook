@@ -61,6 +61,7 @@ export default {
     "#accent-surface-2-subtle",
     "#focus",
     "#shadow",
+    "#accent-shadow",
     "#overlay",
     "#syntax-bg",
     "#syntax-text",

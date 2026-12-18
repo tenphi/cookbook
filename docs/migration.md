@@ -58,8 +58,11 @@ changes are required.
   so the thinner lines keep their visual contrast. Custom styles that use
   `border: true` or the `bw` unit follow the new width.
 - **Button shadows.** Outline and primary buttons get a soft resting shadow
-  from the new `$button-shadow` and `$button-primary-shadow` tokens. Both use
-  the `shadow` color, which stays transparent in high contrast.
+  from the new `$button-shadow` and `$button-primary-shadow` tokens. The
+  outline shadow uses the `shadow` color. The primary one uses the new
+  `accent-shadow` palette role, which the accent fill casts: deeper than
+  `shadow` in light and lighter in dark. Both stay transparent in high
+  contrast.
 - **The previous look.** Set `"$border-width": "1px"` and both shadow tokens
   to `"none"` in `theme.tokens`. In `theme.palette`, set
   `border: { base: "surface", tone: ["-9", "-22"], saturation: 0.12 }` and

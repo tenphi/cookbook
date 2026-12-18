@@ -11,7 +11,8 @@ export const DEFAULT_THEME_TOKENS = {
   "$card-radius": "16px",
   "$border-width": "0.5px",
   "$button-shadow": "0 1px 2px -0.5px #shadow",
-  "$button-primary-shadow": "0 1px 2px -0.5px #shadow, 0 2px 4px -1px #shadow",
+  "$button-primary-shadow":
+    "0 1px 2px -0.5px #accent-shadow, 0 2px 4px -1px #accent-shadow",
   "$outline-width": "2px",
   "$outline-offset": "2px",
   "$layout-width": "87.5rem",

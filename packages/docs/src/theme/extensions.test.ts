@@ -11,6 +11,19 @@ describe("theme extensions", () => {
         .sort(),
     ).toEqual([...COOKBOOK_PALETTE_NAMES].sort());
   });
+  it("casts the primary button shadow from the accent fill", () => {
+    const { colorTokens } = resolveColorTheme();
+    // Light, dark, light high contrast, dark high contrast.
+    const alphas = (name: string) =>
+      Object.values(colorTokens[name]!).map((value) =>
+        Number(/\/\s*([\d.]+)\s*\)$/.exec(value)?.[1]),
+      );
+    const [light, dark, ...highContrast] = alphas("#accent-shadow");
+    const [shadowLight, shadowDark] = alphas("#shadow");
+    expect(light).toBeGreaterThan(shadowLight!);
+    expect(dark).toBeLessThan(shadowDark!);
+    expect(highContrast).toEqual([0, 0]);
+  });
   it("accepts native Glaze mix/shadow/glow definitions with custom references", () => {
     const config = normalizeDocsConfig({
       theme: {

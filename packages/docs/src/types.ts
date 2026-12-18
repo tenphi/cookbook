@@ -233,7 +233,7 @@ export interface ThemeTokens {
   "$border-width"?: ThemeTokenValue;
   /** Resting shadow of outline buttons: page actions, the version switcher, the code copy button and the hero's default action. */
   "$button-shadow"?: ThemeTokenValue;
-  /** Resting shadow of primary buttons, such as the hero's and the header's primary links. */
+  /** Resting shadow of primary buttons, the hero's and the header's primary links, in the `accent-shadow` color. */
   "$button-primary-shadow"?: ThemeTokenValue;
   "$outline-width"?: ThemeTokenValue;
   "$outline-offset"?: ThemeTokenValue;
@@ -338,6 +338,7 @@ export const COOKBOOK_PALETTE_NAMES = [
   "accent-surface-subtle",
   "accent-surface-2-subtle",
   "shadow",
+  "accent-shadow",
   "info",
   "info-text",
   "info-surface",
