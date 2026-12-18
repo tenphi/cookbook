@@ -6,48 +6,52 @@ import { CodeTabsRoot } from "./CodeTabs.styles.js";
 interface Props {
   /** The tab list's accessible name. */
   label: string;
-  /** Rendered code blocks, each with the whole-file disclosure that follows it. */
-  sources: { label: string; html: string }[];
+  /** Each source's tab text, in order. */
+  labels: string[];
+  /** A component that extends CodeTabs, such as CodeGroup's root. */
+  root?: typeof CodeTabsRoot;
 }
 
-const { label, sources } = Astro.props;
+// The child is a function of a source's index that renders its code blocks.
+const { label, labels, root: Root = CodeTabsRoot } = Astro.props;
+const panels = await Promise.all(
+  labels.map((_, index) => Astro.slots.render("default", [index])),
+);
 const ui = messages(
   requestLanguage(Astro.url.pathname, content.base, content),
   content,
 );
 ---
 
-<CodeTabsRoot data-cookbook-tabs data-not-content="" aria-label={label}>
-  <CodeTabsRoot.List data-tabs-list />
+<Root data-not-content="">
+  <Root.List aria-label={label}>
+    {
+      labels.map((text, index) => (
+        <Root.Tab type="button" data-key={String(index)}>
+          {text}
+        </Root.Tab>
+      ))
+    }
+  </Root.List>
   <button
     type="button"
     data-element="CopyButton"
-    data-code-tabs-copy
     aria-label={ui.copyCode}
     title={ui.copyCode}
-    hidden
   >
     <span data-element="CopyIcon" aria-hidden="true"></span>
   </button>
   {
-    sources.map((source) => (
-      <section
-        data-element="CodePanel"
-        data-tab-panel
-        data-label={source.label}
-      >
-        <p data-element="Label" data-tab-heading>
-          {source.label}
-        </p>
-        <Fragment set:html={source.html} />
+    labels.map((text, index) => (
+      <section data-element="Panel" data-key={String(index)}>
+        <p data-element="Caption">{text}</p>
+        <Fragment set:html={panels[index]} />
       </section>
     ))
   }
-</CodeTabsRoot>
+</Root>
 
 <script>
-  import { initializeCodeTabs } from "../client/code-tabs.js";
-
-  initializeCodeTabs();
-  document.addEventListener("astro:page-load", initializeCodeTabs);
+  import "../client/elements.js";
+  import "../client/code-tabs.js";
 </script>

@@ -1,5 +1,7 @@
 import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
-import { initializeTabs } from "./tabs.js";
+// Defined before a swap, UniAria's elements start as the new page goes in,
+// before a frame can show every no-JavaScript panel and then jump.
+import "./elements.js";
 export { navigate } from "astro:transitions/client";
 
 // Load swap behavior with the router, before the first client navigation.
@@ -36,9 +38,6 @@ document.addEventListener("astro:before-swap", (event) => {
 });
 
 document.addEventListener("astro:after-swap", () => {
-  // Enhance incoming panels synchronously, before a frame can show every
-  // no-JavaScript panel and then jump when page-load scripts hide them.
-  initializeTabs();
   // Keep fragment navigation intact, but reset article scroll on page changes,
   // including Back/Forward. Sidebar scroll is independent of the document.
   if (!location.hash) {

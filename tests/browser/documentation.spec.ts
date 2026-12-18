@@ -497,26 +497,34 @@ test("selection popovers dismiss on Escape and outside click", async ({
   await expect(languagePanel).toBeHidden();
 });
 
-test("code group keyboard navigation and copying share the fence controls", async ({
+test("code group keyboard navigation and its one copy button follow the open tab", async ({
   page,
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/manual/");
-  await page.getByRole("tab", { name: "npm", exact: true }).focus();
+  const group = page.locator("[data-element=CodeGroup]").first();
+  await group.getByRole("tab", { name: "npm", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(
-    page.getByRole("tab", { name: "pnpm", exact: true }),
+    group.getByRole("tab", { name: "pnpm", exact: true }),
   ).toBeFocused();
-  const panel = page.getByRole("tabpanel", { name: "pnpm", exact: true });
+  const panel = group.getByRole("tabpanel", { name: "pnpm", exact: true });
   await expect(panel).toBeVisible();
-  await panel.getByRole("button", { name: "Copy code", exact: true }).click();
+  // The snippets keep no copy buttons of their own.
+  await expect(group.locator("[data-copy-code]")).toHaveCount(0);
+  await group.getByRole("button", { name: "Copy code", exact: true }).click();
   await expect(
-    panel.getByRole("button", { name: "Code copied", exact: true }),
+    group.getByRole("button", { name: "Code copied", exact: true }),
   ).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "pnpm add cookbook",
   );
+  // Another tab clears the copied state, since its code wasn't copied.
+  await group.getByRole("tab", { name: "npm", exact: true }).click();
+  await expect(
+    group.getByRole("button", { name: "Copy code", exact: true }),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "Copy as Markdown", exact: true })
     .click();
@@ -527,27 +535,29 @@ test("code group keyboard navigation and copying share the fence controls", asyn
   );
 });
 
-test("code group panels start at their padding and keep the copy button in the corner", async ({
+test("code group panels hold only their code, and the copy button is as tall as the tabs", async ({
   page,
 }) => {
   await page.goto("/manual/");
   const group = page.locator("[data-element=CodeGroup]").first();
-  const list = (await group.locator("[data-tabs-list]").boundingBox())!;
+  const list = (await group.locator("[data-element=List]").boundingBox())!;
+  const tab = (await group
+    .getByRole("tab", { name: "npm", exact: true })
+    .boundingBox())!;
+  const copy = (await group
+    .getByRole("button", { name: "Copy code", exact: true })
+    .boundingBox())!;
   const panel = group.getByRole("tabpanel", { name: "npm", exact: true });
   const box = (await panel.boundingBox())!;
-  const caption = (await panel
-    .locator("[data-element=Caption]")
-    .boundingBox())!;
-  const block = panel.locator("[data-element=MarkdownCodeBlock]");
-  const pre = (await block.locator("pre").boundingBox())!;
-  const copy = (await block.locator("[data-copy-code]").boundingBox())!;
+  const pre = (await panel.locator("pre").boundingBox())!;
+  // The tab names the panel, so its caption waits for a page without scripts.
+  await expect(panel.locator("[data-element=Caption]")).toBeHidden();
   expect(box.y).toBeCloseTo(list.y + list.height, 1);
-  expect(caption.y - box.y).toBeCloseTo(16, 1);
-  expect(pre.y - caption.y - caption.height).toBeCloseTo(8, 1);
-  expect(copy.y - pre.y).toBeCloseTo(
-    pre.x + pre.width - copy.x - copy.width,
-    1,
-  );
+  // Only the panel's top border, one device pixel, sits above the code.
+  expect(pre.y - box.y).toBeLessThanOrEqual(1);
+  expect(copy.height).toBeCloseTo(tab.height, 1);
+  expect(copy.y + copy.height / 2).toBeCloseTo(tab.y + tab.height / 2, 1);
+  expect(list.x + list.width).toBeLessThanOrEqual(copy.x);
 });
 
 const headingCases = [
@@ -1023,10 +1033,9 @@ for (const width of [390, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/manual/");
-    const block = page
-      .getByRole("tabpanel", { name: "npm", exact: true })
-      .locator("[data-element=MarkdownCodeBlock]");
+    await page.goto("/manual/guide/");
+    // The guide ends with a one-line fence.
+    const block = page.locator("[data-element=MarkdownCodeBlock]").last();
     const pre = (await block.locator("pre").boundingBox())!;
     const button = (await block
       .getByRole("button", { name: "Copy code", exact: true })
@@ -1036,13 +1045,6 @@ for (const width of [390, 1440]) {
     const bottom = pre.y + pre.height - button.y - button.height;
     expect(Math.abs(top - right)).toBeLessThan(0.1);
     expect(Math.abs(top - bottom)).toBeLessThan(0.1);
-    await page.goto("/manual/guide/");
-    const fence = page.locator("[data-element=MarkdownCodeBlock]").last();
-    const card = (await fence.locator("pre").boundingBox())!;
-    const copy = (await fence.locator("[data-copy-code]").boundingBox())!;
-    expect(
-      Math.abs(copy.y - card.y - (card.y + card.height - copy.y - copy.height)),
-    ).toBeLessThan(0.1);
   });
 }
 

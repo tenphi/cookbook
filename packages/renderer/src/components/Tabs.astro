@@ -1,16 +1,25 @@
 ---
 import { TabsRoot } from "./Tabs.styles.js";
 import type { TabsProps as Props } from "./props.js";
+import { keyTabPanels } from "../tab-panels.js";
 const { label = "Examples" } = Astro.props;
+// The server renders a tab for each Tab panel, keyed like its panel.
+const { html, tabs } = keyTabPanels(await Astro.slots.render("default"));
 ---
 
-<TabsRoot data-cookbook-tabs aria-label={label}>
-  <TabsRoot.List data-tabs-list />
-  <slot />
+<TabsRoot>
+  <TabsRoot.List aria-label={label}>
+    {
+      tabs.map((tab) => (
+        <TabsRoot.Tab type="button" data-key={tab.key}>
+          {tab.label}
+        </TabsRoot.Tab>
+      ))
+    }
+  </TabsRoot.List>
+  <Fragment set:html={html} />
 </TabsRoot>
 
 <script>
-  import { initializeTabs } from "../client/tabs.js";
-  initializeTabs();
-  document.addEventListener("astro:page-load", initializeTabs);
+  import "../client/elements.js";
 </script>

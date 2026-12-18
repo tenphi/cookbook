@@ -4,7 +4,7 @@ import type { TabProps as Props } from "./props.js";
 const { label } = Astro.props;
 ---
 
-<TabRoot data-tab-panel data-label={label}>
-  <TabRoot.Heading data-tab-heading>{label}</TabRoot.Heading>
+<TabRoot data-tab-label={label}>
+  <TabRoot.Heading>{label}</TabRoot.Heading>
   <TabRoot.Body><slot /></TabRoot.Body>
 </TabRoot>

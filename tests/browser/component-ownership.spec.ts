@@ -286,15 +286,17 @@ test("CodeGroup owns code styles outside MarkdownContent", async ({ page }) => {
   const group = page.locator("[data-standalone-code-group]");
   await expect(group).toBeVisible();
   await expect(group.locator("[data-element=Markdown]")).toHaveCount(0);
-  await expect(group.locator("pre")).toHaveCSS("border-radius", "17px");
-  await expect(group.locator("[data-copy-code]")).toHaveCSS(
-    "position",
-    "absolute",
-  );
+  // The panel is the code's surface: CodeGroup.Code takes the block's box off,
+  // over the site's MarkdownCodeBlock.Pre radius, and keeps its padding.
+  await expect(group.locator("pre")).toHaveCSS("border-radius", "0px");
+  await expect(group.locator("pre")).toHaveCSS("padding-inline-start", "16px");
   await expect(group.locator("[data-element=MarkdownCodeBlock]")).toHaveCSS(
     "position",
     "relative",
   );
+  await expect(
+    group.getByRole("button", { name: "Copy code", exact: true }),
+  ).toBeVisible();
   const keyword = group.locator("[data-syntax-keyword]").first();
   const keywordColor = await page.evaluate(() =>
     getComputedStyle(document.documentElement)
@@ -886,7 +888,7 @@ test("table headers round only the row's outer corners in either direction", asy
   ]);
 });
 
-test("diff and copy state belong to code-block roots in fences and CodeGroup", async ({
+test("diff and copy state belong to their roots in fences and CodeGroup", async ({
   page,
   context,
 }) => {
@@ -922,16 +924,25 @@ test("diff and copy state belong to code-block roots in fences and CodeGroup", a
       "background-color",
       insertedColor,
     );
-    await block.getByRole("button", { name: "Copy code", exact: true }).click();
-    await expect(block).toHaveAttribute("data-copy-state", "copied");
+    // A fence copies itself; a code group copies its open tab from the tab row.
+    const inGroup = await block.evaluate(
+      (element) => !!element.closest("cookbook-tabs"),
+    );
+    const host = inGroup
+      ? block.locator("xpath=ancestor::cookbook-tabs[1]")
+      : block;
+    const copy = host.locator(
+      inGroup
+        ? ':scope > [data-element="CopyButton"]'
+        : '[data-element="CopyButton"]',
+    );
+    await copy.click();
+    await expect(host).toHaveAttribute("data-copy-state", "copied");
     const copiedColor = await page.evaluate(() =>
       getComputedStyle(document.documentElement)
         .getPropertyValue("--green-text-color")
         .trim(),
     );
-    await expect(block.locator('[data-element="CopyButton"]')).toHaveCSS(
-      "color",
-      copiedColor,
-    );
+    await expect(copy).toHaveCSS("color", copiedColor);
   }
 });

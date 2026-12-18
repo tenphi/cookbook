@@ -189,7 +189,7 @@ test("examples stay readable without JavaScript", async ({ browser }) => {
   // Every source shows, named, and the outcome and link stay as written.
   for (const label of ["Behavior", "Generated CSS"])
     await expect(
-      scripted.locator('[data-element="CodePanel"]', { hasText: label }),
+      scripted.locator('[data-element="Panel"]', { hasText: label }),
     ).toBeVisible();
   await expect(scripted.getByText("The button marks the frame")).toBeVisible();
   await expect(

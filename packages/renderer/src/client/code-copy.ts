@@ -32,12 +32,19 @@ export async function copyCode(
   window.clearTimeout(resetTimers.get(host));
   resetTimers.set(
     host,
-    window.setTimeout(() => {
-      delete host.dataset.copyState;
-      labelButton(button, "copyCode");
-      resetTimers.delete(host);
-    }, 2_000),
+    window.setTimeout(() => resetCopyState(button, host), 2_000),
   );
+}
+
+/** Return the button and `host` to their state before a copy. */
+export function resetCopyState(
+  button: HTMLButtonElement,
+  host: HTMLElement,
+): void {
+  window.clearTimeout(resetTimers.get(host));
+  resetTimers.delete(host);
+  delete host.dataset.copyState;
+  labelButton(button, "copyCode");
 }
 
 class CookbookCodeBlock extends HTMLElement {

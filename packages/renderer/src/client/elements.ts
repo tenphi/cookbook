@@ -5,6 +5,7 @@
 import { dialog } from "@uniaria/core/dialog";
 import { configure } from "@uniaria/core/dom";
 import { popover } from "@uniaria/core/popover";
+import { tabs } from "@uniaria/core/tabs";
 import type { UniElement } from "@uniaria/elements";
 import { defineElement } from "@uniaria/elements";
 
@@ -14,10 +15,12 @@ configure({ positioning: "css" });
 // Each returns undefined without `customElements` and skips a defined name.
 defineElement(popover, { prefix: "cookbook" });
 defineElement(dialog, { prefix: "cookbook" });
+defineElement(tabs, { prefix: "cookbook" });
 
 declare global {
   interface HTMLElementTagNameMap {
     "cookbook-popover": UniElement<typeof popover>;
     "cookbook-dialog": UniElement<typeof dialog>;
+    "cookbook-tabs": UniElement<typeof tabs>;
   }
 }

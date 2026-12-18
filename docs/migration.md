@@ -49,8 +49,8 @@ Local Markdown needs no lock update.
 
 ## 0.34.x to 0.35
 
-Borders, dividers, and buttons look slightly different. No configuration
-changes are required.
+Borders, dividers, and buttons look slightly different. Configuration needs
+changes only if `theme.styles` customizes `Tabs`, `Tab`, or `CodeGroup`.
 
 - **Borders.** `$border-width` defaults to `0.5px` in every appearance mode. A
   screen with standard pixel density draws it as one device pixel. The
@@ -72,6 +72,23 @@ changes are required.
   and `borderStartEndRadius` on the last, so adjacent header cells no longer
   leave a notch in the top border. Override those two properties instead of
   `radius`.
+- **Tabs and code groups.** `Tabs` and `CodeGroup` run on UniAria's tabs,
+  as an Example's sources do, and their parts follow its anatomy:
+  - `Tabs.Button` is now `Tabs.Tab`. Style the selected and focused tab with
+    its `@own([data-selected])` and `@own(:focus-visible)` states instead of
+    `SelectedButton` and `FocusedButton`. The panels, formerly `Tabs.Tab`, are
+    `Tabs.Panel`, and a `Tab`'s root is marked `data-element="Panel"`.
+  - `Tab.HiddenHeading` is gone. `Tab.Heading` names the panel while the tabs
+    aren't running, and hides once they are.
+  - `CodeGroup` extends `CodeTabs` and takes its parts: `List`, `Tab`, `Panel`,
+    `CopyButton`, `CopyIcon`, `Caption`, `Code`, `Disclosure`, and `Summary`.
+    One copy button beside the tabs copies the open snippet. Style the code
+    through `CodeGroup.Code` instead of `MarkdownCodeBlock`, `Pre`, and `Code`.
+    `CodeGroup.Caption` now names a snippet only without JavaScript, where it
+    used to show its language.
+  - Scripts that read `data-cookbook-tabs`, `data-tabs-list`, or
+    `data-tab-panel` read the `cookbook-tabs` element and its `data-element`
+    parts instead, and listen to its `valuechange` event for a tab change.
 - **Agent tools.** Cookbook's harness adds `cookbook:doctor` and
   `cookbook:check-build`, and Tasty's and Glaze's tools now run each
   package's own command. They need `@harnesspm/cli` 0.24.0 or later; see

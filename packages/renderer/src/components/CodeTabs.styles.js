@@ -9,13 +9,15 @@ configureCookbookStates();
 
 /**
  * Tabs of code in one card: the tab row ends with one copy control for the open
- * tab, and each panel is the code's own surface. It keeps Tabs' list, buttons
- * and their customization.
+ * tab, and each panel is the code's own surface. It keeps Tabs' list, tabs and
+ * panels, and their customization. Until the tabs run, and without
+ * JavaScript, every panel shows under its caption and the control stays hidden.
  */
 export const CodeTabsRoot = extendComponent("CodeTabs", TabsRoot, {
   "data-element": "CodeTabs",
   styles: {
-    "$copy-button-size": "2rem",
+    // The copy control is as tall as the tabs beside it.
+    "$copy-button-size": "$control-height",
     display: "grid",
     gridColumns: "minmax(0, 1fr) auto",
     fill: "#surface-2",
@@ -46,7 +48,7 @@ export const CodeTabsRoot = extendComponent("CodeTabs", TabsRoot, {
       radius: "1r",
       cursor: "pointer",
       transition: "color, fill",
-      hide: { "": null, "@own([hidden])": true },
+      hide: { "": null, "!:defined": true },
     },
     CopyIcon: {
       $: "> CopyButton >",
@@ -60,17 +62,13 @@ export const CodeTabsRoot = extendComponent("CodeTabs", TabsRoot, {
         "copy-state=copied": `url("${svgIconUrl(checkIcon)}") center / contain no-repeat`,
       },
     },
-    // Not "Panel": the page layout styles every descendant Panel.
-    CodePanel: {
-      $: ">",
+    Panel: {
       gridColumn: "1 / -1",
-      blockBorder: "1bw solid #border start",
       fill: "#syntax-bg",
-      hide: { "": null, "@own([hidden])": true },
     },
-    Label: {
-      // Names each panel while the tabs are not running.
-      $: "> CodePanel >",
+    Caption: {
+      // Names each panel while the tabs aren't running.
+      $: "> Panel >",
       "$margin-block-start": "0",
       "$margin-block-end": "0",
       blockMargin: "$margin-block-start $margin-block-end",
@@ -79,12 +77,12 @@ export const CodeTabsRoot = extendComponent("CodeTabs", TabsRoot, {
       preset: "small / strong",
       color: "#text",
       fill: "#surface-2",
-      hide: { "": null, "@own([hidden])": true },
+      hide: { "": null, ":defined": true },
     },
     Code: {
       // The panel is the code's surface: no box of its own, and no room kept
       // for a copy control inside it.
-      $: "> CodePanel MarkdownCodeBlock > pre",
+      $: "> Panel MarkdownCodeBlock > pre",
       border: "0",
       radius: "0",
       inlinePadding: { "": "2x", "@own([data-diff])": "0" },
@@ -92,11 +90,11 @@ export const CodeTabsRoot = extendComponent("CodeTabs", TabsRoot, {
       blockSize: "min 0",
     },
     Disclosure: {
-      $: "> CodePanel > details",
+      $: "> Panel > details",
       blockBorder: "1bw solid #border start",
     },
     Summary: {
-      $: "> CodePanel > details > summary",
+      $: "> Panel > details > summary",
       padding: "1x 2x",
       preset: "small",
       color: { "": "#text-soft", "@own(:hover)": "#text" },

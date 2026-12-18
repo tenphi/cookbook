@@ -176,9 +176,16 @@ try {
   assert.ok(hero.getAttribute("src").startsWith("/manual/"));
   assert.equal(doc.querySelectorAll("pre[data-acme-highlight]").length, 3);
   assert.equal(doc.querySelectorAll("[data-syntax-keyword]").length, 3);
+  // The fence copies itself; the code group copies its open tab from the tab row.
   assert.equal(
     doc.querySelectorAll("cookbook-code-block [data-copy-code]").length,
-    3,
+    1,
+  );
+  assert.equal(
+    doc.querySelectorAll(
+      'cookbook-tabs[data-element="CodeGroup"] > [data-element="CopyButton"]',
+    ).length,
+    1,
   );
   assert.ok(doc.querySelector('cookbook-mobile-toc a[href="#usage"]'));
   assert.ok(!doc.querySelector("[style]"));
@@ -270,19 +277,42 @@ try {
     example.querySelector('[data-element="Outcome"]').textContent.trim(),
     "The button fills blue on hover.",
   );
-  const sourceTabs = example.querySelector('[data-element="CodeTabs"]');
+  const sourceTabs = example.querySelector(
+    'cookbook-tabs[data-element="CodeTabs"]',
+  );
+  // Each tab is keyed like its panel, which names itself until the tabs run.
   assert.deepEqual(
-    [...sourceTabs.querySelectorAll("[data-tab-panel]")].map((panel) =>
-      panel.getAttribute("data-label"),
+    [
+      ...sourceTabs.querySelectorAll(
+        ':scope > [data-element="List"] > [data-key]',
+      ),
+    ].map((tab) => [tab.getAttribute("data-key"), tab.textContent.trim()]),
+    [
+      ["0", "One-state edit"],
+      ["1", "Generated CSS"],
+    ],
+  );
+  assert.deepEqual(
+    [...sourceTabs.querySelectorAll(':scope > [data-element="Panel"]')].map(
+      (panel) => [
+        panel.getAttribute("data-key"),
+        panel.querySelector('[data-element="Caption"]').textContent,
+      ],
     ),
-    ["One-state edit", "Generated CSS"],
+    [
+      ["0", "One-state edit"],
+      ["1", "Generated CSS"],
+    ],
   );
   assert.equal(
-    sourceTabs.querySelector("[data-tab-panel] pre").textContent,
+    sourceTabs.querySelector('[data-element="Panel"] pre').textContent,
     excerpt,
   );
   // One copy control for the open tab; the blocks keep none of their own.
-  assert.equal(sourceTabs.querySelectorAll("[data-code-tabs-copy]").length, 1);
+  assert.equal(
+    sourceTabs.querySelectorAll(':scope > [data-element="CopyButton"]').length,
+    1,
+  );
   assert.equal(sourceTabs.querySelectorAll("[data-copy-code]").length, 0);
   assert.ok(!exampleWindow.document.querySelector("[style]"));
   const exampleMarkdown = await readFile(

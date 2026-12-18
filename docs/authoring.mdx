@@ -75,8 +75,10 @@ and contrast modes. For callouts written in plain Markdown, use
 
 Pass labeled source strings to create an accessible tabbed code group. `language`
 selects the Shiki grammar (defaults to plain text). Groups share semantic syntax
-colors, configured grammars/transformers, and copy controls with Markdown fences.
-Each panel retains keyboard-accessible tabs and readable fallback content.
+colors and configured grammars and transformers with Markdown fences, and look
+like an [example's](#examples) sources: one card with the tabs, and one copy
+button beside them for the open snippet. Without JavaScript, every snippet stays
+readable under its label.
 
 ```mdx
 <CodeGroup
@@ -371,7 +373,7 @@ These props add to the `Preview` props:
   below.
 
 The controls need JavaScript and stay hidden without it. The preview, the
-outcome and each source stay readable, every source under its own heading.
+outcome and each source stay readable, every source under its own label.
 
 ### Light, dark and high contrast
 

@@ -75,7 +75,7 @@ try {
     component:
       'import { Card } from "@tenphi/cookbook/components";\n\n# MDX reader\n\n## Details {#details #old__details}\n\n<Card title="Details">Readable prose</Card>\n',
     example:
-      'import { Example } from "@tenphi/cookbook/components";\n\n# Example reader\n\n<Example title="Hover" code="<button>Save</button>" playground="/manual/guide/#setup">\n\nThe button fills blue on hover.\n\n```html title="Markup"\n<button>Save</button>\n```\n\n```css title="Generated CSS"\nbutton:hover { background: blue; }\n```\n\n</Example>\n',
+      'import { Example } from "@tenphi/cookbook/components";\n\n# Example reader\n\n<Example title="Hover" html="<button>Save</button>" playground="/manual/guide/#setup">\n\nThe button fills blue on hover.\n\n```html title="Markup"\n<button>Save</button>\n```\n\n```css title="Generated CSS"\nbutton:hover { background: blue; }\n```\n\n</Example>\n',
   }))
     await writeFile(
       join(
@@ -241,7 +241,7 @@ try {
   const example = await page("example");
   assert.equal(
     example.querySelectorAll(
-      '[data-element="Example"] [data-element="CodePanel"]',
+      '[data-element="Example"] cookbook-tabs > [data-element="Panel"]',
     ).length,
     2,
   );

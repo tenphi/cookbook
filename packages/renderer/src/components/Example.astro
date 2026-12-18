@@ -122,7 +122,12 @@ const ui = messages(
     </ExampleRoot.Showcase>
     {
       sources.length > 0 && (
-        <CodeTabs label={ui.exampleSources} sources={sources} />
+        <CodeTabs
+          label={ui.exampleSources}
+          labels={sources.map((source) => source.label)}
+        >
+          {(index: number) => <Fragment set:html={sources[index]!.html} />}
+        </CodeTabs>
       )
     }
   </ExampleRoot.Body>

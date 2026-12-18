@@ -1,30 +1,34 @@
-import { copyCode } from "./code-copy.js";
-import { initializeTabs } from "./tabs.js";
+import { copyCode, resetCopyState } from "./code-copy.js";
 
 /**
- * Run each code tabs group's tabs and its one copy control, which copies the
- * open tab's code: the whole file when its disclosure is open, else the
- * excerpt. Without JavaScript every panel shows, named, and the control stays
- * hidden.
+ * Code tabs have one copy control, which copies the open tab's code: the whole
+ * file when its disclosure is open, else the excerpt. Showing another tab
+ * clears what it reported. UniAria runs the tabs (`client/elements.ts`).
  */
-export function initializeCodeTabs(): void {
-  initializeTabs();
-  for (const root of document.querySelectorAll<HTMLElement>(
-    "[data-element=CodeTabs]",
-  )) {
-    const button = root.querySelector<HTMLButtonElement>(
-      ":scope > [data-code-tabs-copy]",
-    );
-    if (!button?.hidden) continue;
-    button.hidden = false;
-    button.addEventListener("click", () => {
-      const panel = root.querySelector<HTMLElement>(
-        ":scope > [data-tab-panel]:not([hidden])",
-      );
-      const code =
-        panel?.querySelector<HTMLElement>("details[open] pre code") ??
-        panel?.querySelector<HTMLElement>("pre code");
-      if (code) void copyCode(button, code, root);
-    });
-  }
-}
+const COPY = "cookbook-tabs > [data-element=CopyButton]";
+
+document.addEventListener("click", (event) => {
+  const button =
+    event.target instanceof Element
+      ? event.target.closest<HTMLButtonElement>(COPY)
+      : null;
+  const root = button?.parentElement;
+  if (!button || !root) return;
+  const panel = root.querySelector<HTMLElement>(
+    ":scope > [data-element=Panel]:not([hidden])",
+  );
+  const code =
+    panel?.querySelector<HTMLElement>("details[open] pre code") ??
+    panel?.querySelector<HTMLElement>("pre code");
+  if (code) void copyCode(button, code, root);
+});
+
+document.addEventListener("valuechange", (event) => {
+  const root = event.target;
+  if (!(root instanceof HTMLElement) || root.localName !== "cookbook-tabs")
+    return;
+  const button = root.querySelector<HTMLButtonElement>(
+    ":scope > [data-element=CopyButton]",
+  );
+  if (button) resetCopyState(button, root);
+});

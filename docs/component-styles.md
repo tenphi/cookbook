@@ -145,10 +145,10 @@ it stays complete when a surface changes.
 - `CardGrid`: `Card`
 - `Callout`: `Title`, `Body`
 - `MovedSection`: `Title`, `Body`
-- `CodeGroup`: `Caption`, `MarkdownCodeBlock`, `Pre`, `Code`
-- `CodeTabs`: `List`, `Tab`, `Button`, `SelectedButton`, `FocusedButton`, `CopyButton`, `CopyIcon`, `CodePanel`, `Label`, `Code`, `Disclosure`, `Summary`
-- `Tab`: `Heading`, `HiddenHeading`, `Body`
-- `Tabs`: `List`, `Tab`, `Button`, `SelectedButton`, `FocusedButton`
+- `CodeGroup`: `List`, `Tab`, `Panel`, `CopyButton`, `CopyIcon`, `Caption`, `Code`, `Disclosure`, `Summary`
+- `CodeTabs`: `List`, `Tab`, `Panel`, `CopyButton`, `CopyIcon`, `Caption`, `Code`, `Disclosure`, `Summary`
+- `Tab`: `Heading`, `Body`
+- `Tabs`: `List`, `Tab`, `Panel`
 - `Steps`: `Item`, `Marker`
 - `Hero`: `Visual`, `DarkVisual`, `LightVisual`, `Stack`, `Copy`, `Title`, `Tagline`, `Actions`, `Action`, `HoverAction`, `PrimaryAction`, `SecondaryAction`, `MinimalAction`, `ActionIcon`
 - `Preview`: `Caption`, `Stage`, `Frame`, `Code`, `Summary`, `HoverSummary`, `ActiveSummary`, `Pre`
@@ -369,9 +369,8 @@ changes only the start token. For example, `Callout: { "$margin-block-end": "3x"
 changes the end spacing while retaining Markdown's spacing before the callout.
 Document foundations reset these tokens on every element to prevent inheritance
 into nested content. Markdown's spacing stops at component anatomy:
-`Tabs.Tab`, `Tab.Body`, `CodeGroup.MarkdownCodeBlock`, `Card.Body`, and
-`CardGrid.Card` reset both tokens, so tab panels, code under a caption, card
-bodies, and cards in a grid keep their component gaps. Set the start token on
+`Tabs.Panel`, `Tab.Body`, `Card.Body`, and `CardGrid.Card` reset both tokens,
+so tab panels, card bodies, and cards in a grid keep their component gaps. Set the start token on
 those sub-elements to add space back. For content-panel padding, use `MainContent.Panel`'s
 `$padding-block-start` and `$padding-block-end` tokens in the same way.
 `MainContent.Panel`, `Container` and `ContentSpacing` style only the layout's
@@ -380,11 +379,14 @@ its parts `Panel` or `Container` keeps its own styles.
 
 ### Code blocks and syntax highlighting
 
-Code fences and `CodeGroup` use the same `MarkdownCodeBlock` style tree. Its
-root `$copy-button-size` defaults to `2rem`; the copy control and vertical
-padding share it, keeping equal top, right, and bottom insets on one-line
-snippets. The padding follows the `code` preset's line height. Override it with
+Code fences use the `MarkdownCodeBlock` style tree. Its root
+`$copy-button-size` defaults to `2rem`; the copy control and vertical padding
+share it, keeping equal top, right, and bottom insets on one-line snippets. The
+padding follows the `code` preset's line height. Override it with
 `theme.styles.MarkdownCodeBlock` when changing the control size or code layout.
+`CodeGroup` and an Example's sources keep that tree inside `CodeTabs`: each
+panel is the code's surface, styled by `CodeTabs.Code`, and the tab row ends
+with one copy control for the open tab, as tall as the tabs beside it.
 
 Shiki classifies code; Tasty renders every token using Glaze's semantic syntax
 colors. Customize token rules with `theme.styles.SyntaxHighlight`, or their
