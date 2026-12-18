@@ -1,5 +1,6 @@
 import { configureCookbookStates } from "./tasty-states.js";
 import { defineComponent } from "../define-component.js";
+import { previewCardStyles, previewFrameStyles } from "./Preview.styles.js";
 
 configureCookbookStates();
 
@@ -53,14 +54,8 @@ export const ExampleRoot = defineComponent("Example", {
     },
     Demo: {
       $: SHOWCASE,
-      overflow: "clip",
-      color: "#text",
-      border: true,
-      radius: "1cr",
-      fill: "#surface",
-      "$resting-shadow-offset": "1px",
-      "$resting-shadow-blur": "2px",
-      shadow: "0 $resting-shadow-offset $resting-shadow-blur #shadow",
+      // eslint-disable-next-line tasty/no-style-spread -- The demo is Preview's card, defined once there.
+      ...previewCardStyles,
     },
     Caption: {
       $: DEMO,
@@ -155,13 +150,8 @@ export const ExampleRoot = defineComponent("Example", {
     },
     Frame: {
       $: VIEWPORT,
-      display: "block",
-      width: "100%",
-      // As in Preview: a scripted frame fits its content (client/preview-height.ts)
-      // between its minimum height and the window's height.
-      height: "10rem 100vh",
-      border: "0",
-      fill: "#surface",
+      // eslint-disable-next-line tasty/no-style-spread -- The frame is Preview's frame, defined once there.
+      ...previewFrameStyles,
     },
     ResizeHandle: {
       $: VIEWPORT,
@@ -208,11 +198,3 @@ export const ExampleRoot = defineComponent("Example", {
   },
   elements: exampleElements,
 });
-
-/**
- * Render-time styles for one example's `height` prop, a validated CSS length.
- * It replaces the minimum height and keeps the window-height cap.
- */
-export function exampleHeightStyles(height) {
-  return { Frame: { height: `${height} 100vh` } };
-}

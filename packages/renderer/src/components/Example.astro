@@ -4,7 +4,8 @@ import { splitExample } from "../example-sources.js";
 import { messages, requestLanguage } from "../localization.js";
 import { buildPreview } from "../preview-document.js";
 import CodeTabs from "./CodeTabs.astro";
-import { ExampleRoot, exampleHeightStyles } from "./Example.styles.js";
+import { ExampleRoot } from "./Example.styles.js";
+import { previewHeightStyles } from "./Preview.styles.js";
 
 import type { ExampleProps as Props } from "./props.js";
 
@@ -41,7 +42,7 @@ const ui = messages(
   aria-label={title}
   data-layout={layout}
   data-resizable={resize ? "" : undefined}
-  styles={preview.height && exampleHeightStyles(preview.height)}
+  styles={preview.height && previewHeightStyles(preview.height)}
 >
   <ExampleRoot.Body>
     <ExampleRoot.Showcase>

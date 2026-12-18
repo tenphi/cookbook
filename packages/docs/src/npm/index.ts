@@ -12,6 +12,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { inside } from "../paths.js";
 import npa from "npm-package-arg";
 import pacote from "pacote";
 import { glob } from "tinyglobby";
@@ -435,13 +436,5 @@ function isMissing(error: unknown): boolean {
     error !== null &&
     "code" in error &&
     error.code === "ENOENT"
-  );
-}
-
-function inside(root: string, path: string): boolean {
-  const rel = relative(resolve(root), resolve(path));
-  return (
-    rel === "" ||
-    (!rel.startsWith(`..${sep}`) && rel !== ".." && !isAbsolute(rel))
   );
 }

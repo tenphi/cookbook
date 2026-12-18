@@ -9,6 +9,7 @@ import {
 } from "node:path";
 import type { Code, Root } from "mdast";
 import { visit } from "unist-util-visit";
+import { inside } from "../paths.js";
 import {
   extractCodeRegion,
   fenceMetaTokens,
@@ -197,12 +198,4 @@ export async function includeCodeFiles(
     });
   }
   return [...dependencies];
-}
-
-function inside(root: string, path: string): boolean {
-  const rel = relative(resolve(root), resolve(path));
-  return (
-    rel === "" ||
-    (!rel.startsWith(`..${sep}`) && rel !== ".." && !isAbsolute(rel))
-  );
 }

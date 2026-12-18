@@ -19,6 +19,7 @@ import { visit } from "unist-util-visit";
 import { parse as parseYaml } from "yaml";
 import { sanitizeMarkup } from "../html/index.js";
 import { includeCodeFiles } from "./code-files.js";
+import { inside } from "../paths.js";
 import { openApiPages } from "./openapi.js";
 import { normalizeDocsConfig } from "../config/index.js";
 import {
@@ -1584,14 +1585,6 @@ function resolveSourcePath(
   if (!allowOutsideRoot && !inside(root, absolute))
     throw new OutsideRootError(path);
   return absolute;
-}
-
-function inside(root: string, path: string): boolean {
-  const rel = relative(resolve(root), resolve(path));
-  return (
-    rel === "" ||
-    (!rel.startsWith(`..${sep}`) && rel !== ".." && !isAbsolute(rel))
-  );
 }
 
 function splitReference(url: string): {

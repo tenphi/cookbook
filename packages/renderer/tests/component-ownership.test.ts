@@ -10,6 +10,7 @@ import { promisify } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { selectPopoverStyles } from "../src/components/select-popover-styles.js";
+import { previewCardStyles } from "../src/components/Preview.styles.js";
 
 const components = new URL("../src/components/", import.meta.url);
 const sources = new Map(
@@ -38,6 +39,19 @@ const globalOwners = new Set([
 ]);
 
 // Inspect the authoring boundary without executing styling outside a page collector.
+// The shared style trees components spread into their own, with the parts
+// they bring.
+const selectStyles = selectPopoverStyles({
+  option: "Link",
+  hoverOption: "HoverLink",
+  currentOption: "CurrentLink",
+});
+const sharedStyles: Record<string, object | undefined> = {
+  versionSelectStyles: selectStyles,
+  sectionSelectStyles: selectStyles,
+  previewCardStyles,
+};
+
 function inventory(source: string) {
   const surfaces: {
     name: string;
@@ -62,24 +76,14 @@ function inventory(source: string) {
                     const names = new Set<string>();
                     for (const property of styles.properties) {
                       if (property.type === "SpreadElement") {
-                        if (
-                          ![
-                            "versionSelectStyles",
-                            "sectionSelectStyles",
-                          ].includes(property.argument.name)
-                        ) {
+                        const shared = sharedStyles[property.argument.name];
+                        if (!shared) {
                           failures.push(
                             "Unknown style composition; extend the anatomy inventory",
                           );
                           continue;
                         }
-                        for (const key of Object.keys(
-                          selectPopoverStyles({
-                            option: "Link",
-                            hoverOption: "HoverLink",
-                            currentOption: "CurrentLink",
-                          }),
-                        ))
+                        for (const key of Object.keys(shared))
                           if (/^[A-Z]/.test(key)) names.add(key);
                       } else {
                         const key = property.key.name ?? property.key.value;

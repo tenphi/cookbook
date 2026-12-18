@@ -12,19 +12,37 @@ const previewElements = {
   Pre: "pre",
 };
 
+/** The card a preview runs in, which Example's demo shares. */
+export const previewCardStyles = {
+  overflow: "clip",
+  color: "#text",
+  border: true,
+  radius: "1cr",
+  fill: "#surface",
+  "$resting-shadow-offset": "1px",
+  "$resting-shadow-blur": "2px",
+  shadow: "0 $resting-shadow-offset $resting-shadow-blur #shadow",
+};
+
+/** The sandboxed frame, which Example's frame shares. */
+export const previewFrameStyles = {
+  display: "block",
+  width: "100%",
+  // A scripted preview grows to fit its content (client/preview-height.ts)
+  // between its minimum height and the window's height. The cap also stops
+  // content sized by the frame itself, such as `100vh`, growing forever.
+  height: "10rem 100vh",
+  border: "0",
+  fill: "#surface",
+};
+
 export const PreviewRoot = defineComponent("Preview", {
   as: "figure",
   "data-element": "Preview",
   styles: {
     margin: "0",
-    overflow: "clip",
-    color: "#text",
-    border: true,
-    radius: "1cr",
-    fill: "#surface",
-    "$resting-shadow-offset": "1px",
-    "$resting-shadow-blur": "2px",
-    shadow: "0 $resting-shadow-offset $resting-shadow-blur #shadow",
+    // eslint-disable-next-line tasty/no-style-spread -- Preview owns the card Example's demo shares.
+    ...previewCardStyles,
 
     Caption: {
       padding: "1.5x 2x",
@@ -35,16 +53,7 @@ export const PreviewRoot = defineComponent("Preview", {
       padding: "2x",
       fill: "#surface",
     },
-    Frame: {
-      display: "block",
-      width: "100%",
-      // A scripted preview grows to fit its content (client/preview-height.ts)
-      // between its minimum height and the window's height. The cap also stops
-      // content sized by the frame itself, such as `100vh`, growing forever.
-      height: "10rem 100vh",
-      border: "0",
-      fill: "#surface",
-    },
+    Frame: previewFrameStyles,
     Code: {
       border: "1bw top #border",
     },
@@ -83,8 +92,9 @@ export const PreviewRoot = defineComponent("Preview", {
 });
 
 /**
- * Render-time styles for one preview's `height` prop, a validated CSS length.
- * It replaces the minimum height and keeps the window-height cap.
+ * Render-time styles for one preview's or example's `height` prop, a validated
+ * CSS length. It replaces the frame's minimum height and keeps the
+ * window-height cap.
  */
 export function previewHeightStyles(height) {
   return { Frame: { height: `${height} 100vh` } };
