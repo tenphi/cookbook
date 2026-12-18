@@ -826,6 +826,38 @@ test("card grids align cards without prose spacing", async ({ page }) => {
   expect(narrow.y - top.y - top.height).toBeCloseTo(16, 1);
 });
 
+test("table headers round only the row's outer corners in either direction", async ({
+  page,
+}) => {
+  await page.goto("/manual/prose/");
+  const cells = page.locator(".cookbook-markdown-content table thead th");
+  await expect(cells).toHaveCount(3);
+  const corners = () =>
+    cells.evaluateAll((items) =>
+      items.map((cell) => {
+        const style = getComputedStyle(cell);
+        return [
+          style.borderTopLeftRadius !== "0px",
+          style.borderTopRightRadius !== "0px",
+        ];
+      }),
+    );
+  // Adjacent header cells meet square, so the top border has no notch.
+  expect(await corners()).toEqual([
+    [true, false],
+    [false, false],
+    [false, true],
+  ]);
+  await page
+    .locator(".cookbook-markdown-content table")
+    .evaluate((table) => table.setAttribute("dir", "rtl"));
+  expect(await corners()).toEqual([
+    [false, true],
+    [false, false],
+    [true, false],
+  ]);
+});
+
 test("diff and copy state belong to code-block roots in fences and CodeGroup", async ({
   page,
   context,
