@@ -107,9 +107,11 @@ export interface CodeRegionError {
 // `/* #region */`, `<!-- #region name -->`, `{/* #endregion */}` and
 // `-- #region`. The rest of the line, without a comment's closer, is the
 // region's name, spaces included. Markers are lowercase, as VS Code reads
-// them, so a Markdown `# Region` heading is text.
+// them, so a Markdown `# Region` heading is text. A name follows a space and
+// holds no braces, so CSS rules such as `#region-nav {` or `#region a {` are
+// code.
 const REGION_MARKER =
-  /^\s*(?:\{\s*\/\*+|\/\*+|\/\/+|<!--|--|#+|;+|%+|')?\s*#(end)?region\b[ \t]*(.*?)\s*(?:\*+\/\s*\}?|-->)?\s*$/;
+  /^\s*(?:\{\s*\/\*+|\/\*+|\/\/+|<!--|--|#+|;+|%+|')?\s*#(end)?region(?:[ \t]+([^\s{}*>-][^{}]*?))?\s*(?:\*+\/\s*\}?|-->)?\s*$/;
 
 /**
  * Take a named region, or the whole file, from source text: drop every region

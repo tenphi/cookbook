@@ -125,6 +125,18 @@ describe("Markdown metadata", () => {
     );
   });
 
+  it("writes a multi-line setext heading's IDs above its underline", () => {
+    const { ast } = parseMarkdown(
+      "First line\nsecond line {#two_lines}\n---\n",
+    );
+    const written = serializeMarkdown(ast, { headingIds: true });
+    expect(written).toMatch(/^First line\nsecond line \{#two%5Flines\}\n-+\n$/);
+    // The renderer parses the written heading back as a heading.
+    expect(
+      parseMarkdown(written).ast.children.map((node) => node.type),
+    ).toEqual(["heading"]);
+  });
+
   it("reads the written-back block from rendered heading text", () => {
     expect(readHeadingIdsMarker("Value {#value #input%2D%2Doutput}")).toEqual({
       text: "Value",
@@ -150,6 +162,32 @@ describe("Markdown metadata", () => {
     expect(
       parseMarkdown("## Bad {#*a*}\n").invalidHeadingIds?.[0]?.marker,
     ).toBe("{#*a*}");
+  });
+
+  it("escapes only real headings in Markdown", () => {
+    // Raw HTML keeps its text, and an inline code span is no fence.
+    const raw = parseMarkdown("<pre>\n## Shown {#raw_id}\n</pre>\n");
+    expect(raw.headings).toEqual([]);
+    expect(raw.ast.children[0]).toMatchObject({
+      type: "html",
+      value: "<pre>\n## Shown {#raw_id}\n</pre>",
+    });
+    for (const options of [{}, { mdx: true }])
+      expect(
+        parseMarkdown(
+          "```js``` is inline code.\n\n## Initialize {#init #__init__}\n",
+          options,
+        ).headings,
+      ).toEqual([
+        expect.objectContaining({ slug: "init", aliases: ["__init__"] }),
+      ]);
+  });
+
+  it("reads an ID the author escaped", () => {
+    for (const options of [{}, { mdx: true }])
+      expect(parseMarkdown("## Escaped {#a\\_b}\n", options).headings).toEqual([
+        expect.objectContaining({ text: "Escaped", slug: "a_b" }),
+      ]);
   });
 
   it.each([

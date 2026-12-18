@@ -109,39 +109,72 @@ const SETEXT_TEXT = /^(.*?[ \t])\{([ \t]*#[^{}\n]*)\}([ \t]*\r?)$/;
 const SETEXT_UNDERLINE = /^[ \t]*(?:>[ \t]?)*[ \t]*(?:=+|-+)[ \t]*\r?$/;
 
 /**
- * Escape a heading's trailing ID block before parsing, outside fenced code:
- * its punctuation, so `{#init #__init__}` is not emphasis, and its braces,
- * which MDX would read as an expression.
+ * Escape a heading's trailing ID block before parsing: its punctuation, so
+ * `{#init #__init__}` is not emphasis, and its braces, which MDX would read as
+ * an expression. An author's own escapes (`{#a\_b}`) read as written.
  */
 function escapeHeadingIds(body: string, mdx: boolean): string {
+  if (!body.includes("{")) return body;
   const escape = (content: string) =>
-    content.replace(/[!-"$-/:-@[-`{-~]/g, "\\$&");
+    content
+      .replace(/\\([!-/:-@[-`{-~])/g, "$1")
+      .replace(/[!-"$-/:-@[-`{-~]/g, "\\$&");
   const lines = body.split("\n");
-  const prefix = mdx ? HEADING_PREFIX.mdx : HEADING_PREFIX.md;
   const heading = mdx ? HEADING_LINE.mdx : HEADING_LINE.md;
-  const fenceOpen = new RegExp(`^${prefix}(\`{3,}|~{3,})`);
-  const fenceClose = new RegExp(`^${prefix}(\`{3,}|~{3,})[ \\t]*\\r?$`);
+  const escapeLine = (line: string, index: number) => {
+    const atx = heading.exec(line);
+    if (atx) return `${atx[1]}\\{${escape(atx[2]!)}\\}${atx[3] ?? ""}${atx[4]}`;
+    const setext = SETEXT_TEXT.exec(line);
+    if (setext && SETEXT_UNDERLINE.test(lines[index + 1] ?? ""))
+      return `${setext[1]}\\{${escape(setext[2]!)}\\}${setext[3]}`;
+    return line;
+  };
+  if (!mdx) {
+    // Markdown parses without the escape, so only the lines its parser reads
+    // as headings change: raw HTML and code keep their text.
+    const targets = new Set<number>();
+    visit(
+      fromMarkdown(body, {
+        extensions: [gfm()],
+        mdastExtensions: [gfmFromMarkdown()],
+      }),
+      "heading",
+      (node) => {
+        const { start, end } = node.position ?? {};
+        // A setext heading's block sits on its last line above the underline.
+        if (start && end)
+          targets.add(end.line > start.line ? end.line - 2 : start.line - 1);
+      },
+    );
+    return lines
+      .map((line, index) =>
+        targets.has(index) ? escapeLine(line, index) : line,
+      )
+      .join("\n");
+  }
+  // MDX fails to parse unescaped braces, so it is scanned outside fenced code.
+  // A backtick fence's info string has no backtick: ```js``` is inline code.
+  const fenceOpen = new RegExp(
+    `^${HEADING_PREFIX.mdx}(?:(\`{3,})(?![^\\n]*\`)|(~{3,}))`,
+  );
+  const fenceClose = new RegExp(
+    `^${HEADING_PREFIX.mdx}(\`{3,}|~{3,})[ \\t]*\\r?$`,
+  );
   let fence: string | undefined;
   return lines
     .map((line, index) => {
-      const marker = fenceOpen.exec(line)?.[1];
       if (fence) {
         const close = fenceClose.exec(line)?.[1];
         if (close && close[0] === fence[0] && close.length >= fence.length)
           fence = undefined;
         return line;
       }
-      if (marker) {
-        fence = marker;
+      const open = fenceOpen.exec(line);
+      if (open) {
+        fence = open[1] ?? open[2];
         return line;
       }
-      const atx = heading.exec(line);
-      if (atx)
-        return `${atx[1]}\\{${escape(atx[2]!)}\\}${atx[3] ?? ""}${atx[4]}`;
-      const setext = SETEXT_TEXT.exec(line);
-      if (setext && SETEXT_UNDERLINE.test(lines[index + 1] ?? ""))
-        return `${setext[1]}\\{${escape(setext[2]!)}\\}${setext[3]}`;
-      return line;
+      return escapeLine(line, index);
     })
     .join("\n");
 }
@@ -264,9 +297,13 @@ export function serializeMarkdown(
             heading(node, parent, state, info) {
               const value = defaultHandlers.heading(node, parent, state, info);
               const ids = node.data?.cookbookHeadingIds;
-              return ids
-                ? `${value} ${headingIdsMarker(ids, Boolean(options.mdx))}`
-                : value;
+              if (!ids) return value;
+              const marker = headingIdsMarker(ids, Boolean(options.mdx));
+              // A setext heading's block goes before its underline.
+              const underline = /\n[ \t]*(?:=+|-+)[ \t]*$/.exec(value);
+              return underline
+                ? `${value.slice(0, underline.index)} ${marker}${value.slice(underline.index)}`
+                : `${value} ${marker}`;
             },
           },
         }

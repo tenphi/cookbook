@@ -184,5 +184,8 @@ describe("code regions", () => {
     const text =
       '# Region overview\n\nconst marker = "#region a";\n// see #region docs below';
     expect(extractCodeRegion(text)).toEqual({ code: text });
+    const css =
+      "#region-nav {\n  color: red;\n}\n#region.active {}\n#region > a {}\n#region:hover {}\n#region a {}";
+    expect(extractCodeRegion(css)).toEqual({ code: css });
   });
 });
