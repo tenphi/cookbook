@@ -11,9 +11,7 @@ const { html, tabs } = keyTabPanels(await Astro.slots.render("default"));
   <TabsRoot.List aria-label={label}>
     {
       tabs.map((tab) => (
-        <TabsRoot.Tab type="button" data-key={tab.key}>
-          {tab.label}
-        </TabsRoot.Tab>
+        <TabsRoot.Tab data-key={tab.key}>{tab.label}</TabsRoot.Tab>
       ))
     }
   </TabsRoot.List>

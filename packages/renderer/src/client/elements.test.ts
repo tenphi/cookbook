@@ -29,13 +29,24 @@ it("imports without customElements, as during server rendering", async () => {
   await expect(import("./elements.js")).resolves.toBeDefined();
 });
 
+// UniAria warns in development about markup it doesn't expect: a foreign part
+// name or an attribute it writes itself.
+const quiet = () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  return () => {
+    expect(warn.mock.calls).toEqual([]);
+    warn.mockRestore();
+  };
+};
+
 it("runs a server-rendered tab group", async () => {
+  const expectQuiet = quiet();
   await import("./elements.js");
   document.body.innerHTML = `
     <cookbook-tabs>
       <div data-element="List" aria-label="Install">
-        <button type="button" data-element="Tab" data-key="0">npm</button>
-        <button type="button" data-element="Tab" data-key="1">pnpm</button>
+        <button data-element="Tab" data-key="0">npm</button>
+        <button data-element="Tab" data-key="1">pnpm</button>
       </div>
       <section data-element="Panel" data-key="0">npm i</section>
       <section data-element="Panel" data-key="1">pnpm add</section>
@@ -51,26 +62,29 @@ it("runs a server-rendered tab group", async () => {
   await Promise.resolve();
   expect(first!.hidden).toBe(true);
   expect(second!.hidden).toBe(false);
+  expectQuiet();
 });
 
-it("runs a server-rendered toolbar inside its host", async () => {
+it("runs an Example's toolbar inside its caption", async () => {
+  const expectQuiet = quiet();
   await import("./elements.js");
+  // The anatomy Example.astro renders.
   document.body.innerHTML = `
-    <cookbook-toolbar>
-      <strong id="title">Card</strong>
-      <div data-uni="toolbar" aria-labelledby="title">
-        <div role="group" aria-label="Width">
-          <button type="button">390 px</button>
-          <button type="button">Full</button>
+    <cookbook-toolbar data-element="Caption">
+      <strong data-element="Name">Card</strong>
+      <div data-element="Toolbar" data-uni="toolbar" aria-label="Card">
+        <div data-element="Widths" role="group" aria-label="Width">
+          <output data-element="Width" aria-live="off"></output>
+          <button type="button" data-element="Control">390 px</button>
+          <button type="button" data-element="Control">Full</button>
         </div>
-        <button type="button">Reset</button>
-        <a href="/play">Playground</a>
+        <button type="button" data-element="Control">Reset</button>
+        <a data-element="Control" href="/play">Playground</a>
       </div>
     </cookbook-toolbar>`;
   await Promise.resolve();
   const toolbar = document.querySelector<HTMLElement>("[data-uni=toolbar]")!;
   expect(toolbar.getAttribute("role")).toBe("toolbar");
-  expect(toolbar.getAttribute("aria-labelledby")).toBe("title");
   expect(toolbar.getAttribute("aria-orientation")).toBe("horizontal");
   const [narrow, full] = toolbar.querySelectorAll<HTMLElement>("button");
   const link = toolbar.querySelector<HTMLElement>("a")!;
@@ -90,14 +104,14 @@ it("runs a server-rendered toolbar inside its host", async () => {
   expect(document.activeElement).toBe(link);
   press("Home");
   expect(document.activeElement).toBe(narrow);
+  expectQuiet();
 });
 
 it("leaves a toolbar host without a toolbar alone", async () => {
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const expectQuiet = quiet();
   await import("./elements.js");
-  document.body.innerHTML = `<cookbook-toolbar><strong>Card</strong></cookbook-toolbar>`;
+  document.body.innerHTML = `<cookbook-toolbar data-element="Caption"><strong data-element="Name">Card</strong></cookbook-toolbar>`;
   await Promise.resolve();
   expect(document.querySelector("[role=toolbar]")).toBeNull();
-  expect(warn.mock.calls).toEqual([]);
-  warn.mockRestore();
+  expectQuiet();
 });

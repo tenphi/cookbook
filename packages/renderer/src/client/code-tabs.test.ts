@@ -14,7 +14,7 @@ beforeEach(() => {
 afterEach(() => document.body.replaceChildren());
 
 const tab = (key: string, label: string) =>
-  `<button type="button" data-element="Tab" data-key="${key}">${label}</button>`;
+  `<button data-element="Tab" data-key="${key}">${label}</button>`;
 const panel = (key: string, label: string, html: string) =>
   `<section data-element="Panel" data-key="${key}"><p data-element="Caption">${label}</p>${html}</section>`;
 const code = (text: string) =>

@@ -14,8 +14,8 @@ describe("keyTabPanels", () => {
       { key: "1", label: "pnpm" },
     ]);
     expect(html).toBe(
-      '<section data-element="Panel" data-tab-label="npm" data-key="0"><h3>npm</h3><div>npm i</div></section>\n' +
-        '<section data-element="Panel" data-tab-label="pnpm" data-key="1"><h3>pnpm</h3><div>pnpm add</div></section>',
+      '<section data-key="0" data-element="Panel" data-tab-label="npm"><h3>npm</h3><div>npm i</div></section>\n' +
+        '<section data-key="1" data-element="Panel" data-tab-label="pnpm"><h3>pnpm</h3><div>pnpm add</div></section>',
     );
   });
 
@@ -28,7 +28,17 @@ describe("keyTabPanels", () => {
     const { html, tabs } = keyTabPanels(source);
     expect(tabs).toEqual([{ key: "0", label: "Outer" }]);
     expect(html).toBe(
-      `<p>Intro</p>${panel("Outer", inner).replace('data-tab-label="Outer"', 'data-tab-label="Outer" data-key="0"')}`,
+      `<p>Intro</p>${panel("Outer", inner).replace("<section", '<section data-key="0"')}`,
+    );
+  });
+
+  it("keeps the content byte for byte", () => {
+    // Parsing drops the first newline of a <pre> or <textarea>.
+    const body =
+      "<pre>\n\nfoo</pre><textarea>\n\nbar</textarea><p>a&amp;b<br/></p>";
+    const { html } = keyTabPanels(panel("A", body));
+    expect(html).toBe(
+      panel("A", body).replace("<section", '<section data-key="0"'),
     );
   });
 

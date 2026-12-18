@@ -10,7 +10,8 @@ const exampleElements = {
   Demo: "div",
   // UniAria's toolbar host: it runs the Toolbar inside it, the root part.
   Caption: "cookbook-toolbar",
-  Title: "strong",
+  // Not `Title`: that is a UniAria part, and this sits in the toolbar host.
+  Name: "strong",
   Toolbar: "div",
   Widths: "div",
   Width: "output",
@@ -68,7 +69,7 @@ export const ExampleRoot = defineComponent("Example", {
       preset: "small",
       fill: "#surface-2",
     },
-    Title: {
+    Name: {
       $: CAPTION,
       flexGrow: "1",
       preset: "small / strong",

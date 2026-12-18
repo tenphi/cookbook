@@ -1,12 +1,4 @@
 import { fromHtml } from "hast-util-from-html";
-import { toHtml } from "hast-util-to-html";
-
-type Node = {
-  type: string;
-  tagName?: string;
-  properties?: Record<string, unknown>;
-  children?: Node[];
-};
 
 export interface TabItem {
   /** The key that ties the tab to its panel. */
@@ -17,21 +9,24 @@ export interface TabItem {
 
 /**
  * Key the `Tab` panels among a `Tabs`' rendered children, in order, so the
- * server renders a tab for each one. Nested tabs and other content stay as
- * they are.
+ * server renders a tab for each one. Only each panel's start tag changes:
+ * nested tabs and other content stay byte for byte as rendered, which a
+ * parse and serialize would not keep (a `<pre>`'s leading newline).
  */
 export function keyTabPanels(html: string): { html: string; tabs: TabItem[] } {
-  const tree = fromHtml(html, { fragment: true }) as unknown as Node;
   const tabs: TabItem[] = [];
-  for (const node of tree.children ?? []) {
-    const label = node.properties?.dataTabLabel;
-    if (typeof label !== "string") continue;
+  let keyed = "";
+  let from = 0;
+  for (const node of fromHtml(html, { fragment: true }).children) {
+    if (node.type !== "element") continue;
+    const label = node.properties.dataTabLabel;
+    const start = node.position?.start.offset;
+    if (typeof label !== "string" || start === undefined) continue;
     const key = String(tabs.length);
-    node.properties!.dataKey = key;
+    const at = start + 1 + node.tagName.length;
+    keyed += `${html.slice(from, at)} data-key="${key}"`;
+    from = at;
     tabs.push({ key, label });
   }
-  return {
-    html: toHtml(tree as unknown as Parameters<typeof toHtml>[0]),
-    tabs,
-  };
+  return { html: keyed + html.slice(from), tabs };
 }

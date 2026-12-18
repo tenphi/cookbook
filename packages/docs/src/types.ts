@@ -790,7 +790,7 @@ export const COOKBOOK_COMPONENT_SUB_ELEMENTS = {
     "Showcase",
     "Demo",
     "Caption",
-    "Title",
+    "Name",
     "Toolbar",
     "Widths",
     "Width",

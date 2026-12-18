@@ -27,9 +27,7 @@ const ui = messages(
   <Root.List aria-label={label}>
     {
       labels.map((text, index) => (
-        <Root.Tab type="button" data-key={String(index)}>
-          {text}
-        </Root.Tab>
+        <Root.Tab data-key={String(index)}>{text}</Root.Tab>
       ))
     }
   </Root.List>

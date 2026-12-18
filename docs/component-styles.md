@@ -152,7 +152,7 @@ it stays complete when a surface changes.
 - `Steps`: `Item`, `Marker`
 - `Hero`: `Visual`, `DarkVisual`, `LightVisual`, `Stack`, `Copy`, `Title`, `Tagline`, `Actions`, `Action`, `HoverAction`, `PrimaryAction`, `SecondaryAction`, `MinimalAction`, `ActionIcon`
 - `Preview`: `Caption`, `Stage`, `Frame`, `Code`, `Summary`, `HoverSummary`, `ActiveSummary`, `Pre`
-- `Example`: `Body`, `Showcase`, `Demo`, `Caption`, `Title`, `Toolbar`, `Widths`, `Width`, `Control`, `Stage`, `Viewport`, `Frame`, `ResizeHandle`, `Grip`, `Outcome`, `CodeTabs`
+- `Example`: `Body`, `Showcase`, `Demo`, `Caption`, `Name`, `Toolbar`, `Widths`, `Width`, `Control`, `Stage`, `Viewport`, `Frame`, `ResizeHandle`, `Grip`, `Outcome`, `CodeTabs`
 - `SiteLogo`: `Image`, `Light`, `Dark`
 - `Logo`: `Svg`, `Mark`
 - `PageActions`: `Control`, `Hover`, `Active`, `Focus`, `Pending`, `Status`, `Icon`, `CopyIcon`, `DownloadIcon`
@@ -386,7 +386,10 @@ padding follows the `code` preset's line height. Override it with
 `theme.styles.MarkdownCodeBlock` when changing the control size or code layout.
 `CodeGroup` and an Example's sources keep that tree inside `CodeTabs`: each
 panel is the code's surface, styled by `CodeTabs.Pre`, and the tab row ends
-with one copy control for the open tab, as tall as the tabs beside it.
+with one copy control for the open tab, as tall as the tabs beside it. The tab
+styles build on each other: `theme.styles.Tabs` reaches authored tabs, code
+groups and Example sources, `theme.styles.CodeTabs` code groups and Example
+sources, and `theme.styles.CodeGroup` only code groups.
 
 Shiki classifies code; Tasty renders every token using Glaze's semantic syntax
 colors. Customize token rules with `theme.styles.SyntaxHighlight`, or their
