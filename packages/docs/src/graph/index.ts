@@ -18,6 +18,7 @@ import { glob } from "tinyglobby";
 import { visit } from "unist-util-visit";
 import { parse as parseYaml } from "yaml";
 import { sanitizeMarkup } from "../html/index.js";
+import { includeCodeFiles } from "./code-files.js";
 import { openApiPages } from "./openapi.js";
 import { normalizeDocsConfig } from "../config/index.js";
 import {
@@ -889,6 +890,8 @@ async function transformEntry(
 ): Promise<void> {
   sanitizeUntrustedFrontmatter(entry, config, diagnostics);
   const ast = cloneAst(entry.ast);
+  const dependencies = await includeCodeFiles(ast, entry, config, diagnostics);
+  if (dependencies.length) entry.dependencies = dependencies;
   if (config.markdown.stripLeadingBadges) stripLeadingBadgeBlock(ast);
   const title = removeRenderedTitle(ast, entry.title);
   const titleIds = title?.data?.cookbookHeadingIds;

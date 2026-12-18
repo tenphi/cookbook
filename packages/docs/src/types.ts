@@ -708,6 +708,9 @@ export const COOKBOOK_COMPONENT_SUB_ELEMENTS = {
     "EmptyDiffLine",
     "InsertedLine",
     "DeletedLine",
+    "MarkedLine",
+    "InsertedMarker",
+    "DeletedMarker",
   ],
   MarkdownHeading: [
     "Heading",
@@ -1132,6 +1135,8 @@ export interface DocsEntry {
   assets: DocsAsset[];
   /** Old fragments of this page that `redirects` moved to other pages. */
   movedSections?: DocsMovedSection[];
+  /** Files the page's code fences include with `file=`, for development to watch. */
+  dependencies?: string[];
   trust: "markdown" | "mdx";
   package?: { requested: string; resolved: string };
 }

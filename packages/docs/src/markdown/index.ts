@@ -269,3 +269,12 @@ export function cloneAst(ast: Root): Root {
 export function childrenOf(ast: Root): Content[] {
   return ast.children;
 }
+
+export {
+  extractCodeRegion,
+  fenceLineMarks,
+  fenceLineRange,
+  fenceMetaTokens,
+  type CodeRegionError,
+  type FenceMetaToken,
+} from "./code-fence.js";

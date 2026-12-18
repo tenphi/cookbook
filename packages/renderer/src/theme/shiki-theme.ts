@@ -1,3 +1,5 @@
+import { fenceLineMarks, fenceMetaTokens } from "@tenphi/docs/markdown";
+
 const comment = "var(--syntax-comment-color)";
 const punctuation = "var(--syntax-punctuation-color)";
 const keyword = "var(--syntax-keyword-color)";
@@ -184,30 +186,55 @@ function emptyToken(node: HastElement): boolean {
     : node.tagName === "span" && (node.children ?? []).every(emptyToken);
 }
 
-type DiffTransformerContext = {
+type LineTransformerContext = {
   source: string;
-  options: { lang?: string };
+  options: { lang?: string; meta?: { __raw?: string } };
 };
 
 const diffLanguages = new Set(["diff", "patch"]);
+const lineMarks = new WeakMap<object, ReturnType<typeof fenceLineMarks>>();
+
+function marksOf(context: LineTransformerContext) {
+  let marks = lineMarks.get(context.options);
+  if (!marks) {
+    marks = fenceLineMarks(context.options.meta?.__raw);
+    lineMarks.set(context.options, marks);
+  }
+  return marks;
+}
 
 /**
  * The diff grammar colors individual tokens, but it does not expose a stable
  * whole-line selector. Add semantic modifiers so insertions and deletions can
- * receive subtle, full-width surfaces without hiding their +/- markers.
+ * receive subtle, full-width surfaces without hiding their +/- markers. Fence
+ * meta marks lines in any language the same way: `{2-3}` or `mark={2-3}`,
+ * `ins={4}` and `del={5}`; there the line keeps a +/- marker of its own.
  */
 const diffLineTransformer = {
   name: "cookbook:diff-lines",
-  pre(this: DiffTransformerContext, element: HastElement): void {
-    if (this.options.lang && diffLanguages.has(this.options.lang)) {
-      element.properties["data-diff"] = "";
-    }
+  pre(this: LineTransformerContext, element: HastElement): void {
+    const diff = Boolean(
+      this.options.lang && diffLanguages.has(this.options.lang),
+    );
+    const { mark, ins, del } = marksOf(this);
+    const marked = mark.size > 0 || ins.size > 0 || del.size > 0;
+    if (diff || marked) element.properties["data-diff"] = "";
+    if (marked && !diff) element.properties["data-line-marks"] = "";
+    const meta = fenceMetaTokens(this.options.meta?.__raw);
+    // A whole included file the graph placed after its excerpt.
+    if (meta.some((token) => token.key === "full-source"))
+      element.properties["data-full-source"] =
+        meta.find((token) => token.key === "title")?.value ?? "";
   },
   line(
-    this: DiffTransformerContext,
+    this: LineTransformerContext,
     element: HastElement,
     lineNumber: number,
   ): void {
+    const { mark, ins, del } = marksOf(this);
+    if (mark.has(lineNumber)) element.properties["data-marked"] = "";
+    if (ins.has(lineNumber)) element.properties["data-inserted"] = "";
+    else if (del.has(lineNumber)) element.properties["data-deleted"] = "";
     if (!this.options.lang || !diffLanguages.has(this.options.lang)) return;
 
     const line = this.source.split(/\r?\n/)[lineNumber - 1] ?? "";

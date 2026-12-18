@@ -49,6 +49,37 @@ try {
     join(fixture, "docs/index.mdx"),
     '---\ntitle: Authoring\nhero:\n  image:\n    file: ./hero.svg\n    alt: Wide preview\n---\nimport {CodeGroup} from "@tenphi/cookbook/components";\n\n## Installation\n\n<CodeGroup items={[{label:"Custom",language:"acme",code:"HELLO world"},{label:"JavaScript",language:"js",code:"const answer = 42"}]} />\n\n## Usage\n\n```acme\nHELLO fence\n```\n',
   );
+  // Fences filled from a tested file: an MDX page keeps JSX, braces and
+  // backticks as code, and its Markdown copy stands alone.
+  await mkdir(join(fixture, "docs/examples"));
+  await writeFile(
+    join(fixture, "docs/examples/Field.tsx"),
+    [
+      'import { tasty } from "@tenphi/tasty";',
+      "",
+      "export const Field = tasty({",
+      "  styles: {",
+      "    // #region hover",
+      "    fill: { hovered: '#blue.12' },",
+      "",
+      "    label: `a ${'```'} fence`,",
+      "    // #endregion hover",
+      "  },",
+      "});",
+      "",
+      "export const render = () => <Field label={`x`} />;",
+      "",
+    ].join("\n"),
+  );
+  await writeFile(
+    join(fixture, "docs/fences.mdx"),
+    [
+      "# Included code",
+      "",
+      '```tsx file="./examples/Field.tsx" region="hover" full {1} ins={3}',
+      "```",
+    ].join("\n"),
+  );
   await writeFile(
     join(fixture, "docs/quiet.md"),
     "---\ntitle: Quiet\ntableOfContents:\n  mobile: false\n---\n## First\n\nWords.\n\n## Second\n",
@@ -140,6 +171,51 @@ try {
   assert.ok(api.querySelector('a[href="/manual/api/"]'));
   assert.ok(!api.querySelector("[style]"));
   await apiWindow.happyDOM.close();
+  const fencesWindow = new Window();
+  fencesWindow.document.write(
+    await readFile(join(fixture, "dist/fences/index.html"), "utf8"),
+  );
+  const fences = fencesWindow.document;
+  const excerpt =
+    "fill: { hovered: '#blue.12' },\n\nlabel: `a ${'```'} fence`,";
+  const [excerptBlock, fullBlock] = fences.querySelectorAll(
+    "[data-element=Markdown] cookbook-code-block",
+  );
+  assert.equal(excerptBlock.querySelector("pre").textContent, excerpt);
+  assert.ok(excerptBlock.hasAttribute("data-line-marks"));
+  const lines = excerptBlock.querySelectorAll('[data-element="Line"]');
+  assert.ok(lines[0].hasAttribute("data-marked"));
+  assert.ok(lines[2].hasAttribute("data-inserted"));
+  assert.ok(excerptBlock.querySelector("[data-copy-code]"));
+  const disclosure = fullBlock.parentElement;
+  assert.equal(disclosure.tagName, "DETAILS");
+  assert.equal(
+    disclosure.querySelector("summary").textContent,
+    "docs/examples/Field.tsx",
+  );
+  assert.ok(
+    fullBlock
+      .querySelector("pre")
+      .textContent.includes(
+        "export const render = () => <Field label={`x`} />;",
+      ),
+  );
+  assert.ok(!fullBlock.querySelector("pre").textContent.includes("#region"));
+  const copiedPage = fences
+    .querySelector("[data-copy-page]")
+    .getAttribute("data-copy-page");
+  const exported = await readFile(
+    join(fixture, "dist", copiedPage.replace(/^\/manual\//, "")),
+    "utf8",
+  );
+  assert.ok(
+    exported.includes(
+      `\`\`\`\`tsx {1} ins={3}\n${excerpt}\n\`\`\`\`\n\n\`\`\`\`tsx title="docs/examples/Field.tsx"\n`,
+    ),
+    exported,
+  );
+  assert.ok(!/file=|full-source|#region/.test(exported), exported);
+  await fencesWindow.happyDOM.close();
   config.tableOfContents = false;
   await writeConfig();
   await build();
@@ -150,10 +226,30 @@ try {
   );
   config.tableOfContents = { mobile: true };
   await writeConfig();
+  // Doctor names the page, the fence's line and the included file.
+  await writeFile(
+    join(fixture, "docs/broken.md"),
+    '# Broken\n\n```ts file="./examples/Field.tsx" region="focus"\n```\n',
+  );
+  const doctor = await promisify(execFile)(
+    process.execPath,
+    [join(root, "packages/facade/dist/cli.js"), "doctor"],
+    { cwd: fixture, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" } },
+  ).then(
+    () => assert.fail("Doctor must reject a missing region"),
+    (error) => `${error.stdout}${error.stderr}`,
+  );
+  assert.ok(
+    doctor.includes(
+      "ERROR DOCS_CODE_REGION_NOT_FOUND docs/broken.md:3: Code file ./examples/Field.tsx: no region is named focus; regions: hover.",
+    ),
+    doctor,
+  );
+  await rm(join(fixture, "docs/broken.md"));
   if (process.env.COOKBOOK_KEEP_FIXTURE) await build();
   await w.happyDOM.close();
   console.log(
-    "Authoring consumer passed: shared custom highlighting, code copy, optional mobile contents, non-square hero dimensions and base paths.",
+    "Authoring consumer passed: shared custom highlighting, code copy, code fences from files and regions, optional mobile contents, non-square hero dimensions and base paths.",
   );
 } finally {
   if (!process.env.COOKBOOK_KEEP_FIXTURE)

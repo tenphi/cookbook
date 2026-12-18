@@ -52,10 +52,15 @@ try {
   await mkdir(join(fixture, "docs/fr/v1"), { recursive: true });
   await mkdir(join(fixture, "docs/v1"), { recursive: true });
   await mkdir(join(fixture, "public"));
+  await mkdir(join(fixture, "docs/examples"));
+  await writeFile(
+    join(fixture, "docs/examples/setup.js"),
+    "// #region setup\nconst x=1;\n// #endregion setup\n",
+  );
   for (const [name, body] of Object.entries({
     index: "# Acme\n\n[Install](./guide.md#install)",
     guide:
-      "# Guide\n\nA useful guide.\n\n## Setup {#setup #install}\n\n```js\nconst x=1;\n```",
+      '# Guide\n\nA useful guide.\n\n## Setup {#setup #install}\n\n```js file="./examples/setup.js"\n```',
     "fr/guide": "# Guide français",
     "v1/index": "# Old home",
     "v1/guide": "# Old guide",
@@ -160,7 +165,9 @@ try {
     text,
     /canonical: "https:\/\/docs.example.com\/manual\/guide\/"/,
   );
-  assert.match(text, /const x=1/);
+  // The fence filled from a file publishes the code itself, without markers.
+  assert.ok(text.includes("```js\nconst x=1;\n```"), text);
+  assert.ok(!/file=|#region/.test(text), text);
   // Old heading IDs and moved sections keep their anchors in the static
   // page, while readers' Markdown shows only the heading.
   assert.match(text, /^## Setup$/m);
@@ -274,7 +281,7 @@ try {
   );
   await Promise.all(windows.map((w) => w.happyDOM.close()));
   console.log(
-    "Publishing consumer passed: Astro site/base, titles, images, breadcrumbs, canonicals, locale/version indexing, drafts, preview mode, Markdown/copy links, heading IDs and moved sections, and clean MDX text.",
+    "Publishing consumer passed: Astro site/base, titles, images, breadcrumbs, canonicals, locale/version indexing, drafts, preview mode, Markdown/copy links, heading IDs and moved sections, code from files, and clean MDX text.",
   );
 } finally {
   if (!process.env.COOKBOOK_KEEP_FIXTURE)

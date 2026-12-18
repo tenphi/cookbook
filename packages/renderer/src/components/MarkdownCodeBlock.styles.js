@@ -120,6 +120,7 @@ export function MarkdownCodeBlockStyles() {
       DiffLine: {
         $: "pre > code > [data-element=Line]",
         display: { "": null, diff: "block" },
+        position: { "": null, "line-marks": "relative" },
         inlinePadding: {
           "": null,
           diff: "1rem",
@@ -143,6 +144,29 @@ export function MarkdownCodeBlockStyles() {
           "": null,
           "diff & @own(deleted)": "#red-surface",
         },
+      },
+      MarkedLine: {
+        $: "pre > code > [data-element=Line]",
+        fill: {
+          "": null,
+          "diff & @own(marked)": "#accent-surface-subtle",
+        },
+      },
+      // Lines a fence's ins= and del= mark have no +/- of their own, so a
+      // marker in the padding keeps the change readable without color.
+      InsertedMarker: {
+        $: "pre > code > [data-element=Line][data-inserted]::after",
+        content: { "": null, "line-marks": '"+"' },
+        position: { "": null, "line-marks": "absolute" },
+        inlineInset: { "": null, "line-marks": "0.25rem start" },
+        color: { "": null, "line-marks": "#green-text" },
+      },
+      DeletedMarker: {
+        $: "pre > code > [data-element=Line][data-deleted]::after",
+        content: { "": null, "line-marks": '"-"' },
+        position: { "": null, "line-marks": "absolute" },
+        inlineInset: { "": null, "line-marks": "0.25rem start" },
+        color: { "": null, "line-marks": "#red-text" },
       },
     }),
   );

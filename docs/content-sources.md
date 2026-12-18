@@ -62,8 +62,8 @@ use extensionless routes.
 Source paths resolve from the source's `root`, which defaults to the project
 root. A file or glob match outside that source root is rejected unless
 `content.allowOutsideRoot` is explicitly enabled. Prefer an explicit source
-`root` when documenting another package; file and glob paths, links, and assets
-are confined to that declared source root, which may itself lie outside the
+`root` when documenting another package; file and glob paths, links, assets and
+[code files](./authoring.mdx#code-from-files) are confined to that declared source root, which may itself lie outside the
 project root.
 
 File sources accept `navigation: false` or a `{ label, order, group, badge }`

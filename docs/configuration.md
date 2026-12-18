@@ -805,4 +805,5 @@ follow Astro's `trailingSlash` and `build.format`; see
 uses `~/.cache/cookbook`; set an explicit path to relocate downloaded package
 artifacts. The artifact, unpacked-size, file-count, and path-depth limits protect builds
 from unexpected registry artifacts; raise them deliberately for a reviewed
-package. `maxAssetBytes` also caps each local asset and OpenAPI document.
+package. `maxAssetBytes` also caps each local asset, OpenAPI document and
+[code file](./authoring.mdx#code-from-files).

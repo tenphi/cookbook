@@ -1096,6 +1096,7 @@ function virtualDocsPlugin(
     entries: Array<{
       absolutePath: string;
       assets?: Array<{ sourcePath?: string }>;
+      dependencies?: string[];
       mdx?: boolean;
       route: string;
       transformedBody: string;
@@ -1195,6 +1196,11 @@ function virtualDocsPlugin(
             if (!asset.sourcePath) continue;
             watchedPaths.add(asset.sourcePath);
             this.addWatchFile(asset.sourcePath);
+          }
+          // Files that code fences include with file=.
+          for (const path of entry.dependencies ?? []) {
+            watchedPaths.add(path);
+            this.addWatchFile(path);
           }
         }
         const loaders = mdxRecords

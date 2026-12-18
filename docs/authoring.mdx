@@ -309,6 +309,60 @@ remain visible independently of their theme-aware backgrounds:
 A `mermaid` fence renders a static, theme-aware diagram; see
 [Mermaid diagrams](./configuration.md#markdown).
 
+### Code from files
+
+Show code from a file your own tests run, so the lesson cannot drift from it.
+Leave the fence empty and name the file with `file=`, relative to the page.
+This works in Markdown and MDX:
+
+````md
+```tsx file="./examples/Field.tsx" region="hover"
+
+```
+````
+
+Mark the region with VS Code's `#region` comments, in the comment syntax of
+the file's language (`//`, `#`, `/* */`, `<!-- -->`, `{/* */}`, `--` and
+others):
+
+```tsx
+export const edit = {
+  // #region hover
+  fill: { hovered: "#blue.12" },
+  // #endregion hover
+};
+```
+
+The page, its copy button and its Markdown copy show
+`fill: { hovered: "#blue.12" },`. Cookbook drops every marker line, then the
+indentation the lines share and the blank lines around them; blank lines,
+backticks and JSX inside stay code. Without `region`, the fence shows the whole
+file without its markers. Regions can nest, and each name appears once in a
+file. A fence without a language takes it from the file's extension. Cookbook
+reads the file during the build, and `astro dev` refreshes the pages that
+include it when it changes.
+
+| In the fence                | Effect                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------- |
+| `file="./path"`             | Fills the fence from the file, relative to the page                                         |
+| `region="name"`             | Shows only the lines between `#region name` and `#endregion name`                           |
+| `full`                      | Adds the whole file after the excerpt, in a disclosure titled with the file's path          |
+| `{1,4-6}` or `mark={1,4-6}` | Highlights lines of the code; numbers count from the first line shown                       |
+| `ins={2}` and `del={3}`     | Shows lines as inserted or deleted, with the colors of a `diff` fence and a `+` or `-` mark |
+
+Line marks work in every fence, with or without `file=`. Other metadata, such
+as `title="Field"`, stays in the fence. The Markdown copy keeps the code and
+the line marks and drops `file`, `region` and `full`, so it reads on its own;
+the whole file follows the excerpt as a second fence titled with its path.
+
+The file must be UTF-8 text no larger than
+[`build.maxAssetBytes`](./configuration.md#build), inside the page's
+[source root](./content-sources.md), and a symbolic link must not lead out of
+it. A package's pages include only the package's own files, never the site's.
+A fence that has both `file=` and its own code is an error, so an edit never
+disappears silently. Errors name the page and the fence's line, and
+[`cookbook doctor`](./cli.md#diagnostic-codes) reports them before a build.
+
 ## Component props
 
 | Component   | Props and behavior                                                                                                                                                                              |

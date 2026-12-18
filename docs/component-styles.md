@@ -131,7 +131,7 @@ it stays complete when a surface changes.
 
 - `Markdown`: `Block`, `BlockSpacing`, `HeadingSpacing`, `List`, `CompactItem`, `ListItem`, `DefinitionTerm`, `DefinitionDescription`, `Link`, `HoverLink`, `Quote`, `Rule`, `Details`, `HoverDetails`, `Summary`, `OpenSummary`, `SummaryMarker`, `SummaryIcon`, `OpenSummaryIcon`, `Code`
 - `MarkdownHeading`: `Heading`, `Link`, `RevealedLink`, `HoverLink`, `LinkIcon`, `CopiedLink`, `CopiedLinkIcon`, `CopiedIcon`
-- `MarkdownCodeBlock`: `Pre`, `CopyButton`, `HoverCopyButton`, `CopiedButton`, `CopyIcon`, `CopiedIcon`, `Code`, `Diff`, `DiffCode`, `DiffLine`, `EmptyDiffLine`, `InsertedLine`, `DeletedLine`
+- `MarkdownCodeBlock`: `Pre`, `CopyButton`, `HoverCopyButton`, `CopiedButton`, `CopyIcon`, `CopiedIcon`, `Code`, `Diff`, `DiffCode`, `DiffLine`, `EmptyDiffLine`, `InsertedLine`, `DeletedLine`, `MarkedLine`, `InsertedMarker`, `DeletedMarker`
 - `MarkdownInlineCode`: None
 - `MarkdownTable`: `Table`, `Cell`, `LastBodyRowCell`, `HeaderCell`, `Scroll`
 - `MarkdownAlert`: `Title`, `FirstContent`
@@ -390,7 +390,11 @@ to the page background's saturation, in dark mode. Set
 syntax text and token contrast resolve against that surface. Code fences, including
 MDX and diff blocks, use the `.tasty-code` root class, `data-syntax-*` modifiers, and
 `data-diff` on the owning code-block wrapper. Diff lines carry
-`data-inserted`/`data-deleted` with `data-element="Line"`. Custom Shiki
+`data-inserted`/`data-deleted` with `data-element="Line"`. Lines a fence marks
+with [`{2}`, `ins=` or `del=`](./authoring.mdx#code-from-files) also set
+`data-diff`, carry `data-marked`, `data-inserted` or `data-deleted`, and add
+`data-line-marks` to the wrapper, which `InsertedMarker` and `DeletedMarker`
+use to draw the `+` and `-` the code itself lacks. Custom Shiki
 transformers may add root classes; token anatomy and state use identities or
 modifiers. Unsupported token classes or inline declarations fail with a
 configuration hint.

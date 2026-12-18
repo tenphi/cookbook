@@ -121,6 +121,22 @@ try {
   await waitFor("/guide/", "", 500);
   await write("docs/guide.md", "# Recovered guide\n");
   await waitFor("/guide/", "Recovered guide");
+  // A fence filled from a tested file follows edits to that file alone,
+  // reports a broken region and recovers when the file is fixed.
+  const snippet = (name) =>
+    `export const edit = {\n  // #region use\n  ${name}: true,\n  // #endregion use\n};\n`;
+  await write("docs/examples/snippet.ts", snippet("includedFirst"));
+  await write(
+    "docs/guide.md",
+    '# Recovered guide\n\n```ts file="./examples/snippet.ts" region="use"\n```\n',
+  );
+  await waitFor("/guide/", "includedFirst");
+  await write("docs/examples/snippet.ts", snippet("includedSecond"));
+  await waitFor("/guide/", "includedSecond");
+  await write("docs/examples/snippet.ts", "export const edit = {};\n");
+  await waitFor("/guide/", "", 500);
+  await write("docs/examples/snippet.ts", snippet("includedFixed"));
+  await waitFor("/guide/", "includedFixed");
   await writeFile(join(app, "docs.config.ts"), config("Changed site title"));
   await waitFor("/", "Changed site title");
   const redirect = await globalThis.fetch(`${origin}/old-guide/`, {
@@ -256,7 +272,7 @@ try {
   assert.ok(!sitemap.includes("/draft/"));
   assert.ok(sitemap.includes("/manual/v2/next/"));
   console.log(
-    "Development smoke passed: startup, config discovery, external content root, edits, additions, removals, error recovery, config reload, live aliases, repeated MDX mounts, component modules beside external content, and static redirects under a URL base.",
+    "Development smoke passed: startup, config discovery, external content root, edits, additions, removals, error recovery, included code files, config reload, live aliases, repeated MDX mounts, component modules beside external content, and static redirects under a URL base.",
   );
 } finally {
   if (child && child.exitCode === null) {
