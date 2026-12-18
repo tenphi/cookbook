@@ -59,7 +59,9 @@ describe("Example children", () => {
   });
 
   it("keeps the newline that starts a pre or textarea", () => {
-    const html = "<pre>\n\nfoo</pre><textarea>\n\nbar</textarea>";
+    const html =
+      "<pre>\n\nfoo</pre><textarea>\n\nbar</textarea><listing>\n\nbaz</listing>" +
+      "<template><pre>\n\nqux</pre></template>";
     expect(splitExample(html).outcome).toBe(html);
   });
 });

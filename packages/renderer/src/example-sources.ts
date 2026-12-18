@@ -6,6 +6,8 @@ type Node = {
   tagName?: string;
   properties?: Record<string, unknown>;
   children?: Node[];
+  /** A `<template>`'s contents. */
+  content?: Node;
   value?: string;
 };
 
@@ -100,16 +102,19 @@ function serialize(nodes: Node[]): string {
   >[0]);
 }
 
-// Parsing drops the newline that opens a `<pre>` or `<textarea>`, and the
-// serializer writes none back, so a second one would be lost when the browser
-// parses the result.
+// Parsing drops the newline that opens a `<pre>`, `<listing>` or `<textarea>`,
+// and the serializer writes none back, so a second one would be lost when the
+// browser parses the result.
+const LEADING_NEWLINE = new Set(["pre", "listing", "textarea"]);
+
 function keepLeadingNewline(node: Node): void {
   const first = node.children?.[0];
   if (
-    (node.tagName === "pre" || node.tagName === "textarea") &&
+    LEADING_NEWLINE.has(node.tagName ?? "") &&
     first?.type === "text" &&
     first.value?.startsWith("\n")
   )
     first.value = `\n${first.value}`;
   for (const child of node.children ?? []) keepLeadingNewline(child);
+  if (node.content) keepLeadingNewline(node.content);
 }
