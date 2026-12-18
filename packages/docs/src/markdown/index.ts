@@ -131,7 +131,10 @@ function escapeHeadingIds(body: string, mdx: boolean): string {
   };
   if (!mdx) {
     // Markdown parses without the escape, so only the lines its parser reads
-    // as headings change: raw HTML and code keep their text.
+    // as headings change: raw HTML and code keep their text. That parse runs
+    // only when a line could be one, which few documents have.
+    if (!lines.some((line, index) => escapeLine(line, index) !== line))
+      return body;
     const targets = new Set<number>();
     visit(
       fromMarkdown(body, {
