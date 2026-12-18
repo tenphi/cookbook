@@ -374,6 +374,9 @@ into nested content. Markdown's spacing stops at component anatomy:
 bodies, and cards in a grid keep their component gaps. Set the start token on
 those sub-elements to add space back. For content-panel padding, use `MainContent.Panel`'s
 `$padding-block-start` and `$padding-block-end` tokens in the same way.
+`MainContent.Panel`, `Container` and `ContentSpacing` style only the layout's
+panels, the content area's own children, so a component in a page that names
+its parts `Panel` or `Container` keeps its own styles.
 
 ### Code blocks and syntax highlighting
 

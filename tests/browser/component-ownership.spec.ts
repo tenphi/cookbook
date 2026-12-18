@@ -28,6 +28,34 @@ test("document media states preserve explicit dimensions and unconditional pictu
   );
 });
 
+test("content parts named like the layout's panels keep their own styles", async ({
+  page,
+}) => {
+  await page.goto("/manual/guide/");
+  await page.evaluate(() => {
+    const fixture = document.createElement("div");
+    fixture.dataset.element = "Panel";
+    fixture.dataset.testPart = "panel";
+    fixture.innerHTML =
+      '<div data-element="Container" data-test-part="container"><span>One</span><span data-test-part="second">Two</span></div>';
+    document.querySelector("[data-element=Markdown]")!.append(fixture);
+  });
+  const panel = page.locator('[data-test-part="panel"]');
+  await expect(panel).toHaveCSS("padding", "0px");
+  await expect(page.locator('[data-test-part="container"]')).toHaveCSS(
+    "max-width",
+    "none",
+  );
+  await expect(page.locator('[data-test-part="second"]')).toHaveCSS(
+    "margin-top",
+    "0px",
+  );
+  // The layout's own panel keeps its spacing.
+  await expect(
+    page.locator("[data-element=MainContent] > [data-element=Panel]").last(),
+  ).toHaveCSS("padding-inline-start", /^[1-9]/);
+});
+
 test("current sidebar link retains its appearance while hovered", async ({
   page,
 }) => {
