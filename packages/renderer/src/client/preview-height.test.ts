@@ -10,8 +10,8 @@ afterEach(() => document.body.replaceChildren());
 describe("preview frame sizing", () => {
   function mount() {
     document.body.innerHTML =
-      '<figure data-element="Preview"><div data-element="Stage"><iframe></iframe></div></figure>' +
-      '<figure data-element="Preview"><div data-element="Stage"><iframe></iframe></div></figure>' +
+      '<figure data-element="Preview"><div data-element="Stage"><iframe data-element="Frame"></iframe></div></figure>' +
+      '<figure data-element="Preview"><div data-element="Stage"><iframe data-element="Frame"></iframe></div></figure>' +
       "<iframe></iframe>";
     const [first, second, other] = [...document.querySelectorAll("iframe")].map(
       (frame) => {

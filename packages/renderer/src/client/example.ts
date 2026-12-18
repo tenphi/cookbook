@@ -4,6 +4,9 @@ import { initializePreviewHeight } from "./preview-height.js";
 /** The narrowest width dragging leaves a preview, in CSS pixels. */
 const MIN_WIDTH = 240;
 
+const DEMO =
+  ":scope > [data-element=Body] > [data-element=Showcase] > [data-element=Demo]";
+
 /**
  * Enhance each Example on the page once: width controls and the drag handle,
  * reset, and the reader's appearance. Without JavaScript the preview keeps
@@ -17,14 +20,17 @@ export function initializeExamples(): void {
   )) {
     if (root.dataset.exampleReady !== undefined) continue;
     root.dataset.exampleReady = "";
-    const frame = root.querySelector<HTMLIFrameElement>(
-      "[data-example-viewport] iframe",
+    // Only the demo holds this example's controls: its outcome can hold other
+    // examples, with controls of their own.
+    const demo = root.querySelector<HTMLElement>(DEMO);
+    const viewport = demo?.querySelector<HTMLElement>(
+      "[data-example-viewport]",
     );
-    const viewport = root.querySelector<HTMLElement>("[data-example-viewport]");
-    if (!frame || !viewport) continue;
+    const frame = viewport?.querySelector<HTMLIFrameElement>(":scope > iframe");
+    if (!demo || !viewport || !frame) continue;
     if (frame.hasAttribute("data-appearance")) followAppearance(frame);
-    const setWidth = widthControls(root, viewport);
-    const reset = root.querySelector<HTMLButtonElement>("[data-example-reset]");
+    const setWidth = widthControls(root, demo, viewport);
+    const reset = demo.querySelector<HTMLButtonElement>("[data-example-reset]");
     if (!reset) continue;
     reset.hidden = false;
     reset.addEventListener("click", () => {
@@ -37,15 +43,18 @@ export function initializeExamples(): void {
 
 function widthControls(
   root: HTMLElement,
+  demo: HTMLElement,
   viewport: HTMLElement,
 ): ((width: number | undefined) => void) | undefined {
-  const group = root.querySelector<HTMLElement>("[data-example-widths]");
+  const group = demo.querySelector<HTMLElement>("[data-example-widths]");
   if (!group) return undefined;
   const output = group.querySelector<HTMLOutputElement>("[data-example-width]");
   const presets = [
     ...group.querySelectorAll<HTMLButtonElement>("[data-example-preset]"),
   ];
-  const handle = root.querySelector<HTMLElement>("[data-example-handle]");
+  const handle = viewport.querySelector<HTMLElement>(
+    ":scope > [data-example-handle]",
+  );
   // A width wider than the stage shows at the stage's width (max-inline-size).
   const setWidth = (width: number | undefined) => {
     viewport.style.inlineSize = width === undefined ? "" : `${width}px`;

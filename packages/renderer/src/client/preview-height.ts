@@ -5,9 +5,11 @@
  */
 export const PREVIEW_HEIGHT_MESSAGE = "cookbook:preview-height";
 
+// Only the preview's own frame: an iframe the author put in an example's
+// outcome is not asked for its height.
 const previewFrames = () =>
   document.querySelectorAll<HTMLIFrameElement>(
-    ":is([data-element=Preview], [data-element=Example]) iframe",
+    ":is([data-element=Preview], [data-element=Example]) iframe[data-element=Frame]",
   );
 
 let listening = false;

@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const example = (page: Page, title: string) =>
@@ -175,6 +176,24 @@ test("examples stack on narrow pages and sit side by side on wide ones", async (
     ),
   ).toBe(true);
 });
+
+for (const colorScheme of ["light", "dark"] as const)
+  test(`examples and code groups pass axe in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    // Examples with every control, and a code group on the start page.
+    for (const path of ["/manual/examples/", "/manual/"]) {
+      await page.goto(path);
+      await expect(page.locator("cookbook-tabs [role=tab]")).not.toHaveCount(0);
+      // The sandboxed preview documents are the author's, not Cookbook's UI.
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .exclude('iframe[data-element="Frame"]')
+        .analyze();
+      expect(results.violations, path).toEqual([]);
+    }
+  });
 
 test("examples stay readable without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
