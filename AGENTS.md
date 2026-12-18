@@ -34,6 +34,7 @@ These folders have harness rules of their own in their `AGENTS.md`: `apps/conven
 
 - Treat every ESLint warning as a required fix. Run `pnpm lint` and require zero errors and zero warnings before finishing changes; CI and the release gate enforce this through `--max-warnings 0`. The same requirement applies after `pnpm lint:fix`.
 - Fix the underlying issue instead of weakening rules or increasing the warning allowance. Narrow ignores are allowed for intentional shared-style spreads, build-only SVG encoding, and native properties without an equivalent Tasty shorthand. Put a specific reason beside each ignore, preserve style ownership and customization, and verify the affected behavior. Do not add blanket file or rule exemptions to clear warnings.
+- To see what a page actually renders, run `pnpm probe` (after `pnpm build`) instead of writing a throwaway fixture: it builds a one-page site from a Markdown or MDX snippet (a file or stdin) and prints the graph diagnostics, the content HTML and the exported Markdown. `--files <dir>` adds pages and example files, `--config '<json>'` merges into `docs.config`, `--select <css>` narrows the HTML, `--screenshot` captures light, dark and both high-contrast modes at 390 and 1280 px in one run (`--schemes`, `--widths`, `--full-page`), and `--computed <css> --props <list>` prints computed styles from Chromium. Use it freely: it is a question-answering tool, not a check, and it leaves only `.cookbook-probe-shots/`, which Git ignores.
 
 ## Styling architecture
 

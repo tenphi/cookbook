@@ -39,6 +39,11 @@ Run these checks after `pnpm build`:
 | `pnpm check:install`         | Clean installation and build from packed artifacts, including lint/type exports              |
 | `pnpm check:benchmark`       | A generated 500-page corpus with 10,000 headings and code samples                            |
 
+`pnpm probe` is not a check: it builds a one-page site from a Markdown or MDX
+snippet and prints what it renders (diagnostics, content HTML, exported
+Markdown), with screenshots in every appearance on request. Run
+`pnpm probe --help` for its options.
+
 Install the browser once with `pnpm exec playwright install chromium`. CI retains
 browser traces on failure. After `pnpm build:reference`, `node scripts/check-reference-budgets.mjs` prints
 the reference site's current raw budgets and a gzip estimate; investigate
