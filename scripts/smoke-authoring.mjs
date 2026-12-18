@@ -80,6 +80,34 @@ try {
       "```",
     ].join("\n"),
   );
+  // An example: a scripted preview, labeled sources (one from a file) and an
+  // outcome that the Markdown copy keeps without the frame or its scripts.
+  await writeFile(
+    join(fixture, "docs/example.mdx"),
+    [
+      "---",
+      "title: Example",
+      "---",
+      'import { Example } from "@tenphi/cookbook/components";',
+      "",
+      "Before.",
+      "",
+      `<Example title="Hover fill" html={'<button>Hover</button>'} javascript={"document.body.dataset.ready = ''"} playground="/manual/play/?x=1#y" resize reset appearance>`,
+      "",
+      "The button fills blue on hover.",
+      "",
+      '```tsx file="./examples/Field.tsx" region="hover" title="One-state edit"',
+      "```",
+      "",
+      '```css title="Generated CSS"',
+      "button:hover { background: blue; }",
+      "```",
+      "",
+      "</Example>",
+      "",
+      "After.",
+    ].join("\n"),
+  );
   await writeFile(
     join(fixture, "docs/quiet.md"),
     "---\ntitle: Quiet\ntableOfContents:\n  mobile: false\n---\n## First\n\nWords.\n\n## Second\n",
@@ -216,6 +244,79 @@ try {
   );
   assert.ok(!/file=|full-source|#region/.test(exported), exported);
   await fencesWindow.happyDOM.close();
+  const exampleWindow = new Window();
+  exampleWindow.document.write(
+    await readFile(join(fixture, "dist/example/index.html"), "utf8"),
+  );
+  const example = exampleWindow.document.querySelector(
+    '[data-element="Example"]',
+  );
+  assert.equal(example.getAttribute("aria-label"), "Hover fill");
+  const exampleFrame = example.querySelector("iframe");
+  assert.equal(
+    exampleFrame.getAttribute("sandbox"),
+    "allow-forms allow-scripts",
+  );
+  assert.ok(exampleFrame.getAttribute("srcdoc").includes('data-theme="light"'));
+  assert.ok(exampleFrame.hasAttribute("data-appearance"));
+  // The width and reset controls wait for the page script.
+  assert.ok(example.querySelector("[data-example-widths]").hidden);
+  assert.ok(example.querySelector("[data-example-reset]").hidden);
+  assert.equal(
+    example.querySelector('a[data-element="Control"]').getAttribute("href"),
+    "/manual/play/?x=1#y",
+  );
+  assert.equal(
+    example.querySelector('[data-element="Outcome"]').textContent.trim(),
+    "The button fills blue on hover.",
+  );
+  const sourceTabs = example.querySelector('[data-element="CodeTabs"]');
+  assert.deepEqual(
+    [...sourceTabs.querySelectorAll("[data-tab-panel]")].map((panel) =>
+      panel.getAttribute("data-label"),
+    ),
+    ["One-state edit", "Generated CSS"],
+  );
+  assert.equal(
+    sourceTabs.querySelector("[data-tab-panel] pre").textContent,
+    excerpt,
+  );
+  // One copy control for the open tab; the blocks keep none of their own.
+  assert.equal(sourceTabs.querySelectorAll("[data-code-tabs-copy]").length, 1);
+  assert.equal(sourceTabs.querySelectorAll("[data-copy-code]").length, 0);
+  assert.ok(!exampleWindow.document.querySelector("[style]"));
+  const exampleMarkdown = await readFile(
+    join(
+      fixture,
+      "dist",
+      exampleWindow.document
+        .querySelector("[data-copy-page]")
+        .getAttribute("data-copy-page")
+        .replace(/^\/manual\//, ""),
+    ),
+    "utf8",
+  );
+  assert.equal(
+    exampleMarkdown.slice(exampleMarkdown.indexOf("\n---\n") + 5).trim(),
+    [
+      "# Example",
+      "",
+      "Before.",
+      "",
+      "The button fills blue on hover.",
+      "",
+      '````tsx title="One-state edit"',
+      excerpt,
+      "````",
+      "",
+      '```css title="Generated CSS"',
+      "button:hover { background: blue; }",
+      "```",
+      "",
+      "After.",
+    ].join("\n"),
+  );
+  await exampleWindow.happyDOM.close();
   config.tableOfContents = false;
   await writeConfig();
   await build();
@@ -249,7 +350,7 @@ try {
   if (process.env.COOKBOOK_KEEP_FIXTURE) await build();
   await w.happyDOM.close();
   console.log(
-    "Authoring consumer passed: shared custom highlighting, code copy, code fences from files and regions, optional mobile contents, non-square hero dimensions and base paths.",
+    "Authoring consumer passed: shared custom highlighting, code copy, code fences from files and regions, examples and their Markdown, optional mobile contents, non-square hero dimensions and base paths.",
   );
 } finally {
   if (!process.env.COOKBOOK_KEEP_FIXTURE)

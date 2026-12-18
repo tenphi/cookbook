@@ -1,5 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import {
+  PREVIEW_APPEARANCE_MESSAGE,
+  previewAppearanceHead,
+} from "./client/preview-appearance.js";
 import { PREVIEW_HEIGHT_MESSAGE } from "./client/preview-height.js";
 import type { PreviewProps } from "./components/props.js";
 
@@ -26,11 +30,37 @@ addEventListener("message", (event) => { if (event.data?.type === "${PREVIEW_HEI
 }`;
 
 /**
+ * Runs in a scripted preview frame that follows the reader's appearance. It
+ * accepts only its own page's message and only the two known values of each
+ * setting, and writes them where authored CSS can read them.
+ */
+export const previewAppearanceListener = `{
+const root = document.documentElement;
+const scheme = document.querySelector('meta[name="color-scheme"]');
+const page = parent;
+addEventListener("message", ({ data, source }) => {
+if (source !== page || data?.type !== "${PREVIEW_APPEARANCE_MESSAGE}") return;
+if ((data.theme !== "light" && data.theme !== "dark") || (data.contrast !== "normal" && data.contrast !== "more")) return;
+root.dataset.theme = data.theme;
+root.dataset.contrast = data.contrast;
+scheme?.setAttribute("content", data.theme);
+});
+}`;
+
+// The page rewrites it in a frame without scripts (client/preview-appearance.ts).
+const APPEARANCE_HEAD = previewAppearanceHead({
+  theme: "light",
+  contrast: "normal",
+});
+
+/**
  * Build a Preview's frame document, its "View source" text and the frame's
  * settings. Public scripts are inlined so they run in the opaque-origin sandbox
  * without a request. A frame that runs scripts also reports its content height
  * so the page can size it, adding the buffer; a frame without scripts keeps its
- * minimum height, and nothing measures its content to add a buffer to.
+ * minimum height, and nothing measures its content to add a buffer to. With
+ * `appearance`, the frame's root carries the reader's scheme and contrast:
+ * light and normal until the page says otherwise.
  */
 export async function buildPreview(
   {
@@ -40,7 +70,8 @@ export async function buildPreview(
     scripts = [],
     height,
     buffer,
-  }: Omit<PreviewProps, "title">,
+    appearance = false,
+  }: Omit<PreviewProps, "title"> & { appearance?: boolean },
   publicDir: string,
   page: string,
 ) {
@@ -60,10 +91,13 @@ export async function buildPreview(
   const authored = javascript ? inlineScript(javascript) : "";
   const runsScripts = Boolean(scripts.length || javascript);
   return {
-    // The height reporter runs first, before authored code can shadow `parent`.
+    // The page's listeners run first, before authored code can shadow `parent`.
     document:
-      head +
+      (appearance ? APPEARANCE_HEAD : head) +
       (runsScripts ? inlineScript(previewHeightReporter) : "") +
+      (runsScripts && appearance
+        ? inlineScript(previewAppearanceListener)
+        : "") +
       body +
       files.map(inlineScript).join("") +
       authored,

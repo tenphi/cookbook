@@ -75,10 +75,10 @@ parts:
 | Header, title, and navigation | `HeaderFrame`, `Header`, `SiteLogo`, `HeaderLinks`, `TopNavigation`, `LanguageSelect`, `VersionSwitcher`, `SocialIcons` |
 | Sidebar and mobile menu       | `Sidebar`, `MobileMenuToggle`, `MobileNavigationTabs`, `MobileMenuFooter`                                               |
 | Article text and headings     | `Markdown`, `MarkdownHeading`, `MarkdownTable`, `Heading`, `MainContent`, `Banner`                                      |
-| Code and diagrams             | `MarkdownCodeBlock`, `MarkdownInlineCode`, `SyntaxHighlight`, `CodeGroup`, `Mermaid`                                    |
+| Code and diagrams             | `MarkdownCodeBlock`, `MarkdownInlineCode`, `SyntaxHighlight`, `CodeGroup`, `CodeTabs`, `Mermaid`                        |
 | Search                        | `SearchButton`, `Search`, `SearchResults`                                                                               |
 | Table of contents             | `TableOfContents`, `MobileTableOfContents`, `TableOfContentsLayout`                                                     |
-| Cards, notes, and tabs        | `Card`, `CardGrid`, `Callout`, `MovedSection`, `MarkdownAlert`, `Tabs`, `Tab`, `Steps`, `Preview`                       |
+| Cards, notes, and tabs        | `Card`, `CardGrid`, `Callout`, `MovedSection`, `MarkdownAlert`, `Tabs`, `Tab`, `Steps`, `Preview`, `Example`            |
 | Home page hero                | `Hero`                                                                                                                  |
 | Page layout                   | `PageFrame`, `Layout`, `MainPane`                                                                                       |
 | Footer and page controls      | `Footer`, `Pagination`, `PageActions`, `ThemeSelect`                                                                    |
@@ -146,11 +146,13 @@ it stays complete when a surface changes.
 - `Callout`: `Title`, `Body`
 - `MovedSection`: None
 - `CodeGroup`: `Caption`, `MarkdownCodeBlock`, `Pre`, `Code`
+- `CodeTabs`: `CopyButton`, `CopyIcon`, `CodePanel`, `Label`, `Code`, `Disclosure`, `Summary`
 - `Tab`: `Heading`, `HiddenHeading`, `Body`
 - `Tabs`: `List`, `Tab`, `Button`, `SelectedButton`, `FocusedButton`
 - `Steps`: `Item`, `Marker`
 - `Hero`: `Visual`, `DarkVisual`, `LightVisual`, `Stack`, `Copy`, `Title`, `Tagline`, `Actions`, `Action`, `HoverAction`, `PrimaryAction`, `SecondaryAction`, `MinimalAction`, `ActionIcon`
 - `Preview`: `Caption`, `Stage`, `Frame`, `Code`, `Summary`, `HoverSummary`, `ActiveSummary`, `Pre`
+- `Example`: `Body`, `Showcase`, `Demo`, `Caption`, `Title`, `Toolbar`, `Widths`, `Width`, `Control`, `Stage`, `Viewport`, `Frame`, `ResizeHandle`, `Grip`, `Outcome`, `CodeTabs`
 - `SiteLogo`: `Image`, `Light`, `Dark`
 - `Logo`: `Svg`, `Mark`
 - `PageActions`: `Control`, `Hover`, `Active`, `Focus`, `Pending`, `Status`, `Icon`, `CopyIcon`, `DownloadIcon`
@@ -420,10 +422,10 @@ confirmation with `MarkdownHeading.CopiedLink`, `MarkdownHeading.CopiedLinkIcon`
 The production build rejects style attributes, style blocks (including inside
 shadow-root templates), and non-Tasty stylesheets throughout documentation HTML.
 It parses actual markup, so escaped examples and strings in scripts are allowed.
-The explicit exception is the separate document in a sandboxed `Preview` iframe;
-it cannot access its parent's origin. Configure its size with
-`theme.styles.Preview.Frame`, or one preview's minimum height with its `height`
-prop. For a preview that runs scripts, a client script sets the frame's
+The explicit exception is the separate document in a sandboxed `Preview` or
+`Example` iframe; it cannot access its parent's origin. Configure its size with
+`theme.styles.Preview.Frame` (`theme.styles.Example.Frame` for examples), or
+one preview's minimum height with its `height` prop. For a preview that runs scripts, a client script sets the frame's
 `height` to its content plus its `buffer` prop, within the frame's `min-height`
 and `max-height` (by default `10rem` and the window's height). The
 documentation shell works under the CSP directive `style-src-attr 'none'`: it

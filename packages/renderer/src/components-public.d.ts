@@ -4,6 +4,7 @@ import type {
   CardGridProps,
   LogoProps,
   PreviewProps,
+  ExampleProps,
   StepsProps,
   TabsProps,
   TabProps,
@@ -16,6 +17,7 @@ export const Card: Component<CardProps>;
 export const CardGrid: Component<CardGridProps>;
 export const Logo: Component<LogoProps>;
 export const Preview: Component<PreviewProps>;
+export const Example: Component<ExampleProps>;
 export const Steps: Component<StepsProps>;
 export const Tabs: Component<TabsProps>;
 export const Tab: Component<TabProps>;

@@ -1,0 +1,136 @@
+---
+import { content } from "virtual:cookbook/config";
+import { splitExample } from "../example-sources.js";
+import { messages, requestLanguage } from "../localization.js";
+import { buildPreview } from "../preview-document.js";
+import CodeTabs from "./CodeTabs.astro";
+import { ExampleRoot, exampleHeightStyles } from "./Example.styles.js";
+
+import type { ExampleProps as Props } from "./props.js";
+
+const {
+  title,
+  layout = "stacked",
+  resize = false,
+  reset = false,
+  playground,
+  appearance = false,
+  ...frame
+} = Astro.props;
+if (layout !== "stacked" && layout !== "side-by-side")
+  throw Error(
+    `Example on ${Astro.url.pathname}: layout ${layout} must be stacked or side-by-side.`,
+  );
+const preview = await buildPreview(
+  { ...frame, appearance },
+  content.publicDir,
+  Astro.url.pathname,
+);
+// The children are already rendered: code blocks become labeled sources and
+// the rest is the outcome. The Markdown copy keeps them in the author's order.
+const { outcome, sources } = splitExample(
+  Astro.slots.has("default") ? await Astro.slots.render("default") : "",
+);
+const ui = messages(
+  requestLanguage(Astro.url.pathname, content.base, content),
+  content,
+);
+---
+
+<ExampleRoot
+  aria-label={title}
+  data-layout={layout}
+  data-resizable={resize ? "" : undefined}
+  styles={preview.height && exampleHeightStyles(preview.height)}
+>
+  <ExampleRoot.Body>
+    <ExampleRoot.Showcase>
+      <ExampleRoot.Demo data-not-content="">
+        <ExampleRoot.Caption>
+          <ExampleRoot.Title>{title}</ExampleRoot.Title>
+          {
+            (resize || reset || playground) && (
+              <ExampleRoot.Toolbar>
+                {resize && (
+                  <ExampleRoot.Widths
+                    role="group"
+                    aria-label={ui.previewWidth}
+                    data-example-widths
+                    hidden
+                  >
+                    {/* Window resizes change it too, so it is read on demand. */}
+                    <ExampleRoot.Width aria-live="off" data-example-width />
+                    <ExampleRoot.Control
+                      type="button"
+                      aria-pressed="false"
+                      data-example-preset="390"
+                    >
+                      390 px
+                    </ExampleRoot.Control>
+                    <ExampleRoot.Control
+                      type="button"
+                      aria-pressed="false"
+                      data-example-preset="768"
+                    >
+                      768 px
+                    </ExampleRoot.Control>
+                    <ExampleRoot.Control
+                      type="button"
+                      aria-pressed="true"
+                      data-example-preset="full"
+                    >
+                      {ui.fullWidth}
+                    </ExampleRoot.Control>
+                  </ExampleRoot.Widths>
+                )}
+                {reset && (
+                  <ExampleRoot.Control type="button" data-example-reset hidden>
+                    {ui.resetPreview}
+                  </ExampleRoot.Control>
+                )}
+                {playground && (
+                  <a data-element="Control" href={playground}>
+                    {ui.openInPlayground}
+                  </a>
+                )}
+              </ExampleRoot.Toolbar>
+            )
+          }
+        </ExampleRoot.Caption>
+        <ExampleRoot.Stage>
+          <ExampleRoot.Viewport data-example-viewport>
+            <ExampleRoot.Frame
+              title={title}
+              sandbox={preview.sandbox}
+              srcDoc={preview.document}
+              data-buffer={preview.buffer}
+              data-appearance={appearance ? "" : undefined}
+            />
+            {
+              resize && (
+                <ExampleRoot.ResizeHandle
+                  aria-hidden="true"
+                  data-example-handle
+                  hidden
+                />
+              )
+            }
+          </ExampleRoot.Viewport>
+        </ExampleRoot.Stage>
+      </ExampleRoot.Demo>
+      {outcome && <ExampleRoot.Outcome set:html={outcome} />}
+    </ExampleRoot.Showcase>
+    {
+      sources.length > 0 && (
+        <CodeTabs label={ui.exampleSources} sources={sources} />
+      )
+    }
+  </ExampleRoot.Body>
+</ExampleRoot>
+
+<script>
+  import { initializeExamples } from "../client/example.js";
+
+  initializeExamples();
+  document.addEventListener("astro:page-load", initializeExamples);
+</script>

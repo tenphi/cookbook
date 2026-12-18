@@ -1,6 +1,6 @@
 ---
 title: Authoring components
-description: Write pages, then use accessible tabs, callouts, code groups, cards, steps, and isolated previews.
+description: Write pages, then use accessible tabs, callouts, code groups, cards, steps, isolated previews, and examples.
 sidebar:
   order: 4
 ---
@@ -10,6 +10,7 @@ import {
   Card,
   CardGrid,
   CodeGroup,
+  Example,
   Preview,
   Steps,
   Tab,
@@ -288,6 +289,119 @@ origin.
   }
 />
 
+## Examples
+
+`Example` shows a live preview, what a reader should notice in it, and the code
+behind it in one figure. It takes every `Preview` prop and runs the preview the
+same way, in a sandboxed iframe. Its children are Markdown: each code fence
+becomes a source tab, named by the fence's `title`, else its language, and the
+other children describe the outcome under the preview. Fences
+[filled from files](#code-from-files) work here too, so an example can show the
+source your tests run.
+
+````mdx
+import { Example } from "@tenphi/cookbook/components";
+
+<Example
+  title="Hover fill"
+  html={'<button type="button">Save</button>'}
+  css={"button:hover { background: royalblue; color: white; }"}
+  resize
+  reset
+>
+
+Hovering the button fills it blue.
+
+```html title="Markup"
+<button type="button">Save</button>
+```
+
+```css title="Generated CSS"
+button:hover {
+  background: royalblue;
+  color: white;
+}
+```
+
+</Example>
+````
+
+<Example
+  title="Hover fill"
+  html={'<button type="button">Save</button>'}
+  css={"button:hover { background: royalblue; color: white; }"}
+  resize
+  reset
+>
+
+Hovering the button fills it blue.
+
+```html title="Markup"
+<button type="button">Save</button>
+```
+
+```css title="Generated CSS"
+button:hover {
+  background: royalblue;
+  color: white;
+}
+```
+
+</Example>
+
+Leave a blank line after the opening tag and before the closing one, so MDX reads
+the children as Markdown. The source tabs share one copy button, beside the tabs,
+which copies the open tab. A fence's `full` disclosure stays in its tab.
+
+These props add to the `Preview` props:
+
+- `layout`: `stacked`, the default, puts the source tabs under the preview.
+  `side-by-side` puts them beside it when the example is at least `48rem` wide,
+  and under it on narrower pages.
+- `resize`: width controls for this preview only, with **390 px**, **768 px**
+  and **Full width** buttons, the current width, and a handle on the preview's
+  edge to drag. The preview stays at least 240 px wide, and the page keeps its
+  layout.
+- `reset`: a **Reset preview** button that reloads the preview, which clears
+  its state, and restores its full width.
+- `playground`: the URL of an **Open in Playground** link, used as written,
+  query and fragment included. `cookbook check-build` reports a link to a page
+  the site doesn't have.
+- `appearance`: the preview follows the reader's color scheme and contrast; see
+  below.
+
+The controls need JavaScript and stay hidden without it. The preview, the
+outcome and each source stay readable, every source under its own heading.
+
+### Light, dark and high contrast
+
+With `appearance`, the root element of the preview document has
+`data-theme="light"` or `data-theme="dark"`, `data-contrast="normal"` or
+`data-contrast="more"`, and the matching `color-scheme`. The built page starts
+at `light` and `normal`; the page's script then sets the reader's choice from
+the Appearance panel, else the system settings, and follows later changes.
+Style the demo by them:
+
+```css
+:root[data-theme="dark"] button {
+  background: #1e293b;
+  color: white;
+}
+:root[data-contrast="more"] button {
+  outline: 2px solid;
+}
+```
+
+The frame keeps its sandbox. A preview that runs scripts receives the values in
+a message that it accepts only from the documentation page; a preview without
+scripts gets a new document.
+
+### In Markdown
+
+The page's Markdown, for **Copy as Markdown**, the `.md` link and `llms.txt` readers,
+keeps an example's outcome and its source fences, titles included, in the order
+you wrote them. It leaves out the preview and its controls.
+
 ## Cookbook logo
 
 `Logo` renders the Cookbook mark. Use `label` when it carries meaning or
@@ -376,6 +490,7 @@ disappears silently. Errors name the page and the fence's line, and
 | `Steps`     | Ordered list container; supply `li` elements                                                                                                                                                    |
 | `Logo`      | Optional `label`, `decorative`, and root `class`; renders the Cookbook mark                                                                                                                     |
 | `Preview`   | Required `title`; optional `html`, `css`, `javascript`, public-file `scripts`, minimum frame `height`, and overlay `buffer`; isolates examples in a sandboxed iframe that fits scripted content |
+| `Example`   | Every `Preview` prop; optional `layout` (`stacked` or `side-by-side`), `resize`, `reset`, `playground`, and `appearance`; children are the outcome and the source fences                        |
 
 The public package exports each component's props type, such as `TabProps`,
 `CalloutProps`, and `CodeGroupProps`. Styles and all named sub-elements are

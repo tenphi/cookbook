@@ -221,10 +221,12 @@ const diffLineTransformer = {
     if (diff || marked) element.properties["data-diff"] = "";
     if (marked && !diff) element.properties["data-line-marks"] = "";
     const meta = fenceMetaTokens(this.options.meta?.__raw);
+    const title = meta.find((token) => token.key === "title")?.value;
+    // A label for the block, such as an Example's source tab.
+    if (title) element.properties["data-title"] = title;
     // A whole included file the graph placed after its excerpt.
     if (meta.some((token) => token.key === "full-source"))
-      element.properties["data-full-source"] =
-        meta.find((token) => token.key === "title")?.value ?? "";
+      element.properties["data-full-source"] = title ?? "";
   },
   line(
     this: LineTransformerContext,

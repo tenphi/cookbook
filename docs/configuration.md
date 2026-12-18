@@ -379,6 +379,7 @@ search input prompt.
 | `versions`, `documentationVersion`, `documentationVersions`, `version`                                              | Version selection and package labels.                                           |
 | `home`, `generatedWith`, `viewSource`                                                                               | Home, footer credit and preview source.                                         |
 | `copyCode`, `codeCopied`, `codeCopyError`                                                                           | Code copy action and status.                                                    |
+| `exampleSources`, `previewWidth`, `fullWidth`, `resetPreview`, `openInPlayground`                                   | Example source tabs, width controls, reset button and playground link.          |
 | `copyHeading`, `linkCopied`, `linkCopyError`                                                                        | Heading link action and status. Preserve `{heading}` in `copyHeading`.          |
 | `sectionMoved`                                                                                                      | Note left where a [moved section](#redirects) used to be.                       |
 | `notFound`, `notFoundDescription`, `fallback`                                                                       | Missing-page and language fallback messages.                                    |

@@ -71,9 +71,14 @@ try {
     hidden: "---\nseo:\n  index: false\n  image: false\n---\n# No index",
     component:
       'import { Card } from "@tenphi/cookbook/components";\n\n# MDX reader\n\n<Card title="Details">Readable prose</Card>\n',
+    example:
+      'import { Example } from "@tenphi/cookbook/components";\n\n# Example reader\n\n<Example title="Hover" code="<button>Save</button>" playground="/manual/guide/#setup">\n\nThe button fills blue on hover.\n\n```html title="Markup"\n<button>Save</button>\n```\n\n```css title="Generated CSS"\nbutton:hover { background: blue; }\n```\n\n</Example>\n',
   }))
     await writeFile(
-      join(fixture, `docs/${name}.${name === "component" ? "mdx" : "md"}`),
+      join(
+        fixture,
+        `docs/${name}.${["component", "example"].includes(name) ? "mdx" : "md"}`,
+      ),
       body,
     );
   const build = () =>
@@ -193,6 +198,32 @@ try {
   );
   assert.match(mdxText, /Readable prose/);
   assert.ok(!mdxText.includes("import {") && !mdxText.includes("<Card"));
+  // An example publishes its outcome and source views as Markdown, without
+  // the live preview, its controls or the component.
+  const exampleText = await readFile(
+    join(
+      fixture,
+      "dist",
+      manifest.pages
+        .find((p) => p.route === "/example")
+        .markdown.slice("/manual/".length),
+    ),
+    "utf8",
+  );
+  assert.equal(
+    exampleText.replace(/^---\n[\s\S]*?\n---\n+/, "").trim(),
+    '# Example reader\n\nThe button fills blue on hover.\n\n```html title="Markup"\n<button>Save</button>\n```\n\n```css title="Generated CSS"\nbutton:hover { background: blue; }\n```',
+  );
+  const example = await page("example");
+  assert.equal(
+    example.querySelectorAll(
+      '[data-element="Example"] [data-element="CodePanel"]',
+    ).length,
+    2,
+  );
+  assert.ok(
+    example.querySelector('[data-element="Example"] iframe[sandbox][srcdoc]'),
+  );
   for (const route of ["v1/guide", "fr/v1/guide", "hidden", "draft"]) {
     const doc = await page(route);
     assert.equal(
@@ -281,7 +312,7 @@ try {
   );
   await Promise.all(windows.map((w) => w.happyDOM.close()));
   console.log(
-    "Publishing consumer passed: Astro site/base, titles, images, breadcrumbs, canonicals, locale/version indexing, drafts, preview mode, Markdown/copy links, heading IDs and moved sections, code from files, and clean MDX text.",
+    "Publishing consumer passed: Astro site/base, titles, images, breadcrumbs, canonicals, locale/version indexing, drafts, preview mode, Markdown/copy links, heading IDs and moved sections, code from files, examples, and clean MDX text.",
   );
 } finally {
   if (!process.env.COOKBOOK_KEEP_FIXTURE)

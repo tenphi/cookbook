@@ -1,0 +1,53 @@
+---
+import { content } from "virtual:cookbook/config";
+import { messages, requestLanguage } from "../localization.js";
+import { CodeTabsRoot } from "./CodeTabs.styles.js";
+
+interface Props {
+  /** The tab list's accessible name. */
+  label: string;
+  /** Rendered code blocks, each with the whole-file disclosure that follows it. */
+  sources: { label: string; html: string }[];
+}
+
+const { label, sources } = Astro.props;
+const ui = messages(
+  requestLanguage(Astro.url.pathname, content.base, content),
+  content,
+);
+---
+
+<CodeTabsRoot data-cookbook-tabs data-not-content="" aria-label={label}>
+  <CodeTabsRoot.List data-tabs-list />
+  <button
+    type="button"
+    data-element="CopyButton"
+    data-code-tabs-copy
+    aria-label={ui.copyCode}
+    title={ui.copyCode}
+    hidden
+  >
+    <span data-element="CopyIcon" aria-hidden="true"></span>
+  </button>
+  {
+    sources.map((source) => (
+      <section
+        data-element="CodePanel"
+        data-tab-panel
+        data-label={source.label}
+      >
+        <p data-element="Label" data-tab-heading>
+          {source.label}
+        </p>
+        <Fragment set:html={source.html} />
+      </section>
+    ))
+  }
+</CodeTabsRoot>
+
+<script>
+  import { initializeCodeTabs } from "../client/code-tabs.js";
+
+  initializeCodeTabs();
+  document.addEventListener("astro:page-load", initializeCodeTabs);
+</script>

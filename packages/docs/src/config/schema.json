@@ -924,6 +924,22 @@
                 }
               }
             },
+            "Example": {
+              "type": "object",
+              "propertyNames": {
+                "not": {
+                  "const": "mode"
+                }
+              }
+            },
+            "CodeTabs": {
+              "type": "object",
+              "propertyNames": {
+                "not": {
+                  "const": "mode"
+                }
+              }
+            },
             "Sidebar": {
               "type": "object",
               "propertyNames": {

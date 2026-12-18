@@ -1,0 +1,57 @@
+---
+title: Examples
+---
+
+import { Example } from "@tenphi/cookbook/components";
+
+Two examples share this page and must stay independent.
+
+<Example
+  title="Scripted example"
+  html={'<button id="target">Mark</button><p id="state"></p>'}
+  css={":root[data-theme=dark] body { background: black; color: white; }"}
+  javascript={
+    "const state = document.getElementById('state'); const root = document.documentElement; const show = () => { state.textContent = root.dataset.theme + ' ' + root.dataset.contrast + ' ' + innerWidth; }; show(); new MutationObserver(show).observe(root, { attributes: true }); addEventListener('resize', show); document.getElementById('target').addEventListener('click', () => { document.body.dataset.marked = ''; });"
+  }
+  resize
+  reset
+  appearance
+  playground="/manual/playground/?example=hover#preview"
+>
+
+The button marks the frame, and reset clears the mark.
+
+```js title="Behavior"
+target.addEventListener("click", () => (document.body.dataset.marked = ""));
+```
+
+```css title="Generated CSS"
+button:hover {
+  background: blue;
+}
+```
+
+</Example>
+
+<Example
+  title="Markup example"
+  layout="side-by-side"
+  html={'<p class="note">Narrow me</p>'}
+  css={".note { border: 2px solid red; }"}
+  resize
+  appearance
+>
+
+The note keeps its border.
+
+```css title="Styles"
+.note {
+  border: 2px solid red;
+} /* A long line scrolls inside its panel instead of widening the page or the demo column beside it. */
+```
+
+```html title="Markup"
+<p class="note">Narrow me</p>
+```
+
+</Example>
