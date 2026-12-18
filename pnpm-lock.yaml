@@ -13,8 +13,8 @@ catalogs:
       specifier: 3.5.2
       version: 3.5.2
     '@tenphi/tasty':
-      specifier: 3.26.0
-      version: 3.26.0
+      specifier: 3.26.1
+      version: 3.26.1
     '@uniaria/core':
       specifier: 0.18.1
       version: 0.18.1
@@ -61,7 +61,7 @@ importers:
         version: 1.63.0
       '@tenphi/eslint-plugin-tasty':
         specifier: 'catalog:'
-        version: 1.26.0(@tenphi/tasty@3.26.0(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8))(eslint@10.9.1(jiti@2.7.0)(supports-color@10.2.2))(typescript@7.0.2)
+        version: 1.26.0(@tenphi/tasty@3.26.1(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8))(eslint@10.9.1(jiti@2.7.0)(supports-color@10.2.2))(typescript@7.0.2)
       '@types/node':
         specifier: ^22.15.2
         version: 22.20.1
@@ -148,7 +148,7 @@ importers:
         version: 3.5.2
       '@tenphi/tasty':
         specifier: 'catalog:'
-        version: 3.26.0(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)
+        version: 3.26.1(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)
       github-slugger:
         specifier: ^2.0.0
         version: 2.0.0
@@ -233,7 +233,7 @@ importers:
         version: link:../docs
       '@tenphi/eslint-plugin-tasty':
         specifier: 'catalog:'
-        version: 1.26.0(@tenphi/tasty@3.26.0(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8))(eslint@10.9.1(jiti@2.7.0)(supports-color@10.2.2))(typescript@7.0.2)
+        version: 1.26.0(@tenphi/tasty@3.26.1(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8))(eslint@10.9.1(jiti@2.7.0)(supports-color@10.2.2))(typescript@7.0.2)
       '@tenphi/glaze':
         specifier: 'catalog:'
         version: 3.5.2
@@ -242,7 +242,7 @@ importers:
         version: link:../renderer
       '@tenphi/tasty':
         specifier: 'catalog:'
-        version: 3.26.0(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)
+        version: 3.26.1(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)
     devDependencies:
       '@harnesspm/cli':
         specifier: ^0.24.0
@@ -291,13 +291,13 @@ importers:
         version: link:../docs
       '@tenphi/eslint-plugin-tasty':
         specifier: 'catalog:'
-        version: 1.26.0(@tenphi/tasty@3.26.0(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8))(eslint@10.9.1(jiti@2.7.0)(supports-color@10.2.2))(typescript@7.0.2)
+        version: 1.26.0(@tenphi/tasty@3.26.1(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8))(eslint@10.9.1(jiti@2.7.0)(supports-color@10.2.2))(typescript@7.0.2)
       '@tenphi/glaze':
         specifier: 'catalog:'
         version: 3.5.2
       '@tenphi/tasty':
         specifier: 'catalog:'
-        version: 3.26.0(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)
+        version: 3.26.1(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)
       '@uniaria/core':
         specifier: 'catalog:'
         version: 0.18.1
@@ -1792,8 +1792,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@tenphi/tasty@3.26.0':
-    resolution: {integrity: sha512-UPQJuyO6oR6rv1UfU3uLbqANnOENjo0PXx7FbKClaBNMygvs6BACxQB4ssQyquctK2nlVmVXO576SYnMEP1BhA==}
+  '@tenphi/tasty@3.26.1':
+    resolution: {integrity: sha512-mG0MTb/VnFwH7SNQMfuFt6HQHFOyH8uE2i1hC26ZW8pTfeOFxdNm/rc/h4yYatkRYoCoyfdGIWaddrAv902Wpg==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -6024,21 +6024,21 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@tenphi/eslint-plugin-tasty@1.26.0(@tenphi/tasty@3.26.0(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8))(eslint@10.9.1(jiti@2.7.0)(supports-color@10.2.2))(typescript@7.0.2)':
+  '@tenphi/eslint-plugin-tasty@1.26.0(@tenphi/tasty@3.26.1(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8))(eslint@10.9.1(jiti@2.7.0)(supports-color@10.2.2))(typescript@7.0.2)':
     dependencies:
       eslint: 10.9.1(jiti@2.7.0)(supports-color@10.2.2)
       jiti: 2.7.0
       postcss-selector-parser: 7.1.6
       semver: 7.8.5
     optionalDependencies:
-      '@tenphi/tasty': 3.26.0(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)
+      '@tenphi/tasty': 3.26.1(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)
       '@typescript-eslint/scope-manager': 8.68.0
       oxc-parser: 0.159.0
       typescript: 7.0.2
 
   '@tenphi/glaze@3.5.2': {}
 
-  '@tenphi/tasty@3.26.0(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)':
+  '@tenphi/tasty@3.26.1(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)':
     dependencies:
       csstype: 3.2.3
     optionalDependencies:
