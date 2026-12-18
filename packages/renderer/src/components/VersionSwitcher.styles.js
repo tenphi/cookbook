@@ -27,6 +27,7 @@ export const VersionSwitcherRoot = defineComponent("VersionSwitcher", {
       inlinePadding: "1x",
       fill: "#surface-2",
       border: true,
+      shadow: "$button-shadow",
       preset: "small / strong",
       anchorName: "--version-trigger",
     },

@@ -93,6 +93,11 @@ export const HeroRoot = defineComponent("Hero", {
       border: { "": true, "@own(minimal)": "#clear" },
       radius: "round",
       fill: "#surface-2",
+      shadow: {
+        "": "$button-shadow",
+        "@own(primary)": "$button-primary-shadow",
+        "@own(minimal)": "none",
+      },
       preset: "navigation / strong",
       textDecoration: "none",
       transition: "fill",

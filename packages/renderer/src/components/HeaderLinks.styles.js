@@ -58,6 +58,10 @@ export const HeaderLinksRoot = defineComponent("HeaderLinks", {
         '@own([data-variant="primary"])': "#accent-surface-text",
       },
       fill: { "": null, '@own([data-variant="primary"])': "#accent-surface" },
+      shadow: {
+        "": null,
+        '@own([data-variant="primary"])': "$button-primary-shadow",
+      },
     },
     HoverPrimaryLink: {
       $: "a",

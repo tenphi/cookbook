@@ -352,16 +352,17 @@ function definePalette(theme: ThemeConfig): {
   });
   // Borders carry only a hint of the brand hue. With a vivid brand this keeps
   // them near the saturation of `text-soft`, so they do not read as tinted
-  // lines against the neutral surfaces.
+  // lines against the neutral surfaces. Their tone steps suit the default
+  // half-pixel `$border-width`: a thinner line needs a little more contrast.
   definitions.border = {
     base: "surface",
-    tone: ["-9", "-22"],
+    tone: ["-11", "-28"],
     saturation: 0.12,
     mode: "auto",
   };
   definitions["border-strong"] = {
     base: "surface",
-    tone: ["-20", "-38"],
+    tone: ["-25", "-48"],
     saturation: 0.12,
     mode: "auto",
   };

@@ -231,6 +231,10 @@ export interface ThemeTokens {
   "$header-control-radius"?: ThemeTokenValue;
   "$card-radius"?: ThemeTokenValue;
   "$border-width"?: ThemeTokenValue;
+  /** Resting shadow of outline buttons: page actions, the version switcher, the code copy button and the hero's default action. */
+  "$button-shadow"?: ThemeTokenValue;
+  /** Resting shadow of primary buttons, such as the hero's and the header's primary links. */
+  "$button-primary-shadow"?: ThemeTokenValue;
   "$outline-width"?: ThemeTokenValue;
   "$outline-offset"?: ThemeTokenValue;
   "$layout-width"?: ThemeTokenValue;

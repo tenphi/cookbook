@@ -22,6 +22,8 @@ export default {
     "$header-control-radius",
     "$card-radius",
     "$border-width",
+    "$button-shadow",
+    "$button-primary-shadow",
     "$outline-width",
     "$outline-offset",
     "$layout-width",

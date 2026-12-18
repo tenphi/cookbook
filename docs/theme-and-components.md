@@ -308,7 +308,9 @@ theme: {
     "$radius": "8px",
     "$header-control-radius": "999px",
     "$card-radius": "16px",
-    "$border-width": "1px",
+    "$border-width": "0.5px",
+    "$button-shadow": "0 1px 2px -0.5px #shadow",
+    "$button-primary-shadow": "0 1px 2px -0.5px #shadow, 0 2px 4px -1px #shadow",
     "$outline-width": "2px",
     "$outline-offset": "2px",
     "$control-height": "2.5rem",
@@ -327,6 +329,14 @@ and navigation radius; `card-radius` is the larger surface radius. Keeping
 those roles separate makes a sharp control theme or a soft card theme possible
 without one-off component overrides. `header-control-radius` shapes the header
 buttons; see [header control shape](./component-styles.md#header-control-shape).
+
+`border-width` is half a pixel, in every appearance mode. Every border and
+divider follows it, through `border: true` or the `bw` unit. A screen with
+standard pixel density draws it as one device pixel. `button-shadow` lifts
+outline buttons: page actions, the version switcher, the code copy button, and
+the hero's default action. `button-primary-shadow` lifts primary buttons: the
+hero's and the header's primary links. Both use the
+[`shadow` color](#configure-glaze-adaptation), which is transparent in high contrast.
 
 ### Register units and recipes
 
