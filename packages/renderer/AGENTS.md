@@ -21,4 +21,9 @@
 - Tool: `tasty:config` — List the names the app's Tasty config defines (tokens, presets, recipes, state aliases, units, functions), or the values of one kind, with the app's setup loaded (tasty:scripts/config)
 - Tool: `tasty:config-sync` — Check that tasty.config lists the names the app's configure() defines, for the ESLint plugin and the editor; exits with 1 when they drift (tasty:scripts/config-sync)
 
+## @uniaria/core
+
+- Always-on rule: UniAria components — Using a component, Writing your own. Read it with `help @uniaria/core` (uniaria:rules/usage)
+- Docs: ../../.harnesspm/docs/uniaria/llms.txt (uniaria:docs)
+
 <!-- END:harnesspm -->

@@ -24,6 +24,11 @@
       "version": "3.26.0",
       "plugin": "tasty",
       "integrity": "sha512-UPQJuyO6oR6rv1UfU3uLbqANnOENjo0PXx7FbKClaBNMygvs6BACxQB4ssQyquctK2nlVmVXO576SYnMEP1BhA=="
+    },
+    "@uniaria/core": {
+      "version": "0.18.1",
+      "plugin": "uniaria",
+      "integrity": "sha512-1lt2rst2NROtmxoKcf+Vz4D6k/diXoRe4jCigxqbbThTd8W9Bo2LP5jEDkXjC5xx9yhCBNXFUsV+pzoYVTMvJw=="
     }
   },
   "units": {
@@ -130,6 +135,18 @@
     "tasty:scripts/styles": {
       "kind": "scripts",
       "hash": "e3fb60fab13dfab9"
+    },
+    "uniaria:docs": {
+      "kind": "docs",
+      "hash": "420a17e7fdb47897"
+    },
+    "uniaria:rules/usage": {
+      "kind": "rules",
+      "hash": "d8f70bf85a7d61b8"
+    },
+    "uniaria:skills/uniaria-build": {
+      "kind": "skills",
+      "hash": "08f5a507f0834f3d"
     }
   },
   "patches": {
