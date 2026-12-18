@@ -145,8 +145,8 @@ it stays complete when a surface changes.
 - `CardGrid`: `Card`
 - `Callout`: `Title`, `Body`
 - `MovedSection`: `Title`, `Body`
-- `CodeGroup`: `List`, `Tab`, `Panel`, `CopyButton`, `CopyIcon`, `Caption`, `Code`, `Disclosure`, `Summary`
-- `CodeTabs`: `List`, `Tab`, `Panel`, `CopyButton`, `CopyIcon`, `Caption`, `Code`, `Disclosure`, `Summary`
+- `CodeGroup`: `List`, `Tab`, `Panel`, `CopyButton`, `CopyIcon`, `Caption`, `Pre`, `Disclosure`, `Summary`
+- `CodeTabs`: `List`, `Tab`, `Panel`, `CopyButton`, `CopyIcon`, `Caption`, `Pre`, `Disclosure`, `Summary`
 - `Tab`: `Heading`, `Body`
 - `Tabs`: `List`, `Tab`, `Panel`
 - `Steps`: `Item`, `Marker`
@@ -385,7 +385,7 @@ share it, keeping equal top, right, and bottom insets on one-line snippets. The
 padding follows the `code` preset's line height. Override it with
 `theme.styles.MarkdownCodeBlock` when changing the control size or code layout.
 `CodeGroup` and an Example's sources keep that tree inside `CodeTabs`: each
-panel is the code's surface, styled by `CodeTabs.Code`, and the tab row ends
+panel is the code's surface, styled by `CodeTabs.Pre`, and the tab row ends
 with one copy control for the open tab, as tall as the tabs beside it.
 
 Shiki classifies code; Tasty renders every token using Glaze's semantic syntax

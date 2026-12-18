@@ -286,7 +286,7 @@ test("CodeGroup owns code styles outside MarkdownContent", async ({ page }) => {
   const group = page.locator("[data-standalone-code-group]");
   await expect(group).toBeVisible();
   await expect(group.locator("[data-element=Markdown]")).toHaveCount(0);
-  // The panel is the code's surface: CodeGroup.Code takes the block's box off,
+  // The panel is the code's surface: CodeGroup.Pre takes the block's box off,
   // over the site's MarkdownCodeBlock.Pre radius, and keeps its padding.
   await expect(group.locator("pre")).toHaveCSS("border-radius", "0px");
   await expect(group.locator("pre")).toHaveCSS("padding-inline-start", "16px");

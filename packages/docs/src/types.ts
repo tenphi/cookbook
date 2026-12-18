@@ -627,7 +627,7 @@ export const COOKBOOK_COMPONENT_SUB_ELEMENTS = {
     "CopyButton",
     "CopyIcon",
     "Caption",
-    "Code",
+    "Pre",
     "Disclosure",
     "Summary",
   ],
@@ -810,7 +810,7 @@ export const COOKBOOK_COMPONENT_SUB_ELEMENTS = {
     "CopyButton",
     "CopyIcon",
     "Caption",
-    "Code",
+    "Pre",
     "Disclosure",
     "Summary",
   ],
@@ -1170,6 +1170,13 @@ export interface DocsEntry {
   frontmatter: DocsFrontmatter;
   headings: DocsHeading[];
   body: string;
+  /**
+   * The body the renderer compiles: links and assets point at public routes, a
+   * fence with `file=` holds the file's code, a `full` fence is followed by a
+   * `full-source` fence with the whole file, and each heading's `{#id}` block
+   * is written back encoded, for `readHeadingIdsMarker` from
+   * `@tenphi/docs/markdown` to read.
+   */
   transformedBody: string;
   ast: Root;
   links: DocsReference[];

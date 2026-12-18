@@ -81,11 +81,11 @@ changes only if `theme.styles` customizes `Tabs`, `Tab`, or `CodeGroup`.
   - `Tab.HiddenHeading` is gone. `Tab.Heading` names the panel while the tabs
     aren't running, and hides once they are.
   - `CodeGroup` extends `CodeTabs` and takes its parts: `List`, `Tab`, `Panel`,
-    `CopyButton`, `CopyIcon`, `Caption`, `Code`, `Disclosure`, and `Summary`.
-    One copy button beside the tabs copies the open snippet. Style the code
-    through `CodeGroup.Code` instead of `MarkdownCodeBlock`, `Pre`, and `Code`.
-    `CodeGroup.Caption` now names a snippet only without JavaScript, where it
-    used to show its language.
+    `CopyButton`, `CopyIcon`, `Caption`, `Pre`, `Disclosure`, and `Summary`.
+    One copy button beside the tabs copies the open snippet. `CodeGroup.Pre`
+    still styles each snippet's `pre`; `CodeGroup.MarkdownCodeBlock` and
+    `CodeGroup.Code` are gone. `CodeGroup.Caption` now names a snippet only
+    without JavaScript, where it used to show its language.
   - Scripts that read `data-cookbook-tabs`, `data-tabs-list`, or
     `data-tab-panel` read the `cookbook-tabs` element and its `data-element`
     parts instead, and listen to its `valuechange` event for a tab change.

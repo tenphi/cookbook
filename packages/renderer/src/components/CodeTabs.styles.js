@@ -79,7 +79,7 @@ export const CodeTabsRoot = extendComponent("CodeTabs", TabsRoot, {
       fill: "#surface-2",
       hide: { "": null, ":defined": true },
     },
-    Code: {
+    Pre: {
       // The panel is the code's surface: no box of its own, and no room kept
       // for a copy control inside it.
       $: "> Panel MarkdownCodeBlock > pre",
