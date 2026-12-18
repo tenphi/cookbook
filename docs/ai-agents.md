@@ -158,13 +158,13 @@ Cookbook's steps for agents: https://cookbook.tenphi.me/agents/
 ### Give your agent Cookbook's tools
 
 [harnesspm](https://harnesspm.tenphi.me) adds Cookbook's rule and the index of
-its docs to your agent's instructions, with tools that show the CSS a style
-produces and every color of your theme in light, dark, and high contrast. Your
-site builds the same without it.
+its docs to your agent's instructions, with tools that check your site and its
+build, show the CSS a style produces, and show every color of your theme in
+light, dark, and high contrast. Your site builds the same without it.
 
 ```text
 Set up harnesspm in this Cookbook site, so you get Cookbook's
-rules and its tools for styles and colors. Then tell me what it
+rules and its tools for checks, styles and colors. Then tell me what it
 wrote, which tools wait for my trust, and what each one does.
 Do not trust any package until I choose.
 
@@ -174,11 +174,11 @@ Cookbook's steps for agents: https://cookbook.tenphi.me/agent-harness/
 - **Your agent** sets up harnesspm and lists the tools that wait for your trust:
   [Agent harness](./agent-harness.md).
 - **You decide** which packages may run code in your project, and whether that
-  trust follows their upgrades or asks again for each new version. Your agent
-  records your choice. Then run
-  `npx -y @harnesspm/cli approve` in your own terminal, so the lint hook runs and the
-  tools run without a prompt. Your agent cannot do this step: harnesspm never
-  lets an agent give itself permissions.
+  trust follows their upgrades or asks again for each new version: run
+  `npx -y @harnesspm/cli approve` in your own terminal. It asks about each
+  package, then lets the lint hook run and the tools run without a prompt. Your
+  agent cannot do this step: harnesspm never lets an agent give itself
+  permissions.
 - **You review** and commit what harnesspm wrote, as you would any change to
   your agent's instructions.
 

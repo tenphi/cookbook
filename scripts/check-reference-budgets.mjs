@@ -142,10 +142,13 @@ for (const [name, descendant, label] of [
   ["MobileMenuToggle", '[data-element="Page"]', "mobile navigation breadcrumb"],
 ]) {
   const escapedSelector = `${styleOwnerSelector(componentPage, name)} ${descendant.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`;
+  // Tasty does not keep declarations in authored order, so check each one.
+  const body =
+    new RegExp(`${escapedSelector}\\s*\\{([^}]*)\\}`).exec(allCss)?.[1] ?? "";
   if (
-    !new RegExp(
-      `${escapedSelector}\\s*\\{[^}]*overflow:\\s*hidden;[^}]*text-overflow:\\s*ellipsis;[^}]*white-space:\\s*nowrap`,
-    ).test(allCss)
+    !/(?:^|;)\s*overflow:\s*hidden\s*(?:;|$)/.test(body) ||
+    !/text-overflow:\s*ellipsis/.test(body) ||
+    !/white-space:\s*nowrap/.test(body)
   ) {
     throw new Error(`Long ${label} must truncate with an ellipsis.`);
   }

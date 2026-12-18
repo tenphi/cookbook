@@ -89,9 +89,10 @@ for ESLint and oxlint configuration examples.
 
 The package ships its docs for coding agents in `docs/`, with an index in
 `docs/llms.txt`. It also ships a harness for coding agents: a rule for changing a
-site, that docs index, and the Tasty, Glaze, and Tasty lint rules and tools,
-adapted to read the site's theme. To give it to Claude Code and Codex, set up
-[harnesspm](https://harnesspm.tenphi.me) in your project:
+site, that docs index, `cookbook:doctor` and `cookbook:check-build` tools that
+check a site and its build, and the Tasty, Glaze, and Tasty lint rules and
+tools, adapted to read the site's theme. To give it to Claude Code and Codex, set
+up [harnesspm](https://harnesspm.tenphi.me) 0.24.0 or later in your project:
 
 ```sh
 npm i -D @harnesspm/cli

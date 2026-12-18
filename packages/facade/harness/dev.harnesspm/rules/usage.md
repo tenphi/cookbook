@@ -15,3 +15,4 @@
 ## Checking a site
 
 - After a change, run the site's `validate` script: type checking, `cookbook doctor`, the build and `cookbook check-build`.
+- Between changes, `cookbook:doctor` checks the site without a build, and `cookbook:check-build` checks a build. Run them from the site's folder, or add `--root <folder>`: `-C` does not change it.

@@ -18,9 +18,13 @@
 - Always-on rule: Tasty styles — Writing styles, Checking styles. Read it with `help @tenphi/tasty` (tasty:rules/usage)
 - Docs: ../../.harnesspm/docs/tasty/llms.txt (tasty:docs)
 - Tool: `tasty:styles` — Print the CSS a Tasty styles object produces and report rendering warnings, including unknown token references when the --setup config defines tokens (tasty:scripts/styles)
+- Tool: `tasty:config` — List the names the app's Tasty config defines (tokens, presets, recipes, state aliases, units, functions), or the values of one kind, with the app's setup loaded (tasty:scripts/config)
+- Tool: `tasty:config-sync` — Check that tasty.config lists the names the app's configure() defines, for the ESLint plugin and the editor; exits with 1 when they drift (tasty:scripts/config-sync)
 
 ## @tenphi/cookbook (this project)
 
 - Always-on rule: Cookbook site — Site files, Styling, Checking a site. Read it with `help @tenphi/cookbook` (cookbook:rules/usage)
+- Tool: `cookbook:doctor` — Check a Cookbook site without building it: configuration, content, links, navigation, theme contrast and local files (the site in the current folder, or --root) (cookbook:scripts/doctor)
+- Tool: `cookbook:check-build` — Check a built Cookbook site: pages, links, assets, fonts, metadata, sitemap and discovery files, and its deployment with --url (the site in the current folder, or --root) (cookbook:scripts/check-build)
 
 <!-- END:harnesspm -->

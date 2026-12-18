@@ -6,3 +6,4 @@
 ## Checking a site
 
 - After `pnpm build`, check the reference site: `node packages/facade/dist/cli.js doctor --root apps/reference`, then `pnpm build:reference`, `node packages/facade/dist/cli.js check-build --root apps/reference` and `node scripts/check-reference-budgets.mjs`. `CONTRIBUTING.md` lists the other checks.
+- `cookbook:doctor` and `cookbook:check-build` run the same built CLI. From the repository root, add `-C apps/reference` and `-- --root apps/reference`.

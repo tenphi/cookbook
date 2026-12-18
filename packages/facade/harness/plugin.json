@@ -13,6 +13,24 @@
         "@tenphi/eslint-plugin-tasty"
       ],
       "docs": "../docs",
+      "scripts": {
+        "doctor": {
+          "bin": "cookbook",
+          "args": ["doctor"],
+          "description": "Check a Cookbook site without building it: configuration, content, links, navigation, theme contrast and local files (the site in the current folder, or --root)",
+          "usage": "[--root <site folder>] [--config <path>] [--public-dir <folder, default public>] [--json]",
+          "answers": [1],
+          "allow": true
+        },
+        "check-build": {
+          "bin": "cookbook",
+          "args": ["check-build"],
+          "description": "Check a built Cookbook site: pages, links, assets, fonts, metadata, sitemap and discovery files, and its deployment with --url (the site in the current folder, or --root)",
+          "usage": "[--root <site folder>] [--config <path>] [--out <folder, default dist>] [--url <deployed base URL>] [--json]",
+          "answers": [1],
+          "allow": true
+        }
+      },
       "replace": {
         "glaze:skills/glaze-theme": "./skills/glaze-theme"
       },
