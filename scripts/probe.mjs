@@ -256,6 +256,15 @@ async function inBrowser(output, pagePath) {
           }
         }
         if (values.screenshot) {
+          // Chromium does not paint a frame below the window, so a capture
+          // grows the window to the page's height first.
+          const height = await page.evaluate(
+            () => globalThis.document.documentElement.scrollHeight,
+          );
+          if (height > 900) {
+            await page.setViewportSize({ width, height });
+            await page.waitForTimeout(300);
+          }
           await mkdir(shots, { recursive: true });
           const path = join(shots, `${scheme}-${width}.png`);
           const target = values["full-page"]
