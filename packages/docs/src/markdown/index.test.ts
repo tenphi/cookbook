@@ -183,6 +183,16 @@ describe("Markdown metadata", () => {
       ]);
   });
 
+  it("reads the ID of a Markdown heading deep in a list", () => {
+    for (const body of [
+      "- a\n  - b\n\n    ## Sub {#__init__}\n",
+      "10. a\n\n    ## Sub {#__init__}\n",
+    ])
+      expect(parseMarkdown(body).headings).toEqual([
+        expect.objectContaining({ text: "Sub", slug: "__init__" }),
+      ]);
+  });
+
   it("reads an ID the author escaped", () => {
     for (const options of [{}, { mdx: true }])
       expect(parseMarkdown("## Escaped {#a\\_b}\n", options).headings).toEqual([

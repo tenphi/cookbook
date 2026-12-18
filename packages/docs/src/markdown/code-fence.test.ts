@@ -188,4 +188,25 @@ describe("code regions", () => {
       "#region-nav {\n  color: red;\n}\n#region.active {}\n#region > a {}\n#region:hover {}\n#region a {}";
     expect(extractCodeRegion(css)).toEqual({ code: css });
   });
+
+  it("needs a comment for a marker where #region is code", () => {
+    const ts = 'class Store {\n  #region = "us-east-1";\n  #region\n}';
+    expect(extractCodeRegion(ts, undefined, "store.ts")).toEqual({ code: ts });
+    const css =
+      "#region h1,\n#region h2 {\n  margin: 0;\n}\n#region\n{\n  color: red;\n}";
+    expect(extractCodeRegion(css, undefined, "nav.css")).toEqual({ code: css });
+    expect(
+      extractCodeRegion("// #region a\nx\n// #endregion a\n", "a", "a.ts"),
+    ).toEqual({ code: "x" });
+    expect(
+      extractCodeRegion(
+        "/* #region a */\nx {}\n/* #endregion */\n",
+        "a",
+        "a.css",
+      ),
+    ).toEqual({ code: "x {}" });
+    expect(
+      extractCodeRegion("#region a\nx = 1\n#endregion a\n", "a", "a.py"),
+    ).toEqual({ code: "x = 1" });
+  });
 });

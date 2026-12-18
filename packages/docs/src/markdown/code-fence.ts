@@ -111,16 +111,24 @@ export interface CodeRegionError {
 // holds no braces, so CSS rules such as `#region-nav {` or `#region a {` are
 // code.
 const REGION_MARKER =
-  /^\s*(?:\{\s*\/\*+|\/\*+|\/\/+|<!--|--|#+|;+|%+|')?\s*#(end)?region(?:[ \t]+([^\s{}*>-][^{}]*?))?\s*(?:\*+\/\s*\}?|-->)?\s*$/;
+  /^\s*(\{\s*\/\*+|\/\*+|\/\/+|<!--|--|#+|;+|%+|')?\s*#(end)?region(?:[ \t]+([^\s{}*>-][^{}]*?))?\s*(?:\*+\/\s*\}?|-->)?\s*$/;
+
+// Files where `#region` is code, a private field or an ID selector, so a
+// marker needs its comment: `// #region`, `/* #region */`, `<!-- #region -->`.
+const HASH_IS_CODE =
+  /\.(?:[cm]?[jt]sx?|css|scss|sass|less|styl|html?|vue|svelte|astro)$/i;
 
 /**
  * Take a named region, or the whole file, from source text: drop every region
  * marker line, then the common indentation and the blank lines around it.
+ * `file`, the included file's name, tells whether a marker needs a comment.
  */
 export function extractCodeRegion(
   source: string,
   region?: string,
+  file = "",
 ): { code: string } | { error: CodeRegionError } {
+  const bareMarkers = !HASH_IS_CODE.test(file);
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   if (lines.at(-1) === "") lines.pop();
   const markers = new Set<number>();
@@ -129,10 +137,10 @@ export function extractCodeRegion(
   const repeated = new Set<string>();
   for (const [index, line] of lines.entries()) {
     const match = REGION_MARKER.exec(line);
-    if (!match) continue;
+    if (!match || (!match[1] && !bareMarkers)) continue;
     markers.add(index);
-    const name = match[2];
-    if (!match[1]) {
+    const name = match[3];
+    if (!match[2]) {
       open.push({ ...(name ? { name } : {}), start: index });
       continue;
     }

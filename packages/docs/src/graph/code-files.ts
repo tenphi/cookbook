@@ -165,7 +165,7 @@ export async function includeCodeFiles(
       }
       continue;
     }
-    const excerpt = extractCodeRegion(text, region);
+    const excerpt = extractCodeRegion(text, region, absolute);
     if ("error" in excerpt) {
       const code = {
         missing: "DOCS_CODE_REGION_NOT_FOUND",
@@ -187,7 +187,7 @@ export async function includeCodeFiles(
     node.value = excerpt.code;
     node.lang ||= extname(absolute).slice(1) || null;
     if (!full || region === undefined) continue;
-    const whole = extractCodeRegion(text);
+    const whole = extractCodeRegion(text, undefined, absolute);
     if ("error" in whole) continue;
     parent.splice(parent.indexOf(node) + 1, 0, {
       type: "code",

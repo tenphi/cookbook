@@ -443,9 +443,11 @@ This works in Markdown and MDX:
 
 Mark the region with VS Code's `#region` comments, in the comment syntax of
 the file's language (`//`, `#`, `/* */`, `<!-- -->`, `{/* */}`, `--` and
-others). The rest of the marker's line is the region's name, spaces included,
-as in C#'s `#region Public methods`; an `#endregion` may repeat the name or
-leave it out:
+others). A bare `#region` line is a marker only where `#` starts a comment or
+directive, as in Python or C#: in JavaScript, TypeScript, CSS and HTML files it
+is code, a private field or an ID selector. The rest of the marker's line is the
+region's name, spaces included, as in C#'s `#region Public methods`; an
+`#endregion` may repeat the name or leave it out:
 
 ```tsx
 export const edit = {

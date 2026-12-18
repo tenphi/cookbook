@@ -91,20 +91,13 @@ export function readHeadingIdsMarker(text: string): {
 }
 
 // A heading line: ATX, possibly in a blockquote or list item, with optional
-// closing hashes after the block, or the text line of a setext heading. MDX
-// has no indented code, so its headings may sit at any indentation.
-const HEADING_PREFIX = {
-  md: String.raw`(?: {0,3}(?:>|[-*+]|\d{1,9}[.)])[ \t]?)*[ ]{0,3}`,
-  mdx: String.raw`(?:[ \t]*(?:>|[-*+]|\d{1,9}[.)])[ \t]?)*[ \t]*`,
-};
-const headingLine = (prefix: string) =>
-  new RegExp(
-    String.raw`^(${prefix}#{1,6}[ \t].*?[ \t])\{([ \t]*#[^{}\n]*)\}([ \t]+#+)?([ \t]*\r?)$`,
-  );
-const HEADING_LINE = {
-  md: headingLine(HEADING_PREFIX.md),
-  mdx: headingLine(HEADING_PREFIX.mdx),
-};
+// closing hashes after the block, or the text line of a setext heading. Any
+// indentation: Markdown's parser decides which lines are headings, and MDX has
+// no indented code.
+const HEADING_PREFIX = String.raw`(?:[ \t]*(?:>|[-*+]|\d{1,9}[.)])[ \t]?)*[ \t]*`;
+const HEADING_LINE = new RegExp(
+  String.raw`^(${HEADING_PREFIX}#{1,6}[ \t].*?[ \t])\{([ \t]*#[^{}\n]*)\}([ \t]+#+)?([ \t]*\r?)$`,
+);
 const SETEXT_TEXT = /^(.*?[ \t])\{([ \t]*#[^{}\n]*)\}([ \t]*\r?)$/;
 const SETEXT_UNDERLINE = /^[ \t]*(?:>[ \t]?)*[ \t]*(?:=+|-+)[ \t]*\r?$/;
 
@@ -120,9 +113,8 @@ function escapeHeadingIds(body: string, mdx: boolean): string {
       .replace(/\\([!-/:-@[-`{-~])/g, "$1")
       .replace(/[!-"$-/:-@[-`{-~]/g, "\\$&");
   const lines = body.split("\n");
-  const heading = mdx ? HEADING_LINE.mdx : HEADING_LINE.md;
   const escapeLine = (line: string, index: number) => {
-    const atx = heading.exec(line);
+    const atx = HEADING_LINE.exec(line);
     if (atx) return `${atx[1]}\\{${escape(atx[2]!)}\\}${atx[3] ?? ""}${atx[4]}`;
     const setext = SETEXT_TEXT.exec(line);
     if (setext && SETEXT_UNDERLINE.test(lines[index + 1] ?? ""))
@@ -158,11 +150,9 @@ function escapeHeadingIds(body: string, mdx: boolean): string {
   // MDX fails to parse unescaped braces, so it is scanned outside fenced code.
   // A backtick fence's info string has no backtick: ```js``` is inline code.
   const fenceOpen = new RegExp(
-    `^${HEADING_PREFIX.mdx}(?:(\`{3,})(?![^\\n]*\`)|(~{3,}))`,
+    `^${HEADING_PREFIX}(?:(\`{3,})(?![^\\n]*\`)|(~{3,}))`,
   );
-  const fenceClose = new RegExp(
-    `^${HEADING_PREFIX.mdx}(\`{3,}|~{3,})[ \\t]*\\r?$`,
-  );
+  const fenceClose = new RegExp(`^${HEADING_PREFIX}(\`{3,}|~{3,})[ \\t]*\\r?$`);
   let fence: string | undefined;
   return lines
     .map((line, index) => {
