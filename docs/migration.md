@@ -47,6 +47,36 @@ upgrade the site's Cookbook runtime or package-manager dependencies. Commit the
 documentation lock separately when intentionally updating imported content.
 Local Markdown needs no lock update.
 
+## 0.34.x to 0.35
+
+Borders, dividers, and buttons look slightly different. No configuration
+changes are required.
+
+- **Borders.** `$border-width` defaults to `0.5px` in every appearance mode. A
+  screen with standard pixel density draws it as one device pixel. The
+  `border` and `border-strong` colors step about 25% further from the surface,
+  so the thinner lines keep their visual contrast. Custom styles that use
+  `border: true` or the `bw` unit follow the new width.
+- **Button shadows.** Outline and primary buttons get a soft resting shadow
+  from the new `$button-shadow` and `$button-primary-shadow` tokens. The
+  outline shadow uses the `shadow` color. The primary one uses the new
+  `accent-shadow` palette role, which the accent fill casts: deeper than
+  `shadow` in light and lighter in dark. Both stay transparent in high
+  contrast.
+- **The previous look.** Set `"$border-width": "1px"` and both shadow tokens
+  to `"none"` in `theme.tokens`. In `theme.palette`, set
+  `border: { base: "surface", tone: ["-9", "-22"], saturation: 0.12 }` and
+  `"border-strong": { base: "surface", tone: ["-20", "-38"], saturation: 0.12 }`.
+- **Table header corners.** `MarkdownTable.HeaderCell` rounds only the outer
+  corners of the header row, with `borderStartStartRadius` on the first cell
+  and `borderStartEndRadius` on the last, so adjacent header cells no longer
+  leave a notch in the top border. Override those two properties instead of
+  `radius`.
+- **Agent tools.** Cookbook's harness adds `cookbook:doctor` and
+  `cookbook:check-build`, and Tasty's and Glaze's tools now run each
+  package's own command. They need `@harnesspm/cli` 0.24.0 or later; see
+  [Agent harness](./agent-harness.md).
+
 ## 0.32.x to 0.33
 
 Cookbook now generates themes with Glaze 3. Generated colors can move slightly;

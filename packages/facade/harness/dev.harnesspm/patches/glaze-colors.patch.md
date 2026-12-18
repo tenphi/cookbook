@@ -6,7 +6,7 @@
 
 ## Checking a theme
 
-- In a Cookbook site, after you change `theme.brand` or `theme.palette`, run `cookbook doctor` (the site's `doctor` script). It fails on every contrast floor that the theme misses.
+- In a Cookbook site, after you change `theme.brand` or `theme.palette`, run `cookbook:doctor`, or `npx @tenphi/cookbook doctor` until the person trusts Cookbook. It fails on every contrast floor that the theme misses.
 - To see every color of the site in light, dark and high contrast, with its contrast floor, run `glaze:inspect @tenphi/cookbook/harness/dev.harnesspm/theme.mjs` from the folder with `docs.config.ts`; `-C` does not change that folder. Add `--color <part>` for fewer colors: `--color accent,focus` shows what Cookbook derives from the brand.
 - For a theme of your own, run `glaze:inspect` on the file that defines it. Either way, fix every ✗ and every Glaze warning it prints.
 - To check two literal colors, run `glaze:contrast <text> <background>`.

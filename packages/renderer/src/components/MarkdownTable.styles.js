@@ -43,10 +43,18 @@ export function MarkdownTableStyles() {
         color: "#text",
         fill: "#surface-2",
         textAlign: { "": "start", "@own(align)": null },
-        // Round only the top corners so the header row matches in either direction.
-        radius: {
+        // Round only the header row's outer corners: the first cell's top start
+        // and the last cell's top end, so adjacent cells meet square in either
+        // direction. Tasty's `radius` names physical corners only.
+        borderStartStartRadius: {
           "": null,
-          "@own(:is(thead:first-child tr:first-child >))": "(1cr - 1bw) top",
+          "@own(:is(thead:first-child tr:first-child > :first-child))":
+            "(1cr - 1bw)",
+        },
+        borderStartEndRadius: {
+          "": null,
+          "@own(:is(thead:first-child tr:first-child > :last-child))":
+            "(1cr - 1bw)",
         },
       },
       Scroll: {

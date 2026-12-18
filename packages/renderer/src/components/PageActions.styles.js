@@ -26,6 +26,7 @@ export const PageActionsRoot = defineComponent("PageActions", {
       radius: "1r",
       color: "#text",
       fill: "#surface-2",
+      shadow: "$button-shadow",
       preset: "small",
       textDecoration: "none",
       cursor: "pointer",

@@ -1,6 +1,6 @@
 ---
 title: Agent harness
-description: Give a coding agent Cookbook's rules, the docs of the installed version, Tasty and Glaze tools that read the site's theme, and Tasty lint tools, with harnesspm.
+description: Give a coding agent Cookbook's rules and check tools, the docs of the installed version, Tasty and Glaze tools that read the site's theme, and Tasty lint tools, with harnesspm.
 ---
 
 `@tenphi/cookbook` ships a harness for coding agents. [harnesspm](https://harnesspm.tenphi.me)
@@ -11,13 +11,14 @@ where they are.
 
 ## What the harness gives an agent
 
-| Unit                                                                                                          | What it does                                                                                                                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cookbook:rules/usage`                                                                                        | An always-on rule: where a site's files are, how to change its look, and how to check it.                                                                                                                                           |
-| `cookbook:docs`                                                                                               | The index of these docs, at the installed version.                                                                                                                                                                                  |
-| `tasty:rules/usage`, `tasty:styles`, `tasty:docs`                                                             | Tasty's style rule, its docs, and a tool that prints the CSS a styles object produces. Cookbook's patch points the tool at the site's theme.                                                                                        |
-| `glaze:rules/colors`, `glaze:inspect`, `glaze:color`, `glaze:contrast`, `glaze:docs`, the `glaze-theme` skill | Glaze's color rule, docs, and tools. Cookbook's patch says that a site's colors live in `theme.brand` and `theme.palette`, and how to check them. Cookbook replaces Glaze's skill with one that has the steps for a site's palette. |
-| `tasty-lint:rules/usage`, `tasty-lint:check`, `tasty-lint:docs`, an edit hook                                 | The Tasty lint plugin's rule and docs, a tool that runs only its rules, and, in Claude Code, a hook that lints each file the agent edits. Cookbook's patch says what the rules need in a site.                                      |
+| Unit                                                                                                                         | What it does                                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cookbook:rules/usage`                                                                                                       | An always-on rule: where a site's files are, how to change its look, and how to check it.                                                                                                                                           |
+| `cookbook:doctor`, `cookbook:check-build`                                                                                    | Tools that run the site's `cookbook doctor` and `cookbook check-build`: one checks the site without a build, the other checks a build and, with `--url`, its deployment.                                                            |
+| `cookbook:docs`                                                                                                              | The index of these docs, at the installed version.                                                                                                                                                                                  |
+| `tasty:rules/usage`, `tasty:styles`, `tasty:config`, `tasty:config-sync`, `tasty:docs`                                       | Tasty's style rule, its docs, and tools that print the CSS a styles object produces, list the names the config defines, and check `tasty.config.ts` against them. Cookbook's patch points the tools at the site's theme.            |
+| `glaze:rules/colors`, `glaze:inspect`, `glaze:color`, `glaze:contrast`, `glaze:audit`, `glaze:docs`, the `glaze-theme` skill | Glaze's color rule, docs, and tools. Cookbook's patch says that a site's colors live in `theme.brand` and `theme.palette`, and how to check them. Cookbook replaces Glaze's skill with one that has the steps for a site's palette. |
+| `tasty-lint:rules/usage`, `tasty-lint:check`, `tasty-lint:docs`, an edit hook                                                | The Tasty lint plugin's rule and docs, a tool that runs only its rules, and, in Claude Code, a hook that lints each file the agent edits. Cookbook's patch says what the rules need in a site.                                      |
 
 The Tasty, Glaze, and lint units come from the versions that Cookbook depends
 on. `npx -y @harnesspm/cli help @tenphi/cookbook` prints Cookbook's rule.
@@ -38,8 +39,9 @@ npx -y @harnesspm/cli init
 
 With pnpm, run `pnpm add -D @harnesspm/cli` and `pnpm exec harnesspm init`.
 With Yarn, run `yarn add -D @harnesspm/cli` and `yarn harnesspm init`.
-Use harnesspm 0.10.1 or later. Versions before 0.10 cannot replace a skill, and
-0.10.0 applies Cookbook's changes to the other workspaces of a monorepo too.
+Use harnesspm 0.24.0 or later. Cookbook's, Tasty's, and Glaze's tools run each
+package's own command, and earlier versions skip them with a warning on every
+`sync`. The rules, docs, and skills still work there.
 
 `init` adds a block to `AGENTS.md`, links skills for Claude Code and Codex, and
 makes every install run `harnesspm sync`. Commit `AGENTS.md`, `CLAUDE.md`,
@@ -63,26 +65,33 @@ as the patched Glaze rule says.
 Rules, docs, and skills work at once. Scripts and hooks run code, so they stay
 off until the person trusts their packages:
 
-| Package                       | Tools                                                                                           |
-| ----------------------------- | ----------------------------------------------------------------------------------------------- |
-| `@tenphi/tasty`               | `tasty:styles` prints the CSS of a styles object.                                               |
-| `@tenphi/glaze`               | `glaze:inspect`, `glaze:color`, and `glaze:contrast` resolve colors and measure contrast.       |
-| `@tenphi/eslint-plugin-tasty` | `tasty-lint:check` lints files, and in Claude Code a hook lints each file that the agent edits. |
-| `@tenphi/cookbook`            | No tools. Trust lets Claude Code run its `glaze-theme` skill without asking.                    |
+| Package                       | Tools                                                                                                                                              |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@tenphi/cookbook`            | `cookbook:doctor` and `cookbook:check-build` check the site and its build. Trust also lets Claude Code run the `glaze-theme` skill without asking. |
+| `@tenphi/tasty`               | `tasty:styles`, `tasty:config`, and `tasty:config-sync` print CSS, list the config's names, and check `tasty.config.ts`.                           |
+| `@tenphi/glaze`               | `glaze:inspect`, `glaze:color`, and `glaze:contrast` resolve colors and measure contrast, and `glaze:audit` finds color math written by hand.      |
+| `@tenphi/eslint-plugin-tasty` | `tasty-lint:check` lints files, and in Claude Code a hook lints each file that the agent edits.                                                    |
 
-Cookbook's own harness runs no code. harnesspm counts its `glaze-theme` skill as
-Cookbook's file, though, so until the person trusts `@tenphi/cookbook` too,
-Claude Code asks before it runs the skill and a run without a person denies it.
-Never add a package
-to `trust` yourself: tell the person what each pending tool does, and ask how far
-the trust goes. `"pin"` trusts only the installed version and asks again for
-each new one, as harnesspm advises for packages that their team does not
-control; `true` follows upgrades. When they agree, add the packages to `harnesspm.json` and run
-`npx -y @harnesspm/cli sync`:
+Cookbook's tools write nothing to the project. They load `docs.config.*`, so
+they run the site's own code, as the Tasty and Glaze tools do with the theme
+module. `cookbook:doctor` may download locked package sources into Cookbook's
+cache, as a build does, and `cookbook:check-build --url` sends GET requests to
+the URL it gets. harnesspm also counts the `glaze-theme` skill as Cookbook's
+file, so until the person trusts `@tenphi/cookbook`, Claude Code asks before it
+runs the skill and a run without a person denies it.
+
+Never add a package to `trust` yourself: suggest that the person runs
+`npx -y @harnesspm/cli approve` in their own terminal. It shows what each
+pending tool does and asks about each package. `p` pins it: `"pin"` trusts only
+the installed version and asks again for each new one, as harnesspm advises for
+packages that their team does not control. `y` writes `true`, which follows
+upgrades. When the person names the packages to you instead, say what each tool
+does, add them to `harnesspm.json`, and run `npx -y @harnesspm/cli sync`:
 
 ```json
 {
   "trust": {
+    "@tenphi/cookbook": "pin",
     "@tenphi/eslint-plugin-tasty": "pin",
     "@tenphi/glaze": "pin",
     "@tenphi/tasty": "pin"
@@ -95,6 +104,21 @@ the prompt wait until the person runs `npx -y @harnesspm/cli approve` in their o
 terminal. See harnesspm's
 [Trust and safety](https://harnesspm.tenphi.me/guides/trust).
 
+## Check a site
+
+`cookbook:doctor` and `cookbook:check-build` take the options of
+[`cookbook doctor` and `cookbook check-build`](./cli.md). Like the command, they
+read the `docs.config.*` of the folder you run them in, or of `--root`. `-C`
+changes the folder harnesspm works in, not the site:
+
+```sh
+npx -y @harnesspm/cli run cookbook:doctor
+npx -y @harnesspm/cli -C apps/docs run cookbook:doctor -- --root apps/docs
+```
+
+Both exit with 1 when they find an error. The site's `validate` script stays the
+full check: it adds type checking and the Astro build.
+
 ## Check styles and colors with the site's theme
 
 Cookbook builds its Tasty configuration and its Glaze palette from
@@ -104,6 +128,7 @@ tools at it. Run them from the folder with `docs.config.ts`:
 
 ```sh
 npx -y @harnesspm/cli run tasty:styles '{"fill":"#surface-2","padding":"2x","preset":"h4"}' --setup @tenphi/cookbook/harness/dev.harnesspm/theme.mjs
+npx -y @harnesspm/cli run tasty:config --setup @tenphi/cookbook/harness/dev.harnesspm/theme.mjs
 npx -y @harnesspm/cli run glaze:inspect @tenphi/cookbook/harness/dev.harnesspm/theme.mjs --color text
 ```
 
@@ -111,6 +136,9 @@ npx -y @harnesspm/cli run glaze:inspect @tenphi/cookbook/harness/dev.harnesspm/t
   states, and flags unknown units, presets, recipes, colors, and tokens. It
   knows the names that Cookbook's components define on their own roots, such
   as `#callout-text`, so a `theme.styles` override can use them.
+- `tasty:config` lists the site's colors, tokens, presets, recipes, and
+  states. It leaves out the names that components define on their own roots:
+  [Component styles](./component-styles.md) names those.
 - `glaze:inspect` prints each color in light, dark, and both high-contrast
   schemes, with its contrast against its base.
 - The module reads the `docs.config.*` of the folder you run the tool in. `-C`
@@ -118,7 +146,7 @@ npx -y @harnesspm/cli run glaze:inspect @tenphi/cookbook/harness/dev.harnesspm/t
   module says so and loads Cookbook's default theme. A site that passes its
   configuration to `cookbook()` in `astro.config.ts`, or names another file
   with `configFile`, gets the defaults too.
-- `cookbook doctor` still has the last word on colors. It adds Cookbook's own
+- `cookbook:doctor` still has the last word on colors. It adds Cookbook's own
   contrast checks to Glaze's floors and fails on any that a theme misses.
 
 ## Lint styles in a site

@@ -9,9 +9,10 @@ import { afterEach, describe, expect, it } from "vitest";
 /*
   The harness ships in the package for projects that use harnesspm.
   `harnesspm check` validates its files at prepack; these tests guard what it
-  cannot see: the packages `extends` names, the upstream sections the patches
-  replace, the upstream skills the harness replaces, the docs index and the
-  theme module the patches point agents at.
+  cannot see: the packages `extends` names, the tools and the CLI commands and
+  options they name, the upstream sections the patches replace, the upstream
+  skills the harness replaces, the docs index and the theme module the patches
+  point agents at.
 */
 const execFileAsync = promisify(execFile);
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
@@ -27,12 +28,23 @@ afterEach(async () => {
   );
 });
 
+interface HarnessScript {
+  bin?: string;
+  args?: string[];
+  file?: string;
+  description?: string;
+  usage?: string;
+  answers?: number[];
+  allow?: boolean;
+}
+
 interface HarnessManifest {
   name: string;
   extensions: {
     "dev.harnesspm": {
       extends: string[];
       docs: string;
+      scripts: Record<string, HarnessScript>;
       replace: Record<string, string>;
       patch: Record<string, string>;
     };
@@ -75,6 +87,50 @@ describe("Cookbook harness", () => {
     ]);
     // harnesspm resolves `extends` from this package's own folder.
     for (const name of extended) expect(dependencies).toHaveProperty(name);
+  });
+
+  it("declares the read-only CLI checks as tools that run the package's bin", async () => {
+    const { bin } = JSON.parse(
+      await readFile(join(packageRoot, "package.json"), "utf8"),
+    ) as { bin: Record<string, string> };
+    const scripts = (await manifest()).extensions["dev.harnesspm"].scripts;
+    // `update` writes the lock and vendored sources: it stays a site script.
+    expect(Object.keys(scripts)).toEqual(["doctor", "check-build"]);
+    for (const [name, script] of Object.entries(scripts)) {
+      expect(Object.keys(script).sort(), name).toEqual(
+        ["allow", "answers", "args", "bin", "description", "usage"].sort(),
+      );
+      expect(Object.keys(bin), name).toContain(script.bin);
+      expect(script.args, name).toEqual([name]);
+      expect(script.description, name).toBeTruthy();
+      expect(script.usage, name).toBeTruthy();
+      // Both exit 1 when the check finds an error: an answer, not a failure.
+      expect(script.answers, name).toEqual([1]);
+      expect(script.allow, name).toBe(true);
+    }
+  });
+
+  it("names only commands and options that the built CLI lists", async () => {
+    const scripts = (await manifest()).extensions["dev.harnesspm"].scripts;
+    const { stdout: help } = await execFileAsync(process.execPath, [
+      join(packageRoot, "dist/cli.js"),
+      "--help",
+    ]);
+    const commands = [...help.matchAll(/^ {2}([a-z][\w-]*)\s/gm)].map(
+      (match) => match[1],
+    );
+    const options = [...help.matchAll(/^ {2}(--[\w-]+)/gm)].map(
+      (match) => match[1],
+    );
+    expect(commands).toEqual(["doctor", "check-build", "update"]);
+    for (const [name, script] of Object.entries(scripts)) {
+      expect(commands, name).toContain(script.args![0]);
+      const named = [...script.usage!.matchAll(/--[\w-]+/g)].map(
+        (match) => match[0],
+      );
+      expect(named, name).toContain("--root");
+      for (const option of named) expect(options, name).toContain(option);
+    }
   });
 
   it("patches sections that the upstream rules still have", async () => {
@@ -170,15 +226,16 @@ console.log(JSON.stringify({
       join(site, "docs.config.mjs"),
       `export default { site: { title: "Tokens" } };\n`,
     );
-    // Tasty's own tool, run as `tasty:styles` runs it.
-    const tool = join(
-      packageRoot,
-      "node_modules/@tenphi/tasty/harness/dev.harnesspm/scripts/styles.mjs",
-    );
+    // Tasty's own command, run as `tasty:styles` runs it: its `tasty` bin.
+    const tasty = join(packageRoot, "node_modules/@tenphi/tasty");
+    const { bin } = JSON.parse(
+      await readFile(join(tasty, "package.json"), "utf8"),
+    ) as { bin: Record<string, string> };
     const { stdout } = await execFileAsync(
       process.execPath,
       [
-        tool,
+        join(tasty, bin.tasty!),
+        "styles",
         JSON.stringify({
           Title: { color: "#callout-text" },
           // Mermaid writes these keys without quotes.

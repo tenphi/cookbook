@@ -23,7 +23,14 @@ export function MarkdownCodeBlockStyles() {
         inlineMargin: "0",
         inlinePadding: "1rem 3.75rem",
         // Balance a single code line around the copy control, including the border.
-        blockPadding: "max(0px, ($copy-button-size - 1lh) / 2 + 1x - 1bw)",
+        // A screen draws a border thinner than a device pixel one device pixel
+        // wide, which no calc() can read. So the padding leaves room for at least
+        // `1px`, and the minimum size with centered content takes up the rest.
+        blockPadding:
+          // eslint-disable-next-line tasty/consistent-token-usage -- the widest border a sub-pixel `$border-width` can draw at 1x
+          "max(0px, ($copy-button-size - 1lh) / 2 + 1x - max(1bw, 1px))",
+        blockSize: "min ($copy-button-size + 2x)",
+        alignContent: "center",
         overflowX: "auto",
         color: "#syntax-text",
         border: true,
@@ -51,6 +58,7 @@ export function MarkdownCodeBlockStyles() {
         color: "#text-soft",
         border: true,
         fill: "#surface-2",
+        shadow: "$button-shadow",
         radius: "1r",
         preset: "small / strong",
         cursor: "pointer",

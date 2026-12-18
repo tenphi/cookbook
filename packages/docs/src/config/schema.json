@@ -391,6 +391,9 @@
             "shadow": {
               "$ref": "#/$defs/paletteColor"
             },
+            "accent-shadow": {
+              "$ref": "#/$defs/paletteColor"
+            },
             "info-text": {
               "$ref": "#/$defs/paletteColor"
             },

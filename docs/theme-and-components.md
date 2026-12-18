@@ -242,6 +242,12 @@ warns. `shadowTuning` exposes Glaze's `objectInfluence`, `tint`, `reach`, and
 takes only its own `tuning`. See
 [Glaze shadows and glows](https://glaze.tenphi.me/shadows-and-glows/).
 
+The built-in `accent-shadow` role is the shadow under primary buttons. Its
+`fg` is `accent-surface`, the fill that casts it, so it is deeper than
+`shadow` on the light page, which the fill is darker than, and lighter on the
+dark page, which the fill is lighter than. It is transparent in high contrast
+too.
+
 ### Built-in palette inventory
 
 Every generated role below can be overridden in `theme.palette`. Names map
@@ -253,7 +259,7 @@ directly to Tasty `#name` tokens. `COOKBOOK_PALETTE_NAMES`, exported from
 | Surfaces            | `surface`, `header`, `overlay`, `surface-2`, `surface-3`, `surface-2-hover`, `surface-2-pressed`, `surface-3-hover`, `surface-3-pressed`                                                                        |
 | Reading             | `text`, `heading`, `text-soft`, `text-muted`, `sidebar-text`                                                                                                                                                    |
 | Brand and focus     | `accent-text`, `accent-surface`, `accent-surface-text`, `accent-surface-subtle`, `accent-surface-2-subtle`, `logo-surface`, `logo-mark`, `focus`                                                                |
-| Borders and effects | `border`, `border-strong`, `shadow`                                                                                                                                                                             |
+| Borders and effects | `border`, `border-strong`, `shadow`, `accent-shadow`                                                                                                                                                            |
 | Status              | `info`, `success`, `warning`, `danger`, each with `-text` and `-surface` variants                                                                                                                               |
 | Additional hues     | `orange`, `green`, `blue`, `purple`, `red`, each with `-text` and `-surface` variants                                                                                                                           |
 | Syntax              | `syntax-bg`, `syntax-text`, `syntax-comment`, `syntax-punctuation`, `syntax-keyword`, `syntax-string`, `syntax-token`, `syntax-property`, `syntax-number`, `syntax-function`, `syntax-value`, `syntax-operator` |
@@ -308,7 +314,9 @@ theme: {
     "$radius": "8px",
     "$header-control-radius": "999px",
     "$card-radius": "16px",
-    "$border-width": "1px",
+    "$border-width": "0.5px",
+    "$button-shadow": "0 1px 2px -0.5px #shadow",
+    "$button-primary-shadow": "0 1px 2px -0.5px #accent-shadow, 0 2px 4px -1px #accent-shadow",
     "$outline-width": "2px",
     "$outline-offset": "2px",
     "$control-height": "2.5rem",
@@ -327,6 +335,15 @@ and navigation radius; `card-radius` is the larger surface radius. Keeping
 those roles separate makes a sharp control theme or a soft card theme possible
 without one-off component overrides. `header-control-radius` shapes the header
 buttons; see [header control shape](./component-styles.md#header-control-shape).
+
+`border-width` is half a pixel, in every appearance mode. Every border and
+divider follows it, through `border: true` or the `bw` unit. A screen with
+standard pixel density draws it as one device pixel. `button-shadow` lifts
+outline buttons: page actions, the version switcher, the code copy button, and
+the hero's default action. `button-primary-shadow` lifts primary buttons: the
+hero's and the header's primary links. The outline shadow uses the
+[`shadow` color](#configure-glaze-adaptation), and the primary one the
+`accent-shadow` color. Both are transparent in high contrast.
 
 ### Register units and recipes
 

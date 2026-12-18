@@ -334,6 +334,19 @@ function definePalette(theme: ThemeConfig): {
     // drops the decorative shadow: its borders carry the edges, and a dark
     // high-contrast page is black, where no shadow can show.
     shadow: { type: "shadow", bg: "surface", intensity: [8, 0] },
+    // A primary button's shadow, cast by its accent fill. The fill is darker
+    // than the light page and lighter than the dark one, so `fg` deepens the
+    // shadow in light and fades it in dark, where `shadow` would read too
+    // heavy under a solid fill. Fitted to UI Kit's primary button shadow:
+    // about α 0.16 in light and 0.23 in dark. High contrast drops it with
+    // `shadow`.
+    "accent-shadow": {
+      type: "shadow",
+      bg: "surface",
+      fg: "accent-surface",
+      intensity: [5, 0],
+      tuning: { reach: 0.86, objectInfluence: 1.18 },
+    },
     ...statusColors("info", theme.palette?.info, "#2563eb"),
     ...statusColors("success", theme.palette?.success, "#16a34a"),
     ...statusColors("warning", theme.palette?.warning, "#d97706"),
@@ -352,16 +365,17 @@ function definePalette(theme: ThemeConfig): {
   });
   // Borders carry only a hint of the brand hue. With a vivid brand this keeps
   // them near the saturation of `text-soft`, so they do not read as tinted
-  // lines against the neutral surfaces.
+  // lines against the neutral surfaces. Their tone steps suit the default
+  // half-pixel `$border-width`: a thinner line needs a little more contrast.
   definitions.border = {
     base: "surface",
-    tone: ["-9", "-22"],
+    tone: ["-11", "-28"],
     saturation: 0.12,
     mode: "auto",
   };
   definitions["border-strong"] = {
     base: "surface",
-    tone: ["-20", "-38"],
+    tone: ["-25", "-48"],
     saturation: 0.12,
     mode: "auto",
   };
