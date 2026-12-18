@@ -1,8 +1,24 @@
-import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
-// Defined before a swap, UniAria's elements start as the new page goes in,
-// before a frame can show every no-JavaScript panel and then jump.
-import "./elements.js";
+import type {
+  TransitionBeforePreparationEvent,
+  TransitionBeforeSwapEvent,
+} from "astro:transitions/client";
 export { navigate } from "astro:transitions/client";
+
+// Defined before a swap, UniAria's tabs and toolbars start as the new page goes
+// in, before a frame can show every no-JavaScript panel and then jump. Pages
+// without them never load the runtime; the mobile section popover loads it
+// itself.
+document.addEventListener("astro:before-preparation", (event) => {
+  const preparation = event as TransitionBeforePreparationEvent;
+  const load = preparation.loader;
+  preparation.loader = async () => {
+    await load();
+    if (
+      preparation.newDocument.querySelector("cookbook-tabs, cookbook-toolbar")
+    )
+      await import("./elements.js");
+  };
+});
 
 // Load swap behavior with the router, before the first client navigation.
 document.addEventListener("astro:before-swap", (event) => {
