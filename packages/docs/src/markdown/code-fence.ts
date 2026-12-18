@@ -113,31 +113,43 @@ export interface CodeRegionError {
 const REGION_MARKER =
   /^\s*(\{\s*\/\*+|\/\*+|\/\/+|<!--|--|#+|;+|%+|')?\s*#(end)?region(?:[ \t]+([^\s{}*>-][^{}]*?))?\s*(?:\*+\/\s*\}?|-->)?\s*$/;
 
-// Files where `#region` is code, a private field or an ID selector, so a
-// marker needs its comment: `// #region`, `/* #region */`, `<!-- #region -->`.
-const HASH_IS_CODE =
-  /\.(?:[cm]?[jt]sx?|css|scss|sass|less|styl|html?|vue|svelte|astro)$/i;
+// Web files, where `#region` is code (a private field, an ID selector) or text
+// and `'`, `;` or `#` start no comment, so a marker needs one of their own
+// comments: `// #region`, `/* #region */`, `{/* #region */}`, `<!-- #region -->`.
+const WEB_FILE =
+  /\.(?:[cm]?[jt]sx?|p?css|postcss|scss|sass|less|styl|x?html?|xml|svg|vue|svelte|astro|mdx?|dart)$/i;
+const WEB_COMMENT = /^(?:\/[/*]|\{|<!--)/;
 
 /**
  * Take a named region, or the whole file, from source text: drop every region
  * marker line, then the common indentation and the blank lines around it.
- * `file`, the included file's name, tells whether a marker needs a comment.
+ * `file`, the included file's name, tells which comments a marker can use.
  */
 export function extractCodeRegion(
   source: string,
   region?: string,
   file = "",
 ): { code: string } | { error: CodeRegionError } {
-  const bareMarkers = !HASH_IS_CODE.test(file);
+  const webFile = WEB_FILE.test(file);
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   if (lines.at(-1) === "") lines.pop();
   const markers = new Set<number>();
   const open: Array<{ name?: string; start: number }> = [];
   const regions = new Map<string, { start: number; end: number }>();
   const repeated = new Set<string>();
+  // The first marker-like line that is code here, named in errors.
+  let codeLine: number | undefined;
+  const hint = () =>
+    codeLine === undefined
+      ? ""
+      : `; line ${codeLine + 1} is code: a marker here needs a comment, as in // #region`;
   for (const [index, line] of lines.entries()) {
     const match = REGION_MARKER.exec(line);
-    if (!match || (!match[1] && !bareMarkers)) continue;
+    if (!match) continue;
+    if (webFile && !WEB_COMMENT.test(match[1] ?? "")) {
+      codeLine ??= index;
+      continue;
+    }
     markers.add(index);
     const name = match[3];
     if (!match[2]) {
@@ -152,7 +164,7 @@ export function extractCodeRegion(
           line: index + 1,
           message: start
             ? `#endregion ${name} closes #region ${start.name ?? "(unnamed)"} from line ${start.start + 1}`
-            : `#endregion${name ? ` ${name}` : ""} has no #region before it`,
+            : `#endregion${name ? ` ${name}` : ""} has no #region before it${hint()}`,
         },
       };
     if (!start.name) continue;
@@ -183,7 +195,7 @@ export function extractCodeRegion(
       return {
         error: {
           kind: "missing",
-          message: `no region is named ${region}; regions: ${[...regions.keys()].join(", ") || "(none)"}`,
+          message: `no region is named ${region}; regions: ${[...regions.keys()].join(", ") || "(none)"}${hint()}`,
         },
       };
     first = found.start + 1;

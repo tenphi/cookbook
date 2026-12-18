@@ -209,4 +209,54 @@ describe("code regions", () => {
       extractCodeRegion("#region a\nx = 1\n#endregion a\n", "a", "a.py"),
     ).toEqual({ code: "x = 1" });
   });
+
+  it("reads only a web file's own comments as markers", () => {
+    for (const [source, file] of [
+      [
+        "const targets = [\n  '#region header',\n  '#region footer',\n];",
+        "a.ts",
+      ],
+      ["$ids: (\n  '#region nav'\n);", "a.scss"],
+      ["<style>\n#region\n{ fill: red }\n</style>", "icon.svg"],
+      ["#region is a word here.\n\n-- #region too", "notes.md"],
+    ])
+      expect(extractCodeRegion(source!, undefined, file)).toEqual({
+        code: source,
+      });
+    expect(
+      extractCodeRegion(
+        "<!-- #region a -->\nText\n<!-- #endregion -->",
+        "a",
+        "a.md",
+      ),
+    ).toEqual({ code: "Text" });
+    expect(
+      extractCodeRegion(
+        "{/* #region a */}\n<b />\n{/* #endregion */}",
+        "a",
+        "a.jsx",
+      ),
+    ).toEqual({ code: "<b />" });
+  });
+
+  it("names a marker that is code in a web file", () => {
+    expect(
+      extractCodeRegion("#region a\nx\n// #endregion a\n", undefined, "a.ts"),
+    ).toEqual({
+      error: expect.objectContaining({
+        kind: "unbalanced",
+        message: expect.stringContaining(
+          "line 1 is code: a marker here needs a comment",
+        ),
+      }),
+    });
+    expect(
+      extractCodeRegion("#region a\nx\n#endregion a\n", "a", "a.ts"),
+    ).toEqual({
+      error: expect.objectContaining({
+        kind: "missing",
+        message: expect.stringContaining("line 1 is code"),
+      }),
+    });
+  });
 });

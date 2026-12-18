@@ -93,8 +93,9 @@ export function readHeadingIdsMarker(text: string): {
 // A heading line: ATX, possibly in a blockquote or list item, with optional
 // closing hashes after the block, or the text line of a setext heading. Any
 // indentation: Markdown's parser decides which lines are headings, and MDX has
-// no indented code.
-const HEADING_PREFIX = String.raw`(?:[ \t]*(?:>|[-*+]|\d{1,9}[.)])[ \t]?)*[ \t]*`;
+// no indented code. Each space has one place to match, so a line of many
+// markers that is no heading fails in linear time.
+const HEADING_PREFIX = String.raw`(?:[ \t]*(?:>|[-*+]|\d{1,9}[.)]))*[ \t]*`;
 const HEADING_LINE = new RegExp(
   String.raw`^(${HEADING_PREFIX}#{1,6}[ \t].*?[ \t])\{([ \t]*#[^{}\n]*)\}([ \t]+#+)?([ \t]*\r?)$`,
 );

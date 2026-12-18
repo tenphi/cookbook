@@ -183,6 +183,15 @@ describe("Markdown metadata", () => {
       ]);
   });
 
+  it("reads a long line of list markers in linear time", () => {
+    const body = `{x}\n\n${"* ".repeat(30)}x\n\n\`\`\`\n${"- ".repeat(30)}\n\`\`\`\n`;
+    for (const options of [{}, { mdx: true }]) {
+      const start = performance.now();
+      parseMarkdown(body, options);
+      expect(performance.now() - start).toBeLessThan(1000);
+    }
+  });
+
   it("reads the ID of a Markdown heading deep in a list", () => {
     for (const body of [
       "- a\n  - b\n\n    ## Sub {#__init__}\n",
