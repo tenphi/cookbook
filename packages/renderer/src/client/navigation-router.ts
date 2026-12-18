@@ -13,10 +13,12 @@ document.addEventListener("astro:before-preparation", (event) => {
   const load = preparation.loader;
   preparation.loader = async () => {
     await load();
+    // A failed load must not stop the swap: Back and Forward have no fallback,
+    // and the page's own scripts import the runtime again.
     if (
       preparation.newDocument.querySelector("cookbook-tabs, cookbook-toolbar")
     )
-      await import("./elements.js");
+      await import("./elements.js").catch(() => {});
   };
 });
 

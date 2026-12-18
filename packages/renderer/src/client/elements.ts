@@ -14,6 +14,8 @@ import { defineElement } from "@uniaria/elements";
 // each one to its anchor and reads the side back.
 configure({ positioning: "css" });
 // Each returns undefined without `customElements` and skips a defined name.
+// An element page content can hold also goes in the client router's list
+// (`navigation-router.ts`), which loads this module before such a page swaps in.
 defineElement(popover, { prefix: "cookbook" });
 defineElement(dialog, { prefix: "cookbook" });
 defineElement(tabs, { prefix: "cookbook" });

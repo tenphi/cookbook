@@ -57,4 +57,9 @@ describe("Example children", () => {
   it("accepts no children", () => {
     expect(splitExample("")).toEqual({ outcome: "", sources: [] });
   });
+
+  it("keeps the newline that starts a pre or textarea", () => {
+    const html = "<pre>\n\nfoo</pre><textarea>\n\nbar</textarea>";
+    expect(splitExample(html).outcome).toBe(html);
+  });
 });

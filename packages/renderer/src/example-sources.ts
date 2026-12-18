@@ -94,7 +94,22 @@ function removeCopyButtons(node: Node): void {
 }
 
 function serialize(nodes: Node[]): string {
+  for (const node of nodes) keepLeadingNewline(node);
   return toHtml({ type: "root", children: nodes } as Parameters<
     typeof toHtml
   >[0]);
+}
+
+// Parsing drops the newline that opens a `<pre>` or `<textarea>`, and the
+// serializer writes none back, so a second one would be lost when the browser
+// parses the result.
+function keepLeadingNewline(node: Node): void {
+  const first = node.children?.[0];
+  if (
+    (node.tagName === "pre" || node.tagName === "textarea") &&
+    first?.type === "text" &&
+    first.value?.startsWith("\n")
+  )
+    first.value = `\n${first.value}`;
+  for (const child of node.children ?? []) keepLeadingNewline(child);
 }
