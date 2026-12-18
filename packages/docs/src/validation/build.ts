@@ -216,9 +216,23 @@ export async function validateBuiltDocs(
         base,
         options.graph.config.build.trailingSlash,
       );
-      if (!resolveLocal(url, `${base}/`)) continue;
+      const resolved = resolveLocal(url, `${base}/`);
+      if (!resolved) continue;
+      const entry = options.graph.entryByRoute(route.route);
+      // Old links keep their section only while its legacy ID and moved
+      // section notices reach the built page.
+      const ids = documents.get(resolved.file)?.ids;
+      for (const id of [
+        ...(entry?.headings.flatMap((heading) => heading.aliases ?? []) ?? []),
+        ...(entry?.movedSections?.map((section) => section.fragment) ?? []),
+      ])
+        if (ids && !ids.has(id))
+          error(
+            "DOCS_OUTPUT_FRAGMENT_MISSING",
+            `${url}#${id} has no anchor, so old links to it lose their section.`,
+            resolved.file,
+          );
       if (!manifest.pages.some((page) => page.route === route.route)) {
-        const entry = options.graph.entryByRoute(route.route);
         if (!entry?.frontmatter.draft)
           error(
             "DOCS_PUBLISHING_PAGE_MISSING",

@@ -78,7 +78,7 @@ parts:
 | Code and diagrams             | `MarkdownCodeBlock`, `MarkdownInlineCode`, `SyntaxHighlight`, `CodeGroup`, `Mermaid`                                    |
 | Search                        | `SearchButton`, `Search`, `SearchResults`                                                                               |
 | Table of contents             | `TableOfContents`, `MobileTableOfContents`, `TableOfContentsLayout`                                                     |
-| Cards, notes, and tabs        | `Card`, `CardGrid`, `Callout`, `MarkdownAlert`, `Tabs`, `Tab`, `Steps`, `Preview`                                       |
+| Cards, notes, and tabs        | `Card`, `CardGrid`, `Callout`, `MovedSection`, `MarkdownAlert`, `Tabs`, `Tab`, `Steps`, `Preview`                       |
 | Home page hero                | `Hero`                                                                                                                  |
 | Page layout                   | `PageFrame`, `Layout`, `MainPane`                                                                                       |
 | Footer and page controls      | `Footer`, `Pagination`, `PageActions`, `ThemeSelect`                                                                    |
@@ -144,6 +144,7 @@ it stays complete when a surface changes.
 - `Card`: `Heading2`, `Heading3`, `Paragraph`, `Body`
 - `CardGrid`: `Card`
 - `Callout`: `Title`, `Body`
+- `MovedSection`: None
 - `CodeGroup`: `Caption`, `MarkdownCodeBlock`, `Pre`, `Code`
 - `Tab`: `Heading`, `HiddenHeading`, `Body`
 - `Tabs`: `List`, `Tab`, `Button`, `SelectedButton`, `FocusedButton`

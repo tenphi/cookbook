@@ -768,6 +768,14 @@
                 }
               }
             },
+            "MovedSection": {
+              "type": "object",
+              "propertyNames": {
+                "not": {
+                  "const": "mode"
+                }
+              }
+            },
             "CodeGroup": {
               "type": "object",
               "propertyNames": {

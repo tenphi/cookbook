@@ -40,6 +40,8 @@ try {
       fr: { label: "Français" },
     },
     content: { sources: [{ glob: "docs/**/*.{md,mdx}", base: "docs" }] },
+    // A section that moved from the home page to the guide.
+    redirects: { "/#old-setup": "/guide#install" },
   };
   const writeConfig = () =>
     writeFile(
@@ -51,8 +53,9 @@ try {
   await mkdir(join(fixture, "docs/v1"), { recursive: true });
   await mkdir(join(fixture, "public"));
   for (const [name, body] of Object.entries({
-    index: "# Acme",
-    guide: "# Guide\n\nA useful guide.\n\n## Setup\n\n```js\nconst x=1;\n```",
+    index: "# Acme\n\n[Install](./guide.md#install)",
+    guide:
+      "# Guide\n\nA useful guide.\n\n## Setup {#setup #install}\n\n```js\nconst x=1;\n```",
     "fr/guide": "# Guide français",
     "v1/index": "# Old home",
     "v1/guide": "# Old guide",
@@ -158,6 +161,23 @@ try {
     /canonical: "https:\/\/docs.example.com\/manual\/guide\/"/,
   );
   assert.match(text, /const x=1/);
+  // Old heading IDs and moved sections keep their anchors in the static
+  // page, while readers' Markdown shows only the heading.
+  assert.match(text, /^## Setup$/m);
+  assert.ok(!text.includes("{#"));
+  assert.ok(guide.querySelector("h2#setup > span#install[data-heading-alias]"));
+  assert.equal(
+    home
+      .querySelector('[data-element="Markdown"] p a[href^="/manual/guide/"]')
+      .getAttribute("href"),
+    "/manual/guide/#setup",
+  );
+  assert.equal(
+    home
+      .querySelector('#old-setup[data-element="MovedSection"] a')
+      .getAttribute("href"),
+    "/manual/guide/#setup",
+  );
   assert.match(text, /language: "en"/);
   const mdx = manifest.pages.find((p) => p.route === "/component");
   const mdxText = await readFile(
@@ -254,7 +274,7 @@ try {
   );
   await Promise.all(windows.map((w) => w.happyDOM.close()));
   console.log(
-    "Publishing consumer passed: Astro site/base, titles, images, breadcrumbs, canonicals, locale/version indexing, drafts, preview mode, Markdown/copy links, and clean MDX text.",
+    "Publishing consumer passed: Astro site/base, titles, images, breadcrumbs, canonicals, locale/version indexing, drafts, preview mode, Markdown/copy links, heading IDs and moved sections, and clean MDX text.",
   );
 } finally {
   if (!process.env.COOKBOOK_KEEP_FIXTURE)

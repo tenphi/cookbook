@@ -203,7 +203,9 @@ Write ordinary file-relative Markdown links. A root-relative link such as
 
 Known document links are rewritten to public routes. Query strings and heading
 fragments are preserved, and fragments are checked against the target page's
-GitHub-style heading IDs. Inline and reference-style links and images are
+heading IDs: GitHub-style IDs and [explicit ones](./authoring.mdx#heading-links).
+A link to a heading's old ID or to a [moved section](./configuration.md#redirects)
+is rewritten to its current place. Inline and reference-style links and images are
 supported. Local images and downloadable files are validated, content-hashed,
 and copied into the static build.
 

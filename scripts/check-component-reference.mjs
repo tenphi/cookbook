@@ -66,6 +66,7 @@ const groups = [
       "Card",
       "CardGrid",
       "Callout",
+      "MovedSection",
       "CodeGroup",
       "Tab",
       "Tabs",

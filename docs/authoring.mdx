@@ -348,6 +348,35 @@ contents list highlights the current section and scrolls its own list when the
 active link moves out of view. Customize `theme.styles.TableOfContents` (desktop
 list), `MobileTableOfContents`, and `TableOfContentsLayout`.
 
+## Heading links
+
+Every heading gets an ID from its text, as on GitHub: `## Install it` becomes
+`#install-it`, and a repeated heading becomes `#install-it-1`. To keep a link
+that does not change with the text, give the heading its own ID at the end of
+its line, in Markdown and MDX alike:
+
+```md
+## Change one state {#change-one-state}
+```
+
+When you rename a heading that others already link to, keep its old ID after
+the new one:
+
+```md
+## Change one state {#change-one-state #extending-vs-replacing-state-maps}
+```
+
+Both URLs reach the section, also without JavaScript. The first ID is the one
+the address bar, the table of contents, the permalink and the page's Markdown
+show, and the build rewrites links to the old one. The block itself never shows
+in the page, its search entry or its Markdown copy.
+
+IDs use letters, digits, `-` and `_`. Cookbook reports a block that is not a
+list of IDs and an ID that two headings share, including an old ID or one that
+another heading's text generates. It warns about IDs on the page title, which
+the layout renders itself. To move a section to another page, map its old URL in
+[`redirects`](./configuration.md#redirects).
+
 ## Hero
 
 Add `hero` to a page's frontmatter to show a hero above the content. Home

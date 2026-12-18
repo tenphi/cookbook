@@ -41,6 +41,10 @@ import {
 import { rehypeMermaid, satteriMermaid } from "./markdown/rehype-mermaid.js";
 import { rehypeAlerts, satteriAlerts } from "./markdown/rehype-alerts.js";
 import {
+  rehypeHeadingIds,
+  satteriHeadingIds,
+} from "./markdown/rehype-heading-ids.js";
+import {
   rehypeTableAlignment,
   satteriTableAlignment,
 } from "./markdown/rehype-table-alignment.js";
@@ -949,6 +953,7 @@ function registerCookbookMarkdownPlugins(processor: {
     const plugins = Array.isArray(options.rehypePlugins)
       ? options.rehypePlugins
       : [];
+    if (!plugins.includes(rehypeHeadingIds)) plugins.push(rehypeHeadingIds);
     if (!plugins.includes(rehypeMermaid)) plugins.push(rehypeMermaid);
     if (!plugins.includes(rehypeAlerts)) plugins.push(rehypeAlerts);
     if (!plugins.includes(rehypeTableAlignment))
@@ -962,6 +967,7 @@ function registerCookbookMarkdownPlugins(processor: {
     const plugins = Array.isArray(options.hastPlugins)
       ? options.hastPlugins
       : [];
+    if (!plugins.includes(satteriHeadingIds)) plugins.push(satteriHeadingIds);
     if (!plugins.includes(satteriMermaid)) plugins.push(satteriMermaid);
     if (!plugins.includes(satteriAlerts)) plugins.push(satteriAlerts);
     if (!plugins.includes(satteriTableAlignment))

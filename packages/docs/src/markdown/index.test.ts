@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMarkdown } from "./index.js";
+import { parseMarkdown, serializeMarkdown, splitHeadingIds } from "./index.js";
 
 describe("Markdown metadata", () => {
   it("uses GitHub-compatible duplicate slugs and infers prose descriptions", () => {
@@ -23,5 +23,112 @@ describe("Markdown metadata", () => {
     expect(parsed.ast.children[0]?.type).toBe("mdxjsEsm");
     expect(parsed.firstHeading).toBe("Component API");
     expect(parsed.description).toMatch(/^A useful component/);
+  });
+
+  it("takes explicit IDs and legacy IDs out of heading text", () => {
+    const parsed = parseMarkdown(
+      [
+        "## Install it",
+        "## Change one state {#change-one-state #extending-vs-replacing-state-maps}",
+        "## Install it",
+        "## Étape suivante {#étape #step_2}",
+        "## Price: $5 & more!",
+      ].join("\n\n"),
+    );
+    expect(parsed.headings).toEqual([
+      { depth: 2, line: 1, text: "Install it", slug: "install-it" },
+      {
+        depth: 2,
+        line: 3,
+        text: "Change one state",
+        slug: "change-one-state",
+        explicit: true,
+        aliases: ["extending-vs-replacing-state-maps"],
+      },
+      // Explicit IDs leave the generated duplicate suffixes as they were.
+      { depth: 2, line: 5, text: "Install it", slug: "install-it-1" },
+      {
+        depth: 2,
+        line: 7,
+        text: "Étape suivante",
+        slug: "étape",
+        explicit: true,
+        aliases: ["step_2"],
+      },
+      { depth: 2, line: 9, text: "Price: $5 & more!", slug: "price-5--more" },
+    ]);
+    expect(parsed.invalidHeadingIds).toBeUndefined();
+  });
+
+  it("reports an ID block that is not a list of IDs and keeps its text", () => {
+    const parsed = parseMarkdown(
+      "# Title\n\n## Setup {#set up}\n\n## Use {#}\n",
+    );
+    expect(parsed.headings.map(({ text, slug }) => [text, slug])).toEqual([
+      ["Title", "title"],
+      ["Setup {#set up}", "setup-set-up"],
+      ["Use {#}", "use-"],
+    ]);
+    expect(parsed.invalidHeadingIds).toEqual([
+      { marker: "{#set up}", line: 3 },
+      { marker: "{#}", line: 5 },
+    ]);
+  });
+
+  it("reads ID blocks in MDX, where braces start expressions", () => {
+    const body = [
+      "# Title {#top}",
+      "",
+      "```md",
+      "## Inside a fence {#not-an-id}",
+      "```",
+      "",
+      "## Value {#value #old-value}",
+      "",
+      "Inline {1 + 1} stays an expression.",
+    ].join("\n");
+    const parsed = parseMarkdown(body, { mdx: true });
+    expect(parsed.headings.map(({ slug, aliases }) => [slug, aliases])).toEqual(
+      [
+        ["top", undefined],
+        ["value", ["old-value"]],
+      ],
+    );
+    expect(parsed.ast.children.some((node) => node.type === "code")).toBe(true);
+    expect(JSON.stringify(parsed.ast)).toContain(
+      "## Inside a fence {#not-an-id}",
+    );
+    expect(
+      parsed.ast.children.some(
+        (node) =>
+          node.type === "paragraph" &&
+          node.children.some((child) => child.type === "mdxTextExpression"),
+      ),
+    ).toBe(true);
+  });
+
+  it("writes IDs back only for the renderer, escaped for MDX", () => {
+    const markdown = parseMarkdown("## Value {#value #old}\n\n## Plain\n");
+    expect(serializeMarkdown(markdown.ast, { headingIds: true })).toBe(
+      "## Value {#value #old}\n\n## Plain\n",
+    );
+    expect(serializeMarkdown(markdown.ast)).toBe("## Value\n\n## Plain\n");
+    const mdx = parseMarkdown("## Value {#value}\n", { mdx: true });
+    expect(serializeMarkdown(mdx.ast, { mdx: true, headingIds: true })).toBe(
+      "## Value \\{#value\\}\n",
+    );
+  });
+
+  it("splits rendered heading text for the renderer", () => {
+    expect(splitHeadingIds("Value {#value #old}")).toEqual({
+      text: "Value",
+      ids: ["value", "old"],
+    });
+    expect(splitHeadingIds("{#only}")).toEqual({ text: "", ids: ["only"] });
+    expect(splitHeadingIds("Set {x}")).toEqual({ text: "Set {x}" });
+    expect(splitHeadingIds("Bad {#a b}")).toEqual({
+      text: "Bad {#a b}",
+      invalid: "{#a b}",
+    });
   });
 });

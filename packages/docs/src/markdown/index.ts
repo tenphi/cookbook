@@ -4,7 +4,7 @@ import { mdxFromMarkdown, mdxToMarkdown } from "mdast-util-mdx";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfm } from "micromark-extension-gfm";
 import { mdxjs } from "micromark-extension-mdxjs";
-import { toMarkdown } from "mdast-util-to-markdown";
+import { defaultHandlers, toMarkdown } from "mdast-util-to-markdown";
 import type {
   Content,
   Heading,
@@ -21,13 +21,84 @@ export interface ParsedMarkdown {
   headings: DocsHeading[];
   firstHeading?: string;
   description?: string;
+  /** Heading ID blocks such as `{#a b}` that are not a list of valid IDs. */
+  invalidHeadingIds?: Array<{ marker: string; line?: number }>;
+}
+
+/** An explicit heading ID: letters, marks, digits, `-` and `_`, as slugs use. */
+export const HEADING_ID_PATTERN = /^[\p{L}\p{M}\p{N}_-]+$/u;
+// `## Title {#id #old-id}` at the end of the heading's text.
+const HEADING_ID_BLOCK = /(?:^|[ \t]+)\{[ \t]*(#[^{}\n]*?)[ \t]*\}[ \t]*$/;
+const ATX_HEADING_ID_BLOCK =
+  /^( {0,3}#{1,6}[ \t].*?[ \t])\{([ \t]*#[^{}\n]*)\}([ \t]*\r?)$/;
+
+/**
+ * Split a heading ID block's content (`#id #old-id`) into IDs. The first is the
+ * heading's canonical ID; the rest keep legacy links working. Returns undefined
+ * when a token is not `#` followed by a valid ID.
+ */
+export function parseHeadingIds(content: string): string[] | undefined {
+  const ids = content
+    .trim()
+    .split(/\s+/)
+    .map((token) => (token.startsWith("#") ? token.slice(1) : ""));
+  return ids.every((id) => HEADING_ID_PATTERN.test(id)) ? ids : undefined;
+}
+
+/**
+ * Remove a trailing `{#id #old-id}` block from rendered heading text. Shared
+ * with the renderer, which applies the IDs the graph wrote back.
+ */
+export function splitHeadingIds(text: string): {
+  text: string;
+  ids?: string[];
+  invalid?: string;
+} {
+  const match = HEADING_ID_BLOCK.exec(text);
+  if (!match) return { text };
+  const ids = parseHeadingIds(match[1]!);
+  const rest = text.slice(0, match.index);
+  return ids ? { text: rest, ids } : { text, invalid: match[0].trim() };
+}
+
+/** The block the graph writes back for the renderer, escaped for MDX. */
+export function headingIdsMarker(ids: string[], mdx: boolean): string {
+  const block = ids.map((id) => `#${id}`).join(" ");
+  return mdx ? `\\{${block}\\}` : `{${block}}`;
+}
+
+// MDX reads `{` as an expression, so `{#id}` is a syntax error there. Escape a
+// trailing ID block on ATX heading lines outside fenced code before parsing.
+function escapeMdxHeadingIds(body: string): string {
+  let fence: string | undefined;
+  return body
+    .split("\n")
+    .map((line) => {
+      const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+      if (fence) {
+        if (
+          marker &&
+          marker[0] === fence[0] &&
+          marker.length >= fence.length &&
+          /^ {0,3}[`~]+[ \t]*\r?$/.test(line)
+        )
+          fence = undefined;
+        return line;
+      }
+      if (marker) {
+        fence = marker;
+        return line;
+      }
+      return line.replace(ATX_HEADING_ID_BLOCK, "$1\\{$2\\}$3");
+    })
+    .join("\n");
 }
 
 export function parseMarkdown(
   body: string,
   options: { mdx?: boolean } = {},
 ): ParsedMarkdown {
-  const ast = fromMarkdown(body, {
+  const ast = fromMarkdown(options.mdx ? escapeMdxHeadingIds(body) : body, {
     extensions: [gfm(), ...(options.mdx ? [mdxjs()] : [])],
     mdastExtensions: [
       gfmFromMarkdown(),
@@ -36,18 +107,25 @@ export function parseMarkdown(
   });
   const slugger = new GithubSlugger();
   const headings: DocsHeading[] = [];
+  const invalidHeadingIds: NonNullable<ParsedMarkdown["invalidHeadingIds"]> =
+    [];
   let firstHeading: string | undefined;
   let description: string | undefined;
 
   visit(ast, (node) => {
     if (node.type === "heading") {
+      const ids = takeHeadingIds(node, invalidHeadingIds);
       const text = textContent(node);
-      const slug = slugger.slug(text);
+      // Like Astro, generate slugs only for headings without an explicit ID,
+      // so explicit IDs never shift the duplicate suffixes of the others.
+      const slug = ids?.[0] ?? slugger.slug(text);
       firstHeading ??= node.depth === 1 ? text : undefined;
       headings.push({
         depth: node.depth,
         text,
         slug,
+        ...(ids ? { explicit: true } : {}),
+        ...(ids && ids.length > 1 ? { aliases: ids.slice(1) } : {}),
         ...(node.position?.start.line
           ? { line: node.position.start.line }
           : {}),
@@ -63,7 +141,40 @@ export function parseMarkdown(
     headings,
     ...(firstHeading ? { firstHeading } : {}),
     ...(description ? { description } : {}),
+    ...(invalidHeadingIds.length ? { invalidHeadingIds } : {}),
   };
+}
+
+/** Move a heading's trailing ID block out of its text and onto its data. */
+function takeHeadingIds(
+  heading: Heading,
+  invalid: NonNullable<ParsedMarkdown["invalidHeadingIds"]>,
+): string[] | undefined {
+  const last = heading.children.at(-1);
+  if (last?.type !== "text") return undefined;
+  const split = splitHeadingIds(last.value);
+  if (split.invalid) {
+    invalid.push({
+      marker: split.invalid,
+      ...(heading.position?.start.line
+        ? { line: heading.position.start.line }
+        : {}),
+    });
+    return undefined;
+  }
+  if (!split.ids) return undefined;
+  const text = split.text.replace(/[ \t]+$/, "");
+  if (text) last.value = text;
+  else heading.children.pop();
+  heading.data = { ...heading.data, cookbookHeadingIds: split.ids };
+  return split.ids;
+}
+
+declare module "mdast" {
+  interface HeadingData {
+    /** Canonical ID, then legacy IDs, from a `{#id #old-id}` block. */
+    cookbookHeadingIds?: string[];
+  }
 }
 
 function isSuitableDescription(node: Paragraph, text: string): boolean {
@@ -85,16 +196,37 @@ export function textContent(
   return "";
 }
 
+/**
+ * Serialize a tree. `headingIds` writes explicit heading IDs back as an
+ * escaped `{#id #old-id}` block, for the renderer; readers' Markdown omits them.
+ */
 export function serializeMarkdown(
   ast: Root,
-  options: { mdx?: boolean } = {},
+  options: { mdx?: boolean; headingIds?: boolean } = {},
 ): string {
   return toMarkdown(ast, {
     extensions: [gfmToMarkdown(), ...(options.mdx ? [mdxToMarkdown()] : [])],
+    ...(options.headingIds
+      ? {
+          handlers: {
+            heading(node, parent, state, info) {
+              const value = defaultHandlers.heading(node, parent, state, info);
+              const ids = node.data?.cookbookHeadingIds;
+              return ids
+                ? `${value} ${headingIdsMarker(ids, Boolean(options.mdx))}`
+                : value;
+            },
+          },
+        }
+      : {}),
   });
 }
 
-export function removeRenderedTitle(ast: Root, title: string): void {
+/** Remove the leading title the layout renders; returns the removed heading. */
+export function removeRenderedTitle(
+  ast: Root,
+  title: string,
+): Heading | undefined {
   const index = ast.children.findIndex((node) => node.type !== "mdxjsEsm");
   const first = ast.children[index];
   if (
@@ -103,7 +235,9 @@ export function removeRenderedTitle(ast: Root, title: string): void {
     textContent(first) === title
   ) {
     ast.children.splice(index, 1);
+    return first;
   }
+  return undefined;
 }
 
 export function stripLeadingBadgeBlock(ast: Root): void {

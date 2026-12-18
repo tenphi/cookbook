@@ -26,6 +26,7 @@ export default defineConfig({
     "client/page-copy": "src/client/page-copy.ts",
     "client/code-copy": "src/client/code-copy.ts",
     "client/heading-links": "src/client/heading-links.ts",
+    "client/fragments": "src/client/fragments.ts",
     "client/search": "src/client/search.ts",
     "client/navigation": "src/client/navigation.ts",
     "client/client-navigation": "src/client/client-navigation.ts",

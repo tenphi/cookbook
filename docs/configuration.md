@@ -380,6 +380,7 @@ search input prompt.
 | `home`, `generatedWith`, `viewSource`                                                                               | Home, footer credit and preview source.                                         |
 | `copyCode`, `codeCopied`, `codeCopyError`                                                                           | Code copy action and status.                                                    |
 | `copyHeading`, `linkCopied`, `linkCopyError`                                                                        | Heading link action and status. Preserve `{heading}` in `copyHeading`.          |
+| `sectionMoved`                                                                                                      | Note left where a [moved section](#redirects) used to be.                       |
 | `notFound`, `notFoundDescription`, `fallback`                                                                       | Missing-page and language fallback messages.                                    |
 | `sidebarNav.accessibleLabel`, `menuButton.accessibleLabel`                                                          | Sidebar navigation and menu accessible names.                                   |
 | `tableOfContents.onThisPage`, `languageSelect.accessibleLabel`                                                      | Contents heading and language selector.                                         |
@@ -404,6 +405,30 @@ Pages can also declare `aliases: ["/old-guide"]` in frontmatter. Page aliases ar
 relative to the source mount. Cookbook rejects collisions, cycles, and missing
 targets, collapses chains, and lets Astro emit static redirects. Internal links
 using an alias are rewritten to the canonical route.
+
+To move one section of a page that stays, map its old URL, fragment included,
+to the section's new place:
+
+```ts
+redirects: {
+  "/dsl#extending-vs-replacing-state-maps": "/states#change-one-state",
+  "/dsl#custom-units": "/units",
+}
+```
+
+A browser never sends the fragment to the server, so `/dsl` keeps a hidden note
+at `#extending-vs-replacing-state-maps`. A reader who opens the old URL goes
+straight to `/states#change-one-state`, and Back returns to the page before it.
+Without JavaScript, the note appears with a link to the new section. The build
+rewrites links to the old fragment, and
+[`cookbook check-build`](./cli.md#check-the-built-site-and-deployment) checks that every note
+reaches its page. Style the note with `theme.styles.MovedSection`.
+
+The old page must exist and must no longer have a heading with that ID. The
+destination can be a whole page, a heading's old ID or another moved section.
+Cookbook reports a missing page or section and a cycle. To rename a section
+without moving it, keep its old ID on the heading instead; see
+[heading links](./authoring.mdx#heading-links).
 
 ## Content
 

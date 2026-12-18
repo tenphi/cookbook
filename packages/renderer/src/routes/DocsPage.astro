@@ -1,6 +1,7 @@
 ---
 import { routePath } from "@tenphi/docs";
 import Page from "./Page.astro";
+import MovedSection from "../components/MovedSection.astro";
 import { content, mdxLoaders } from "virtual:cookbook/config";
 
 export const prerender = true;
@@ -91,5 +92,6 @@ const frontmatter = {
 ---
 
 <Page frontmatter={frontmatter} headings={headings}>
+  {entry.movedSections?.map((section) => <MovedSection {...section} />)}
   {MdxContent ? <MdxContent /> : <div set:html={entry.rendered?.html ?? ""} />}
 </Page>
