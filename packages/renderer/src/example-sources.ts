@@ -63,14 +63,22 @@ export function splitExample(html: string): {
 }
 
 // A Cookbook code block, bare or in the disclosure that holds a whole file.
+// Any other disclosure is the author's own, and stays in the outcome.
 function codeBlockPre(node: Node): Node | undefined {
   const block =
     node.tagName === "details"
       ? node.children?.find((child) => child.tagName === "cookbook-code-block")
       : node;
-  return block?.tagName === "cookbook-code-block"
-    ? block.children?.find((child) => child.tagName === "pre")
-    : undefined;
+  const pre =
+    block?.tagName === "cookbook-code-block"
+      ? block.children?.find((child) => child.tagName === "pre")
+      : undefined;
+  if (
+    node.tagName === "details" &&
+    typeof pre?.properties?.dataFullSource !== "string"
+  )
+    return undefined;
+  return pre;
 }
 
 function removeCopyButtons(node: Node): void {

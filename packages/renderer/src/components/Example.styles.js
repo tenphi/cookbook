@@ -189,7 +189,12 @@ export const ExampleRoot = defineComponent("Example", {
       },
     },
     Outcome: {
+      // The showcase's gap alone separates the outcome from the demo, as the
+      // grid's does for the source tabs.
       $: SHOWCASE,
+      "$margin-block-start": "0",
+      "$margin-block-end": "0",
+      blockMargin: "$margin-block-start $margin-block-end",
       inlinePadding: "0.5x",
     },
     CodeTabs: {

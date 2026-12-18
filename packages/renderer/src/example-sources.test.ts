@@ -49,6 +49,11 @@ describe("Example children", () => {
     expect(splitExample(html)).toEqual({ outcome: html, sources: [] });
   });
 
+  it("leaves an author's disclosure that holds a code block in the outcome", () => {
+    const html = `<details><summary>Why it works</summary><p>Because.</p>${block('data-language="css"', "a {}")}</details>`;
+    expect(splitExample(html)).toEqual({ outcome: html, sources: [] });
+  });
+
   it("accepts no children", () => {
     expect(splitExample("")).toEqual({ outcome: "", sources: [] });
   });
