@@ -8,7 +8,8 @@ const exampleElements = {
   Body: "div",
   Showcase: "div",
   Demo: "div",
-  Caption: "div",
+  // UniAria's toolbar host: it runs the Toolbar inside it, the root part.
+  Caption: "cookbook-toolbar",
   Title: "strong",
   Toolbar: "div",
   Widths: "div",

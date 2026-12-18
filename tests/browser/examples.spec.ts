@@ -55,6 +55,38 @@ test("examples resize only their own preview, by button, keyboard or drag", asyn
   expect(await viewportWidth(page, "Markup example")).toBe(240);
 });
 
+test("an example's controls are one toolbar, one Tab stop", async ({
+  page,
+}) => {
+  await page.goto("/manual/examples/");
+  const toolbar = example(page, "Scripted example").getByRole("toolbar", {
+    name: "Scripted example",
+  });
+  const narrow = toolbar.getByRole("button", { name: "390 px" });
+  const tablet = toolbar.getByRole("button", { name: "768 px" });
+  const playground = toolbar.getByRole("link", { name: "Open in Playground" });
+  await narrow.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tablet).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(playground).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(narrow).toBeFocused();
+
+  // Tab leaves the toolbar from either end, and comes back to the control
+  // focused last.
+  const inside = () =>
+    toolbar.evaluate((element) => element.contains(document.activeElement));
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Tab");
+  expect(await inside()).toBe(false);
+  await tablet.focus();
+  await page.keyboard.press("Shift+Tab");
+  expect(await inside()).toBe(false);
+  await page.keyboard.press("Tab");
+  await expect(tablet).toBeFocused();
+});
+
 test("reset reloads only its own preview at full width", async ({ page }) => {
   await page.goto("/manual/examples/");
   const scripted = example(page, "Scripted example");

@@ -51,7 +51,7 @@ const ui = messages(
           <ExampleRoot.Title>{title}</ExampleRoot.Title>
           {
             (resize || reset || playground) && (
-              <ExampleRoot.Toolbar>
+              <ExampleRoot.Toolbar data-uni="toolbar" aria-label={title}>
                 {resize && (
                   <ExampleRoot.Widths
                     role="group"
@@ -135,6 +135,7 @@ const ui = messages(
 </ExampleRoot>
 
 <script>
+  import "../client/elements.js";
   import { initializeExamples } from "../client/example.js";
 
   initializeExamples();

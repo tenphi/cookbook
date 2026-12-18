@@ -10,7 +10,7 @@ const example = (title: string, { controls = true, outcome = "" } = {}) => `
 <figure data-element="Example" aria-label="${title}">
   <div data-element="Body"><div data-element="Showcase">
     <div data-element="Demo">
-      <div data-element="Caption"><div data-element="Toolbar">${
+      <cookbook-toolbar data-element="Caption"><div data-element="Toolbar" data-uni="toolbar" aria-label="${title}">${
         controls
           ? `
         <div data-element="Widths" data-example-widths hidden>
@@ -22,7 +22,7 @@ const example = (title: string, { controls = true, outcome = "" } = {}) => `
         <button type="button" data-example-reset hidden>Reset preview</button>`
           : ""
       }
-      </div></div>
+      </div></cookbook-toolbar>
       <div data-element="Stage"><div data-element="Viewport" data-example-viewport>
         <iframe data-element="Frame" title="${title}" sandbox="allow-forms" srcdoc="<p>${title}</p>"></iframe>
         ${controls ? '<div data-example-handle aria-hidden="true" hidden></div>' : ""}

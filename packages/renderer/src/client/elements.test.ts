@@ -6,7 +6,7 @@ afterEach(() => {
   vi.resetModules();
 });
 
-const names = ["popover", "dialog", "tabs"];
+const names = ["popover", "dialog", "tabs", "toolbar"];
 
 it("registers each behavior once, with the cookbook prefix", async () => {
   await import("./elements.js");
@@ -51,4 +51,53 @@ it("runs a server-rendered tab group", async () => {
   await Promise.resolve();
   expect(first!.hidden).toBe(true);
   expect(second!.hidden).toBe(false);
+});
+
+it("runs a server-rendered toolbar inside its host", async () => {
+  await import("./elements.js");
+  document.body.innerHTML = `
+    <cookbook-toolbar>
+      <strong id="title">Card</strong>
+      <div data-uni="toolbar" aria-labelledby="title">
+        <div role="group" aria-label="Width">
+          <button type="button">390 px</button>
+          <button type="button">Full</button>
+        </div>
+        <button type="button">Reset</button>
+        <a href="/play">Playground</a>
+      </div>
+    </cookbook-toolbar>`;
+  await Promise.resolve();
+  const toolbar = document.querySelector<HTMLElement>("[data-uni=toolbar]")!;
+  expect(toolbar.getAttribute("role")).toBe("toolbar");
+  expect(toolbar.getAttribute("aria-labelledby")).toBe("title");
+  expect(toolbar.getAttribute("aria-orientation")).toBe("horizontal");
+  const [narrow, full] = toolbar.querySelectorAll<HTMLElement>("button");
+  const link = toolbar.querySelector<HTMLElement>("a")!;
+  const press = (key: string) =>
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    );
+  // The arrows go through the width group as through the rest.
+  narrow!.focus();
+  press("ArrowRight");
+  expect(document.activeElement).toBe(full);
+  press("End");
+  expect(document.activeElement).toBe(link);
+  press("ArrowRight");
+  expect(document.activeElement).toBe(narrow);
+  press("ArrowLeft");
+  expect(document.activeElement).toBe(link);
+  press("Home");
+  expect(document.activeElement).toBe(narrow);
+});
+
+it("leaves a toolbar host without a toolbar alone", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  await import("./elements.js");
+  document.body.innerHTML = `<cookbook-toolbar><strong>Card</strong></cookbook-toolbar>`;
+  await Promise.resolve();
+  expect(document.querySelector("[role=toolbar]")).toBeNull();
+  expect(warn.mock.calls).toEqual([]);
+  warn.mockRestore();
 });
