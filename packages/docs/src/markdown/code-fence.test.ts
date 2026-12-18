@@ -29,16 +29,22 @@ describe("code fence meta", () => {
   });
 
   it("reads line ranges and rejects anything else", () => {
-    expect(fenceLineRange("1,4-6")).toEqual([1, 4, 5, 6]);
-    expect(fenceLineRange(" 2 - 3 ")).toEqual([2, 3]);
-    expect(fenceLineRange("0")).toBeUndefined();
-    expect(fenceLineRange("4-2")).toBeUndefined();
-    expect(fenceLineRange("hover")).toBeUndefined();
+    expect(fenceLineRange("1,4-6", 10)).toEqual([1, 4, 5, 6]);
+    expect(fenceLineRange(" 2 - 3 ", 10)).toEqual([2, 3]);
+    expect(fenceLineRange("0", 10)).toBeUndefined();
+    expect(fenceLineRange("4-2", 10)).toBeUndefined();
+    expect(fenceLineRange("hover", 10)).toBeUndefined();
+  });
+
+  it("stops a range at the code's last line", () => {
+    expect(fenceLineRange("2-99999999", 4)).toEqual([2, 3, 4]);
+    expect(fenceLineRange("9", 4)).toEqual([]);
   });
 
   it("collects marked, inserted and deleted lines", () => {
     const marks = fenceLineMarks(
       'title="x" {1} mark={2-3} ins={4} del={5,7} ins="bad"',
+      8,
     );
     expect([...marks.mark]).toEqual([1, 2, 3]);
     expect([...marks.ins]).toEqual([4]);
@@ -156,6 +162,21 @@ describe("code regions", () => {
         line: 3,
         message: "#endregion a closes #region b from line 2",
       },
+    });
+  });
+
+  it.each([
+    ["// #region Hover state", "// #endregion"],
+    ["#region Hover state", "#endregion Hover state"],
+    ["/* #region Hover state */", "/* #endregion Hover state */"],
+    ["<!-- #region Hover state -->", "<!-- #endregion -->"],
+  ])("reads names with spaces in %s … %s", (start, end) => {
+    const source = `before\n${start}\ninside\n${end}\nafter\n`;
+    expect(extractCodeRegion(source, "Hover state")).toEqual({
+      code: "inside",
+    });
+    expect(extractCodeRegion(source)).toEqual({
+      code: "before\ninside\nafter",
     });
   });
 

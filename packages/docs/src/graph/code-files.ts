@@ -130,7 +130,8 @@ export async function includeCodeFiles(
         continue;
       }
       const info = await stat(real);
-      if (!info.isFile()) throw new Error("not a file");
+      if (!info.isFile())
+        throw Object.assign(new Error("not a file"), { code: "not a file" });
       if (info.size > config.build.maxAssetBytes) {
         report(
           "DOCS_CODE_FILE_INVALID",
@@ -151,11 +152,16 @@ export async function includeCodeFiles(
           "DOCS_CODE_FILE_INVALID",
           `Code file ${file} is not UTF-8 text.`,
         );
-      else
+      else {
+        // Name the problem, not the absolute path an fs error carries.
+        const code = (cause as { code?: string }).code;
         report(
           "DOCS_CODE_FILE_NOT_FOUND",
-          `Code file ${file} was not found (${(cause as Error).message ?? cause}).`,
+          code === "ENOENT" || code === "ENOTDIR"
+            ? `Code file ${file} was not found.`
+            : `Code file ${file} could not be read (${code ?? (cause as Error).message}).`,
         );
+      }
       continue;
     }
     const excerpt = extractCodeRegion(text, region);

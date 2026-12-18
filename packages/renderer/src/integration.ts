@@ -1110,14 +1110,19 @@ function virtualDocsPlugin(
   let contentPromise: Promise<VirtualContent> | undefined;
   let mdxRecords: MdxRecord[] = [];
   const watchedPaths = new Set<string>();
+  // A failed load knows no included files, such as one a fence names before
+  // it exists, so any change in the content roots retries it.
+  let loadFailed = false;
 
   async function loadContent(): Promise<VirtualContent> {
     contentPromise ??= Promise.resolve(getContent()) as Promise<VirtualContent>;
     let content: VirtualContent;
     try {
       content = await contentPromise;
+      loadFailed = false;
     } catch (error) {
       contentPromise = undefined;
+      loadFailed = true;
       throw error;
     }
     mdxRecords = content.entries.flatMap((entry, index) =>
@@ -1151,7 +1156,9 @@ function virtualDocsPlugin(
           !watchedPaths.has(path) &&
           !(
             owned &&
-            (/\.mdx?$/i.test(path) || path.endsWith("/cookbook.lock.json"))
+            (loadFailed ||
+              /\.mdx?$/i.test(path) ||
+              path.endsWith("/cookbook.lock.json"))
           )
         )
           return;

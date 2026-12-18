@@ -437,7 +437,9 @@ This works in Markdown and MDX:
 
 Mark the region with VS Code's `#region` comments, in the comment syntax of
 the file's language (`//`, `#`, `/* */`, `<!-- -->`, `{/* */}`, `--` and
-others):
+others). The rest of the marker's line is the region's name, spaces included,
+as in C#'s `#region Public methods`; an `#endregion` may repeat the name or
+leave it out:
 
 ```tsx
 export const edit = {
@@ -456,18 +458,22 @@ file. A fence without a language takes it from the file's extension. Cookbook
 reads the file during the build, and `astro dev` refreshes the pages that
 include it when it changes.
 
-| In the fence                | Effect                                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------- |
-| `file="./path"`             | Fills the fence from the file, relative to the page                                         |
-| `region="name"`             | Shows only the lines between `#region name` and `#endregion name`                           |
-| `full`                      | Adds the whole file after the excerpt, in a disclosure titled with the file's path          |
-| `{1,4-6}` or `mark={1,4-6}` | Highlights lines of the code; numbers count from the first line shown                       |
-| `ins={2}` and `del={3}`     | Shows lines as inserted or deleted, with the colors of a `diff` fence and a `+` or `-` mark |
+| In the fence                | Effect                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| `file="./path"`             | Fills the fence from the file, relative to the page                                |
+| `region="name"`             | Shows only the lines between `#region name` and `#endregion name`                  |
+| `full`                      | Adds the whole file after the excerpt, in a disclosure titled with the file's path |
+| `{1,4-6}` or `mark={1,4-6}` | Marks lines with an accent edge; numbers count from the first line shown           |
+| `ins={2}` and `del={3}`     | Marks lines as inserted or deleted, with a green or red edge and a `+` or `-`      |
 
-Line marks work in every fence, with or without `file=`. Other metadata, such
-as `title="Field"`, stays in the fence. The Markdown copy keeps the code and
-the line marks and drops `file`, `region` and `full`, so it reads on its own;
-the whole file follows the excerpt as a second fence titled with its path.
+Line marks work in every fence, with or without `file=`. They leave the
+code's background and syntax colors as they are, so the code keeps its
+contrast, and a number past the code's last line marks nothing. The copy button
+leaves out lines marked `del`, so it copies the code after the change. Other
+metadata, such as `title="Field"`, stays in the fence. The Markdown copy keeps
+the code and the line marks and drops `file`, `region` and `full`, so it reads
+on its own; the whole file follows the excerpt as a second fence titled with its
+path.
 
 The file must be UTF-8 text no larger than
 [`build.maxAssetBytes`](./configuration.md#build), inside the page's
@@ -543,7 +549,11 @@ in the page, its search entry or its Markdown copy.
 IDs use letters, digits, `-` and `_`. Cookbook reports a block that is not a
 list of IDs and an ID that two headings share, including an old ID or one that
 another heading's text generates. It warns about IDs on the page title, which
-the layout renders itself. To move a section to another page, map its old URL in
+the layout renders itself. A heading that ends in braces starting with `#` but
+holding something else, such as Svelte's `{#if x}`, is reported too: wrap it in
+inline code, as in ``## The `{#if x}` block``, to show it as text. The block
+works on headings in blockquotes and list items, on setext headings, and before
+closing `#` marks. To move a section to another page, map its old URL in
 [`redirects`](./configuration.md#redirects).
 
 ## Hero

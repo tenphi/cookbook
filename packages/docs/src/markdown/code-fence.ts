@@ -46,8 +46,14 @@ function unescape(value: string): string {
   return value.replace(/\\(.)/g, "$1");
 }
 
-/** Read `1,4-6` as line numbers; undefined when it is not a list of ranges. */
-export function fenceLineRange(value: string): number[] | undefined {
+/**
+ * Read `1,4-6` as line numbers up to `lastLine`; undefined when it is not a
+ * list of ranges. The bound keeps a range such as `1-99999999` cheap.
+ */
+export function fenceLineRange(
+  value: string,
+  lastLine: number,
+): number[] | undefined {
   const lines: number[] = [];
   for (const part of value.split(",")) {
     const match = /^\s*(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(part);
@@ -55,13 +61,20 @@ export function fenceLineRange(value: string): number[] | undefined {
     const start = Number(match[1]);
     const end = Number(match[2] ?? match[1]);
     if (start < 1 || end < start) return undefined;
-    for (let line = start; line <= end; line++) lines.push(line);
+    for (let line = start; line <= Math.min(end, lastLine); line++)
+      lines.push(line);
   }
   return lines;
 }
 
-/** Lines a fence marks, inserts or deletes: `{2}` or `mark={2}`, `ins={3}`, `del={4}`. */
-export function fenceLineMarks(meta: string | null | undefined): {
+/**
+ * Lines a fence marks, inserts or deletes: `{2}` or `mark={2}`, `ins={3}`,
+ * `del={4}`, among the code's `lineCount` lines.
+ */
+export function fenceLineMarks(
+  meta: string | null | undefined,
+  lineCount: number,
+): {
   mark: Set<number>;
   ins: Set<number>;
   del: Set<number>;
@@ -75,7 +88,8 @@ export function fenceLineMarks(meta: string | null | undefined): {
     const kind = token.key ?? (token.value === undefined ? undefined : "mark");
     if ((kind !== "mark" && kind !== "ins" && kind !== "del") || !token.value)
       continue;
-    for (const line of fenceLineRange(token.value) ?? []) marks[kind].add(line);
+    for (const line of fenceLineRange(token.value, lineCount) ?? [])
+      marks[kind].add(line);
   }
   return marks;
 }
@@ -89,11 +103,13 @@ export interface CodeRegionError {
 }
 
 // A line holding only a VS Code folding marker in any common comment syntax:
-// `// #region name`, `# #region`, `#region name` (Python, C#), `/* #region */`,
-// `<!-- #region name -->`, `{/* #endregion */}` and `-- #region`. Markers are
-// lowercase, as VS Code reads them, so a Markdown `# Region` heading is text.
+// `// #region name`, `# #region`, `#region Public Methods` (Python, C#),
+// `/* #region */`, `<!-- #region name -->`, `{/* #endregion */}` and
+// `-- #region`. The rest of the line, without a comment's closer, is the
+// region's name, spaces included. Markers are lowercase, as VS Code reads
+// them, so a Markdown `# Region` heading is text.
 const REGION_MARKER =
-  /^\s*(?:\{\s*\/\*+|\/\*+|\/\/+|<!--|--|#+|;+|%+|')?\s*#(end)?region\b(?:[ \t]+([^\s*}>-][^\s*}>]*?))?\s*(?:\*+\/\s*\}?|-->)?\s*$/;
+  /^\s*(?:\{\s*\/\*+|\/\*+|\/\/+|<!--|--|#+|;+|%+|')?\s*#(end)?region\b[ \t]*(.*?)\s*(?:\*+\/\s*\}?|-->)?\s*$/;
 
 /**
  * Take a named region, or the whole file, from source text: drop every region

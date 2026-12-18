@@ -197,7 +197,10 @@ const lineMarks = new WeakMap<object, ReturnType<typeof fenceLineMarks>>();
 function marksOf(context: LineTransformerContext) {
   let marks = lineMarks.get(context.options);
   if (!marks) {
-    marks = fenceLineMarks(context.options.meta?.__raw);
+    marks = fenceLineMarks(
+      context.options.meta?.__raw,
+      context.source.split(/\r?\n/).length,
+    );
     lineMarks.set(context.options, marks);
   }
   return marks;

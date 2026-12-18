@@ -64,24 +64,44 @@ class CookbookCodeBlock extends HTMLElement {
   };
 }
 
+/**
+ * The code a reader would paste. A block with line marks leaves out the lines
+ * marked `del`: it shows a change, and the code after it is what runs.
+ */
+function codeText(code: HTMLElement): string {
+  if (!code.closest("pre")?.hasAttribute("data-line-marks"))
+    return code.textContent ?? "";
+  return Array.from(
+    code.querySelectorAll(":scope > [data-element=Line]:not([data-deleted])"),
+    (line) => line.textContent ?? "",
+  ).join("\n");
+}
+
 async function writeClipboard(code: HTMLElement): Promise<void> {
-  const value = code.textContent ?? "";
+  const value = codeText(code);
   if (navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(value);
     return;
   }
 
+  // Without the Clipboard API, copy from an off-screen field holding the text.
   const selection = window.getSelection();
   const previousRanges = selection
     ? Array.from({ length: selection.rangeCount }, (_, index) =>
         selection.getRangeAt(index),
       )
     : [];
-  const range = document.createRange();
-  range.selectNodeContents(code);
-  selection?.removeAllRanges();
-  selection?.addRange(range);
+  const focused = document.activeElement;
+  const field = document.createElement("textarea");
+  field.value = value;
+  field.readOnly = true;
+  field.style.position = "fixed";
+  field.style.insetInlineStart = "-100vw";
+  document.body.append(field);
+  field.select();
   const copied = document.execCommand("copy");
+  field.remove();
+  if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
   selection?.removeAllRanges();
   for (const previousRange of previousRanges)
     selection?.addRange(previousRange);

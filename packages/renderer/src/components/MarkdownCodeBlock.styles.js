@@ -125,32 +125,51 @@ export function MarkdownCodeBlockStyles() {
           "": null,
           diff: "1rem",
         },
+        // Every line of a block with line marks has the same start edge, so
+        // a colored edge marks a line without moving its code. It is a mark,
+        // not a border: it scales with the gap, like the line's padding, and
+        // keeps its width when $border-width changes.
+        inlineBorder: { "": null, "line-marks": ".375x solid #clear start" },
         preset: { "": null, diff: "code" },
       },
       EmptyDiffLine: {
         $: "pre > code > Line:empty::before",
         content: { "": null, diff: '"\\200b"' },
       },
+      // A diff fence's lines are tinted: their text is #green-text and
+      // #red-text, which keep their contrast there. Line marks in other
+      // languages keep the code's own surface, where the syntax colors keep
+      // theirs, and color the line's start edge instead.
       InsertedLine: {
         $: "pre > code > [data-element=Line]",
         fill: {
           "": null,
           "diff & @own(inserted)": "#green-surface",
+          "line-marks": null,
         },
+        // Recolor only; DiffLine owns the edge's width and style.
+        // eslint-disable-next-line tasty/prefer-shorthand-property
+        borderColor: { "": null, "line-marks & @own(inserted)": "#green-text" },
       },
       DeletedLine: {
         $: "pre > code > [data-element=Line]",
         fill: {
           "": null,
           "diff & @own(deleted)": "#red-surface",
+          "line-marks": null,
         },
+        // eslint-disable-next-line tasty/prefer-shorthand-property
+        borderColor: { "": null, "line-marks & @own(deleted)": "#red-text" },
       },
       MarkedLine: {
         $: "pre > code > [data-element=Line]",
         fill: {
           "": null,
           "diff & @own(marked)": "#accent-surface-subtle",
+          "line-marks": null,
         },
+        // eslint-disable-next-line tasty/prefer-shorthand-property
+        borderColor: { "": null, "line-marks & @own(marked)": "#accent-text" },
       },
       // Lines a fence's ins= and del= mark have no +/- of their own, so a
       // marker in the padding keeps the change readable without color.

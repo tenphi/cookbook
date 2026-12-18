@@ -24,7 +24,10 @@ export function renderAgentMarkdown(
       return [];
     if (node.type === "code" && node.meta) {
       // The renderer's disclosure marker; readers keep the full file's title.
-      const meta = fenceMetaTokens(node.meta)
+      // Other fences keep their metadata exactly as written.
+      const tokens = fenceMetaTokens(node.meta);
+      if (!tokens.some((token) => token.key === "full-source")) return [node];
+      const meta = tokens
         .filter((token) => token.key !== "full-source")
         .map((token) => token.raw)
         .join(" ");

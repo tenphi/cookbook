@@ -137,6 +137,15 @@ try {
   await waitFor("/guide/", "", 500);
   await write("docs/examples/snippet.ts", snippet("includedFixed"));
   await waitFor("/guide/", "includedFixed");
+  // A fence that names a file before it exists recovers when the file
+  // appears, without another edit to the page.
+  await write(
+    "docs/guide.md",
+    '# Recovered guide\n\n```ts file="./examples/later.ts" region="use"\n```\n',
+  );
+  await waitFor("/guide/", "", 500);
+  await write("docs/examples/later.ts", snippet("includedLater"));
+  await waitFor("/guide/", "includedLater");
   await writeFile(join(app, "docs.config.ts"), config("Changed site title"));
   await waitFor("/", "Changed site title");
   const redirect = await globalThis.fetch(`${origin}/old-guide/`, {
