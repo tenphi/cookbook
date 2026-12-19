@@ -2,6 +2,12 @@
 
 All notable changes to Cookbook are documented here. Package-specific details remain in `packages/*/CHANGELOG.md`.
 
+## 0.35.1
+
+### Patch Changes
+
+- [#236](https://github.com/tenphi/cookbook/pull/236) [`3ca8e44`](https://github.com/tenphi/cookbook/commit/3ca8e4495721347468b69b3b5558fb492bf8d0f3) Thanks [@tenphi](https://github.com/tenphi)! - MDX pages can import `Example` and other components from `@tenphi/cookbook/components` when the Astro site has its own `package.json` and Cookbook is installed in a parent folder. Building the site no longer fails with an unknown `.astro` file extension.
+
 ## 0.35.0
 
 ### Minor Changes
