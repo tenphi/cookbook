@@ -79,11 +79,12 @@ export const PaginationRoot = defineComponent("Pagination", {
       // Recolor only; Link owns the border width and style, including theme overrides.
       // eslint-disable-next-line tasty/prefer-shorthand-property
       borderColor: { "": null, "@own(:hover)": "#border-strong" },
-      fill: { "": null, "@own(:hover)": "#surface-2-hover" },
+      // ActiveLink's pressed fill takes over while the link is pressed.
+      fill: { "": null, "@own(:hover) & !@own(@pressed)": "#surface-2-hover" },
     },
     ActiveLink: {
       $: "a",
-      fill: { "": null, "@own(:active)": "#surface-2-pressed" },
+      fill: { "": null, "@own(@pressed)": "#surface-2-pressed" },
     },
     Title: { $: "Title", color: "#heading", preset: "h5" },
     LoneNextLink: {

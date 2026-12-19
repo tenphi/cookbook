@@ -35,15 +35,17 @@ export const ThemeSelectRoot = defineComponent("ThemeSelect", {
         "": null,
         "@own(:hover) | :has([popover]:popover-open)": "#text",
       },
+      // ActiveTrigger's pressed fill takes over while the button is pressed.
       fill: {
         "": null,
-        "@own(:hover) | :has([popover]:popover-open)": "#surface-2-hover",
+        "(@own(:hover) | :has([popover]:popover-open)) & !@own(@pressed)":
+          "#surface-2-hover",
       },
     },
     ActiveTrigger: {
       $: "> button",
-      color: { "": null, "@own(:active)": "#text" },
-      fill: { "": null, "@own(:active)": "#surface-2-pressed" },
+      color: { "": null, "@own(@pressed)": "#text" },
+      fill: { "": null, "@own(@pressed)": "#surface-2-pressed" },
     },
     Icon: {
       $: "> button svg",

@@ -10,7 +10,7 @@ export const MobileMenuToggleRoot = extendComponent(
   {
     "data-element": "MobileMenuToggle",
     styles: {
-      color: { ":hover": "#text", ":active": "#accent-text" },
+      color: { ":hover": "#text", "@pressed": "#accent-text" },
       hide: { "": true, "!@md": false },
       inlineSize: "(100% + ($docs-nav-pad-x * 2))",
       inlineMargin: "(-1 * $docs-nav-pad-x)",

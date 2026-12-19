@@ -39,14 +39,15 @@ export const PageActionsRoot = defineComponent("PageActions", {
       // Recolor only; Control owns the border width and style, including theme overrides.
       // eslint-disable-next-line tasty/prefer-shorthand-property
       borderColor: { "": null, "@own(:hover)": "#border-strong" },
+      // Active's pressed fill takes over while the control is pressed.
       fill: {
         "": null,
-        "@own(:hover)": "#surface-2-hover",
+        "@own(:hover) & !@own(@pressed)": "#surface-2-hover",
       },
     },
     Active: {
       $: "button, a",
-      fill: { "": null, "@own(:active)": "#surface-2-pressed" },
+      fill: { "": null, "@own(@pressed)": "#surface-2-pressed" },
     },
     Focus: {
       $: "button, a",

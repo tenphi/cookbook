@@ -113,17 +113,18 @@ export const SearchRoot = defineComponent("Search", {
     HoverClose: {
       $: 'button[data-element="Close"]',
       color: { "": null, "@own(:hover)": "#text" },
+      // ActiveClose's pressed fill takes over while the button is pressed.
       fill: {
         "": null,
-        "@own(:hover)": "#surface-2-hover",
+        "@own(:hover) & !@own(@pressed)": "#surface-2-hover",
       },
     },
     ActiveClose: {
       $: 'button[data-element="Close"]',
-      color: { "": null, "@own(:active)": "#text" },
+      color: { "": null, "@own(@pressed)": "#text" },
       fill: {
         "": null,
-        "@own(:active)": "#surface-2-pressed",
+        "@own(@pressed)": "#surface-2-pressed",
       },
     },
   },

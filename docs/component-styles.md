@@ -220,6 +220,19 @@ the root itself. They check the page root's `data-theme` attribute and use the
 system preference only when that attribute is absent. Keep scheme media queries
 in the shared state definitions instead of repeating them in style objects.
 
+### Interaction states
+
+| State      | Condition                                   | Typical use                        |
+| ---------- | ------------------------------------------- | ---------------------------------- |
+| `@pressed` | `:active` with `:hover` or `:focus-visible` | Pressed fills of buttons and links |
+
+Use `@pressed` instead of `:active` for pressed styles, and `@own(@pressed)` in
+a sub-element. A touch that starts a scroll sets `:active` without `:hover`,
+and iOS Safari can leave it set, so a plain `:active` style can stay on after
+the finger lifts. Put the pressed value after the hover value in one state map,
+or exclude it from a separate hover rule with `!@own(@pressed)`: a hover rule
+in another sub-element can otherwise win while the control is pressed.
+
 ### Prose states
 
 Markdown styles share three conditions that skip elements inside isolated
@@ -468,7 +481,8 @@ persisted and takes precedence over that media query.
 Interactive controls step up exactly one surface level: a control on `surface`
 uses `surface-2`, while a control on `surface-2` uses `surface-3`. Hover and
 pressed states build on that elevated surface without changing the border.
-Inputs stay on their surrounding surface so their border remains the visual
+Pressed states use `@pressed`, so a touch that scrolls the page leaves
+controls at rest. Inputs stay on their surrounding surface so their border remains the visual
 boundary. Primary buttons and selected navigation use the fixed-mode
 `accent-surface` and its paired light `accent-surface-text`. The brand fill
 keeps its polarity in dark mode while Glaze adjusts it to preserve label

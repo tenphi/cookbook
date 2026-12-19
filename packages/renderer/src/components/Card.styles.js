@@ -20,7 +20,7 @@ export const CardRoot = defineComponent("Card", {
     fill: {
       "": "#surface-2",
       ":any-link & :hover": "#surface-2-hover",
-      ":any-link & :active": "#surface-2-pressed",
+      ":any-link & @pressed": "#surface-2-pressed",
     },
     "$resting-shadow-offset": "1px",
     "$resting-shadow-blur": "2px",
@@ -32,7 +32,7 @@ export const CardRoot = defineComponent("Card", {
     translate: {
       "": "0",
       ":any-link & :hover": "0 $hover-offset",
-      ":any-link & :active": "0",
+      ":any-link & @pressed": "0",
     },
     transition: "fill, shadow, translate",
 

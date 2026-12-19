@@ -9,7 +9,7 @@ configureCookbookStates();
 export const SearchButtonRoot = extendComponent("SearchButton", Button, {
   "data-element": "SearchButton",
   styles: {
-    color: { ":hover": "#text", ":active": "#text" },
+    color: { ":hover": "#text", "@pressed": "#text" },
     justifyContent: { "": "flex-start", "!@md": "center" },
     inlineSize: {
       "": "initial 100% 22rem",
@@ -31,7 +31,7 @@ export const SearchButtonRoot = extendComponent("SearchButton", Button, {
       "": "#surface",
       "!@md": "#clear",
       ":hover": "#surface-2-hover",
-      ":active": "#surface-2-pressed",
+      "@pressed": "#surface-2-pressed",
     },
     preset: "small",
     shadow: "none",

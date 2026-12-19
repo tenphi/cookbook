@@ -113,6 +113,7 @@ export default {
     "@md",
     "@lg",
     "@reduced-motion",
+    "@pressed",
     "@prose",
     "@prose-block",
     "@prose-heading",

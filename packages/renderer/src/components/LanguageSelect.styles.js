@@ -29,11 +29,18 @@ export const LanguageSelectRoot = defineComponent("LanguageSelect", {
       // Reuse the shared, server-only popover anatomy.
       // eslint-disable-next-line tasty/no-style-spread
       ...languageSelectStyles.HoverTrigger,
+      // ActiveTrigger's pressed fill takes over while the button is pressed.
+      // The shared hover keeps its fill in selectors without a pressed fill.
+      fill: {
+        "": null,
+        "(@own(:hover) | :has([popover]:popover-open)) & !@own(@pressed)":
+          "#surface-2-hover",
+      },
     },
     ActiveTrigger: {
       $: "> button",
-      color: { "": null, "@own(:active)": "#text" },
-      fill: { "": null, "@own(:active)": "#surface-2-pressed" },
+      color: { "": null, "@own(@pressed)": "#text" },
+      fill: { "": null, "@own(@pressed)": "#surface-2-pressed" },
     },
     LabelIcon: {
       $: "> button > LabelIcon",
