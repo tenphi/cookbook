@@ -134,7 +134,6 @@ export default defineDocsConfig({
       },
     },
     tokens: {
-      "$border-width": "0.5px",
       "$layout-width": "87.5rem",
       "$content-width": "58rem",
       "$sidebar-width": "17.5rem",

@@ -183,3 +183,6 @@ silently omitted.
 The `DEFAULT_THEME_TOKENS` and `DEFAULT_TYPOGRAPHY_PRESETS` constants exported
 from `@tenphi/cookbook`
 are useful when building a theme editor or presenting a reset action.
+`"$border-width"` in `DEFAULT_THEME_TOKENS` is a Tasty state map, not a value
+`theme.tokens` accepts: reset it by removing the token from `theme.tokens`. See
+[Border width](./theme-and-components.md#border-width).

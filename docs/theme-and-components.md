@@ -314,7 +314,6 @@ theme: {
     "$radius": "8px",
     "$header-control-radius": "999px",
     "$card-radius": "16px",
-    "$border-width": "0.5px",
     "$button-shadow": "0 1px 2px -0.5px #shadow",
     "$button-primary-shadow": "0 1px 2px -0.5px #accent-shadow, 0 2px 4px -1px #accent-shadow",
     "$outline-width": "2px",
@@ -336,14 +335,31 @@ those roles separate makes a sharp control theme or a soft card theme possible
 without one-off component overrides. `header-control-radius` shapes the header
 buttons; see [header control shape](./component-styles.md#header-control-shape).
 
-`border-width` is half a pixel, in every appearance mode. Every border and
-divider follows it, through `border: true` or the `bw` unit. A screen with
-standard pixel density draws it as one device pixel. `button-shadow` lifts
-outline buttons: page actions, the version switcher, the code copy button, and
-the hero's default action. `button-primary-shadow` lifts primary buttons: the
-hero's and the header's primary links. The outline shadow uses the
-[`shadow` color](#configure-glaze-adaptation), and the primary one the
+`button-shadow` lifts outline buttons: page actions, the version switcher, the
+code copy button, and the hero's default action. `button-primary-shadow` lifts
+primary buttons: the hero's and the header's primary links. The outline shadow
+uses the [`shadow` color](#configure-glaze-adaptation), and the primary one the
 `accent-shadow` color. Both are transparent in high contrast.
+
+### Border width
+
+Borders are a `0.5px` hairline on screens of 2dppx and up, such as Retina
+displays, and `1px` elsewhere:
+
+- On a lower-density screen a browser draws a `0.5px` border as a whole device
+  pixel, while sizes built from it stay `0.5px`, so borders stay `1px` there.
+- High contrast keeps `1px` borders, because a thinner line is harder to see.
+
+Where the hairline is drawn, `#border` and `#border-strong` step a quarter
+further from the surface, so the thinner line stays as visible. A border color
+declared as a literal color or an absolute tone has no step to scale and keeps
+one color.
+
+Set `"$border-width"` to a length such as `"1px"` to draw that width on every
+screen. The border colors then keep their regular tone. To return to the
+hairline, remove the token from `theme.tokens`. Size anything that sits against
+a border with the `bw` unit (`1bw`, `(1x - 1bw)`), not a literal `1px`, so it
+follows the width that is drawn.
 
 ### Register units and recipes
 
