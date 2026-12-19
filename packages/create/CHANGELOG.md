@@ -1,5 +1,12 @@
 # @tenphi/create-cookbook
 
+## 0.35.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @tenphi/docs@0.35.2
+
 ## 0.35.1
 
 ### Patch Changes
