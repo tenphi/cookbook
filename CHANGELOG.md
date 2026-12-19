@@ -2,6 +2,24 @@
 
 All notable changes to Cookbook are documented here. Package-specific details remain in `packages/*/CHANGELOG.md`.
 
+## 0.35.3
+
+### Patch Changes
+
+- [#240](https://github.com/tenphi/cookbook/pull/240) [`8f95ddd`](https://github.com/tenphi/cookbook/commit/8f95ddd375421a76ebdbcd9bbaed488b71a7b711) Thanks [@tenphi](https://github.com/tenphi)! - Controls no longer look pressed after a touch scrolls the page on iPad and
+  iPhone. A touch that starts a scroll sets `:active` without `:hover`, and iOS
+  Safari can leave it set, so code copy buttons, Download Markdown and the
+  Previous and Next links kept their lighter pressed fill. Pressed styles now use
+  a new shared `@pressed` state, `:active` with `:hover` or `:focus-visible`, in
+  page actions, page navigation, code tab and Example copy buttons, Search, the
+  search and mobile menu buttons, linked Cards, and the Appearance and Language
+  menus. Use `@pressed` (`@own(@pressed)` in a sub-element) for pressed styles in
+  your own components.
+
+  Page actions, page navigation, the Preview code toggle, the Search close button
+  and the Appearance and Language menus also show their pressed fill again under
+  the mouse: their hover fill used to win while pressed.
+
 ## 0.35.2
 
 ### Patch Changes
