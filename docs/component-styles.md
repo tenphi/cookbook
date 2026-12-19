@@ -468,7 +468,9 @@ persisted and takes precedence over that media query.
 Interactive controls step up exactly one surface level: a control on `surface`
 uses `surface-2`, while a control on `surface-2` uses `surface-3`. Hover and
 pressed states build on that elevated surface without changing the border.
-Inputs stay on their surrounding surface so their border remains the visual
+Page actions and page navigation links show the pressed fill only while
+pressed under the pointer or from the keyboard, so a touch that scrolls the
+page leaves them at rest. Inputs stay on their surrounding surface so their border remains the visual
 boundary. Primary buttons and selected navigation use the fixed-mode
 `accent-surface` and its paired light `accent-surface-text`. The brand fill
 keeps its polarity in dark mode while Glaze adjusts it to preserve label
