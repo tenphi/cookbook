@@ -5,16 +5,24 @@
  */
 export const PREVIEW_HEIGHT_MESSAGE = "cookbook:preview-height";
 
+// Only the preview's own frame: an iframe the author put in an example's
+// outcome is not asked for its height.
 const previewFrames = () =>
-  document.querySelectorAll<HTMLIFrameElement>("[data-element=Preview] iframe");
+  document.querySelectorAll<HTMLIFrameElement>(
+    ":is([data-element=Preview], [data-element=Example]) iframe[data-element=Frame]",
+  );
+
+let listening = false;
 
 /**
  * Size each preview frame to the height its document reports plus the frame's
  * `data-buffer` length, a validated CSS length. The frame's `min-height` and
- * `max-height` clamp the value, so this only sets `height`.
+ * `max-height` clamp the value, so this only sets `height`. Preview and
+ * Example both call it; the page listens once.
  */
 export function initializePreviewHeight(): void {
-  addEventListener("message", resizePreviewFrame);
+  if (!listening) addEventListener("message", resizePreviewFrame);
+  listening = true;
   // Frames usually load and report before this deferred module runs.
   for (const frame of previewFrames())
     frame.contentWindow?.postMessage({ type: PREVIEW_HEIGHT_MESSAGE }, "*");

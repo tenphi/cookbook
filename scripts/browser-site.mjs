@@ -63,6 +63,36 @@ try {
           { label: "Versions", link: "/v1", items: ["/v1", "/v1/guide"] },
         ],
       };
+      if (name === "client-navigation") {
+        // Renamed and moved sections keep their old links working.
+        await writeFile(
+          join(site, "docs/deep-links.md"),
+          [
+            "# Deep links",
+            "",
+            "Read [the renamed section](#extending-vs-replacing-state-maps).",
+            "",
+            '<a href="#old-update">An old link this build cannot rewrite</a>',
+            "",
+            ...Array.from(
+              { length: 12 },
+              (_, index) =>
+                `Filler paragraph ${index + 1} pushes the sections below the fold.\n`,
+            ),
+            "## Change one state {#change-one-state #extending-vs-replacing-state-maps}",
+            "",
+            "The renamed section.",
+            "",
+            ...Array.from(
+              { length: 12 },
+              (_, index) => `More filler ${index + 1}.\n`,
+            ),
+          ].join("\n"),
+        );
+        config.redirects = {
+          "/deep-links#old-update": "/guide#update-the-site",
+        };
+      }
       if (name === "mobile-sidebar") {
         config.site.repository = "https://github.com/tenphi/cookbook";
         for (let index = 1; index <= 24; index++) {

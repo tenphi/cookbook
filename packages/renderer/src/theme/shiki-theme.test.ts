@@ -76,6 +76,44 @@ describe("Cookbook Shiki theme", () => {
     expect(code).toContain("data-green-text");
   });
 
+  it("marks, inserts and deletes lines that fence meta names in any language", async () => {
+    const markdown = [
+      '```ts {1} ins={2} del={3} title="Field"',
+      "const marked = 1;",
+      "const added = 2;",
+      "const removed = 3;",
+      "const plain = 4;",
+      "```",
+    ].join("\n");
+    const { code } = await render(markdown);
+
+    expect(code).toContain('data-diff=""');
+    expect(code).toContain('data-line-marks=""');
+    const lines = code.match(/<span[^>]*data-element="Line"[^>]*>/g) ?? [];
+    expect(lines).toHaveLength(4);
+    expect(lines[0]).toContain("data-marked");
+    expect(lines[1]).toContain("data-inserted");
+    expect(lines[2]).toContain("data-deleted");
+    expect(lines[3]).not.toMatch(/data-(?:marked|inserted|deleted)/);
+    expect(code).not.toContain("data-full-source");
+  });
+
+  it("keeps a diff fence's own +/- markers when meta also marks a line", async () => {
+    const { code } = await render("```diff {2}\n-old\n+new\n```");
+    expect(code).toContain('data-diff=""');
+    expect(code).not.toContain("data-line-marks");
+    expect(code).toMatch(/data-deleted=""[^>]*>.*-.*old/);
+    expect(code).toMatch(/data-marked=""[^>]*data-inserted=""/);
+  });
+
+  it("flags the whole file the graph adds after an excerpt", async () => {
+    const { code } = await render(
+      '```ts title="docs/examples/Field.ts" full-source\nconst x = 1;\n```',
+    );
+    expect(code).toContain('data-full-source="docs/examples/Field.ts"');
+    expect(code).not.toContain("data-diff");
+  });
+
   it("emits modifiers for foreground, background and italic tokens without inline CSS", async () => {
     const { code } = await render(
       "```ts\n// commentary\nconst value = 2;\n```",

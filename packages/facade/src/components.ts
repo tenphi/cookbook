@@ -3,6 +3,7 @@ export {
   CardGrid,
   Logo,
   Preview,
+  Example,
   Steps,
   Tabs,
   Tab,

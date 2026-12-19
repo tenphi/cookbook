@@ -1,8 +1,14 @@
 import type { DocsEntry } from "./types.js";
 import { pagePublishing, type PublishingConfig } from "./publishing.js";
-import { serializeMarkdown } from "./markdown/index.js";
+import { fenceMetaTokens, serializeMarkdown } from "./markdown/index.js";
 
-type Node = { type: string; value?: string; name?: string; children?: Node[] };
+type Node = {
+  type: string;
+  value?: string;
+  name?: string;
+  meta?: string | null;
+  children?: Node[];
+};
 /** A reading representation: retain prose/code/links, omit executable MDX and raw HTML. */
 export function renderAgentMarkdown(
   entry: DocsEntry,
@@ -16,6 +22,17 @@ export function renderAgentMarkdown(
       )
     )
       return [];
+    if (node.type === "code" && node.meta) {
+      // The renderer's disclosure marker; readers keep the full file's title.
+      // Other fences keep their metadata exactly as written.
+      const tokens = fenceMetaTokens(node.meta);
+      if (!tokens.some((token) => token.key === "full-source")) return [node];
+      const meta = tokens
+        .filter((token) => token.key !== "full-source")
+        .map((token) => token.raw)
+        .join(" ");
+      return [{ ...node, meta: meta || null }];
+    }
     const children = node.children?.flatMap(clean);
     if (
       node.type === "mdxJsxFlowElement" ||

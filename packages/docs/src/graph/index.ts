@@ -18,6 +18,8 @@ import { glob } from "tinyglobby";
 import { visit } from "unist-util-visit";
 import { parse as parseYaml } from "yaml";
 import { sanitizeMarkup } from "../html/index.js";
+import { includeCodeFiles } from "./code-files.js";
+import { inside } from "../paths.js";
 import { openApiPages } from "./openapi.js";
 import { normalizeDocsConfig } from "../config/index.js";
 import {
@@ -41,6 +43,7 @@ import type {
   DocsEntry,
   DocsFrontmatter,
   DocsGraph,
+  DocsHeading,
   DocsRoute,
   DocsSource,
   NavigationItem,
@@ -164,6 +167,7 @@ export async function createDocsGraph(
     const entry = routeMap.get(target);
     if (entry) routeMap.set(alias, entry);
   }
+  resolveSectionMoves(config, routeMap, diagnostics);
   for (const entry of entries) {
     await transformEntry(
       entry,
@@ -277,7 +281,9 @@ function resolveRedirects(
       error(errorMessage(cause));
     }
   };
-  for (const [from, to] of Object.entries(configured)) add(from, to);
+  // Keys with a fragment move one section; resolveSectionMoves handles them.
+  for (const [from, to] of Object.entries(configured))
+    if (!from.includes("#")) add(from, to);
   for (const entry of entries) {
     for (const alias of entry.frontmatter.aliases ?? [])
       add(`${entry.routeBase}/${alias}`, entry.route);
@@ -296,6 +302,143 @@ function resolveRedirects(
     else result[alias] = current;
   }
   return result;
+}
+
+interface SectionTarget {
+  entry: DocsEntry;
+  /** The destination heading's canonical ID; none for a whole page. */
+  fragment?: string;
+}
+
+// Each page's moved fragments, for resolving links into the page.
+const sectionMoves = new WeakMap<DocsEntry, Map<string, SectionTarget>>();
+
+/**
+ * Resolve `redirects` keys with a fragment, such as `/dsl#old` → `/states#new`.
+ * The old page stays: fragments never reach the server, so the page keeps a
+ * notice at the old fragment that links on, and the build rewrites links.
+ */
+function resolveSectionMoves(
+  config: NormalizedDocsConfig,
+  routes: Map<string, DocsEntry>,
+  diagnostics: DocsDiagnostic[],
+): void {
+  const error = (message: string, hint?: string) =>
+    diagnostics.push({
+      code: "DOCS_REDIRECT_INVALID",
+      severity: "error",
+      message,
+      ...(hint ? { hint } : {}),
+    });
+  const split = (value: string) => {
+    const hash = value.indexOf("#");
+    return {
+      route: normalizeRoute(hash < 0 ? value : value.slice(0, hash)),
+      fragment: hash < 0 ? "" : safeDecode(value.slice(hash + 1)),
+    };
+  };
+  type Request = { key: string; route: string; fragment: string };
+  const requested = new Map<DocsEntry, Map<string, Request>>();
+  for (const [key, to] of Object.entries(config.redirects)) {
+    if (!key.includes("#")) continue;
+    let from: ReturnType<typeof split>;
+    let target: ReturnType<typeof split>;
+    try {
+      from = split(key);
+      target = split(to);
+    } catch (cause) {
+      error(errorMessage(cause));
+      continue;
+    }
+    const entry = routes.get(from.route);
+    if (!from.fragment) {
+      error(`Redirect ${key} needs a fragment after "#".`);
+    } else if (!entry || entry.route !== from.route) {
+      error(
+        `Section redirect ${key} needs a page at ${from.route}.`,
+        "To redirect a removed page, map its route without a fragment.",
+      );
+    } else if (findHeading(entry, from.fragment)) {
+      error(
+        `Section redirect ${key} is ambiguous: ${from.route} still has a heading with the ID #${from.fragment}.`,
+        "Remove the redirect, or give that heading another ID.",
+      );
+    } else if (requested.get(entry)?.has(from.fragment)) {
+      error(`Section redirect ${key} repeats another redirect's section.`);
+    } else {
+      const moves = requested.get(entry) ?? new Map<string, Request>();
+      moves.set(from.fragment, { key, ...target });
+      requested.set(entry, moves);
+    }
+  }
+  for (const [entry, moves] of requested) {
+    const resolved = new Map<string, SectionTarget>();
+    for (const [fragment, first] of moves) {
+      const seen = new Set([`${entry.route}#${fragment}`]);
+      let step = first;
+      for (;;) {
+        const next = routes.get(step.route);
+        if (!next) {
+          error(
+            `Section redirect ${first.key} points to missing document ${step.route}.`,
+          );
+          break;
+        }
+        if (!step.fragment) {
+          resolved.set(fragment, { entry: next });
+          break;
+        }
+        const heading = findHeading(next, step.fragment);
+        if (heading) {
+          resolved.set(fragment, { entry: next, fragment: heading.slug });
+          break;
+        }
+        const location = `${next.route}#${step.fragment}`;
+        const further = requested.get(next)?.get(step.fragment);
+        if (!further) {
+          error(
+            `Section redirect ${first.key} points to missing section ${location}.`,
+            `Known headings: ${next.headings.map((item) => `#${item.slug}`).join(", ") || "(none)"}.`,
+          );
+          break;
+        }
+        if (seen.has(location)) {
+          error(`Section redirect cycle includes ${first.key}.`);
+          break;
+        }
+        seen.add(location);
+        step = further;
+      }
+    }
+    sectionMoves.set(entry, resolved);
+    entry.movedSections = [...resolved].map(([fragment, target]) => ({
+      fragment,
+      href: `${pageHref(target.entry.route, config)}${target.fragment ? `#${target.fragment}` : ""}`,
+      title:
+        target.entry.headings.find((item) => item.slug === target.fragment)
+          ?.text ?? target.entry.title,
+    }));
+  }
+}
+
+function findHeading(
+  entry: DocsEntry,
+  fragment: string,
+): DocsHeading | undefined {
+  return entry.headings.find(
+    (heading) =>
+      heading.slug === fragment || heading.aliases?.includes(fragment),
+  );
+}
+
+/** Follow a fragment through legacy heading IDs and section moves. */
+function resolveFragment(
+  entry: DocsEntry,
+  fragment: string,
+): SectionTarget | undefined {
+  const heading = findHeading(entry, fragment);
+  if (heading) return { entry, fragment: heading.slug };
+  return sectionMoves.get(entry)?.get(fragment);
 }
 
 async function collectSources(
@@ -607,7 +750,24 @@ async function readEntry(
   validateFrontmatter(frontmatter, source.sourcePath, diagnostics);
   if (diagnostics.length > diagnosticCount) return undefined;
   const mdx = extname(source.sourcePath).toLowerCase() === ".mdx";
-  const parsed = parseMarkdown(parsedMatter.content, { mdx });
+  // Blank lines in place of the frontmatter keep every position, and so every
+  // diagnostic's line, the line in the file.
+  const body = "\n".repeat(parsedMatter.lines) + parsedMatter.content;
+  let parsed: ReturnType<typeof parseMarkdown>;
+  try {
+    parsed = parseMarkdown(body, { mdx });
+  } catch (error) {
+    const place = error as { line?: number; place?: { line?: number } };
+    const line = place.line ?? place.place?.line;
+    diagnostics.push({
+      code: "DOCS_MARKDOWN_INVALID",
+      severity: "error",
+      message: `Could not parse ${mdx ? "MDX" : "Markdown"}: ${errorMessage(error)}.`,
+      file: source.sourcePath,
+      ...(line ? { line } : {}),
+    });
+    return undefined;
+  }
   const route = normalizeRoute(
     frontmatter.slug !== undefined
       ? `${source.routeBase ?? ""}/${frontmatter.slug}`
@@ -621,8 +781,43 @@ async function readEntry(
   const description =
     frontmatter.description ?? source.description ?? parsed.description;
   await resolvePageMetadata(frontmatter, source, config);
+  for (const issue of parsed.invalidHeadingIds ?? []) {
+    diagnostics.push({
+      code: "DOCS_HEADING_ID_INVALID",
+      severity: "error",
+      message: `Heading ID block ${issue.marker} must list IDs as #id, using letters, digits, "-" and "_".`,
+      file: source.sourcePath,
+      ...(issue.line ? { line: issue.line } : {}),
+      hint: "Write the canonical ID first and old IDs after it: {#new-id #old-id}. To show the braces as text, put them in inline code.",
+    });
+  }
+  const idOwners = new Map<string, DocsHeading>();
   const duplicateTitles = new Map<string, number>();
   for (const heading of parsed.headings) {
+    for (const id of [heading.slug, ...(heading.aliases ?? [])]) {
+      const owner = idOwners.get(id);
+      if (!owner) {
+        idOwners.set(id, heading);
+        continue;
+      }
+      diagnostics.push({
+        code: "DOCS_HEADING_ID_DUPLICATE",
+        severity: "error",
+        message: `Heading "${heading.text}" uses the ID #${id}, which "${owner.text}" already uses.`,
+        file: source.sourcePath,
+        ...(heading.line ? { line: heading.line } : {}),
+        related: [
+          {
+            file: source.sourcePath,
+            ...(owner.line ? { line: owner.line } : {}),
+            message: `First use of #${id}.`,
+          },
+        ],
+        hint: "Give one of the headings its own {#id}. Headings without one get an ID from their text.",
+      });
+    }
+    // Explicit IDs make repeated text harmless.
+    if (heading.explicit) continue;
     const count = (duplicateTitles.get(heading.text) ?? 0) + 1;
     duplicateTitles.set(heading.text, count);
     if (count > 1) {
@@ -713,8 +908,20 @@ async function transformEntry(
 ): Promise<void> {
   sanitizeUntrustedFrontmatter(entry, config, diagnostics);
   const ast = cloneAst(entry.ast);
+  const dependencies = await includeCodeFiles(ast, entry, config, diagnostics);
+  if (dependencies.length) entry.dependencies = dependencies;
   if (config.markdown.stripLeadingBadges) stripLeadingBadgeBlock(ast);
-  removeRenderedTitle(ast, entry.title);
+  const title = removeRenderedTitle(ast, entry.title);
+  const titleIds = title?.data?.cookbookHeadingIds;
+  if (titleIds)
+    diagnostics.push({
+      code: "DOCS_HEADING_ID_UNUSED",
+      severity: "warning",
+      message: `The IDs ${titleIds.map((id) => `#${id}`).join(" ")} on the page title do not reach the page: the layout renders the title itself.`,
+      file: entry.sourcePath,
+      ...lineData(title),
+      hint: "Move them to a section heading, or link to the page without a fragment.",
+    });
 
   const htmlTasks: Promise<void>[] = [];
   visit(ast, "html", (node) => {
@@ -840,6 +1047,7 @@ async function transformEntry(
   entry.ast = ast;
   entry.transformedBody = serializeMarkdown(ast, {
     mdx: extname(entry.sourcePath).toLowerCase() === ".mdx",
+    headingIds: true,
   });
 }
 
@@ -982,12 +1190,17 @@ async function rewriteLink(
       );
     if (!target || slash < 0)
       missingLink(diagnostics, entry, node, node.url, config);
-    else {
-      node.url = `${pageHref(target.route, config)}${query}${fragment ? `#${fragment}` : ""}`;
-      reference.resolved = node.url;
-      reference.targetSource = target.sourcePath;
-      validateFragment(fragment, target, entry, node, diagnostics, config);
-    }
+    else
+      linkTo(
+        node,
+        reference,
+        target,
+        query,
+        fragment,
+        entry,
+        diagnostics,
+        config,
+      );
     return;
   }
   if (unsafeProtocol(node.url)) {
@@ -1011,25 +1224,47 @@ async function rewriteLink(
       : undefined;
     if (!target) return;
     const { query, fragment } = splitReference(node.url);
-    node.url = `${pageHref(target.route, config)}${query}${fragment ? `#${fragment}` : ""}`;
-    reference.resolved = node.url;
-    reference.targetSource = target.sourcePath;
-    if (fragment) reference.fragment = fragment;
-    validateFragment(fragment, target, entry, node, diagnostics, config);
+    linkTo(
+      node,
+      reference,
+      target,
+      query,
+      fragment,
+      entry,
+      diagnostics,
+      config,
+    );
     return;
   }
-  if (node.url.startsWith("#")) return;
+  if (node.url.startsWith("#")) {
+    // Same-page fragments are not validated: components can render their own
+    // IDs. Known legacy IDs and moved sections still lead to the canonical one.
+    const fragment = safeDecode(node.url.slice(1));
+    const target = fragment ? resolveFragment(entry, fragment) : undefined;
+    if (target && (target.entry !== entry || target.fragment !== fragment)) {
+      node.url = `${target.entry === entry ? "" : pageHref(target.entry.route, config)}${target.fragment ? `#${target.fragment}` : ""}`;
+      reference.resolved = node.url;
+      if (target.entry !== entry)
+        reference.targetSource = target.entry.sourcePath;
+      if (target.fragment) reference.fragment = target.fragment;
+    }
+    return;
+  }
   const { pathname, query, fragment } = splitReference(node.url);
   if (pathname.startsWith("/")) {
     const target = routeMap.get(normalizeRoute(pathname));
     if (!target) missingLink(diagnostics, entry, node, node.url, config);
-    else {
-      node.url = `${pageHref(target.route, config)}${query}${fragment ? `#${fragment}` : ""}`;
-      reference.resolved = node.url;
-      reference.targetSource = target.sourcePath;
-      if (fragment) reference.fragment = fragment;
-      validateFragment(fragment, target, entry, node, diagnostics, config);
-    }
+    else
+      linkTo(
+        node,
+        reference,
+        target,
+        query,
+        fragment,
+        entry,
+        diagnostics,
+        config,
+      );
     return;
   }
   const decoded = safeDecode(pathname);
@@ -1074,11 +1309,7 @@ async function rewriteLink(
     missingLink(diagnostics, entry, node, node.url, config);
     return;
   }
-  node.url = `${pageHref(target.route, config)}${query}${fragment ? `#${fragment}` : ""}`;
-  reference.resolved = node.url;
-  reference.targetSource = target.sourcePath;
-  if (fragment) reference.fragment = fragment;
-  validateFragment(fragment, target, entry, node, diagnostics, config);
+  linkTo(node, reference, target, query, fragment, entry, diagnostics, config);
 }
 
 async function rewriteAsset(
@@ -1226,26 +1457,43 @@ function documentMatches(
   return [];
 }
 
-function validateFragment(
-  fragment: string,
-  target: DocsEntry,
-  source: DocsEntry,
+/**
+ * Point a resolved link at its page, following the fragment through legacy
+ * heading IDs and section moves to the canonical destination.
+ */
+function linkTo(
   node: Link | Definition,
+  reference: import("../types.js").DocsReference,
+  target: DocsEntry,
+  query: string,
+  fragment: string,
+  source: DocsEntry,
   diagnostics: DocsDiagnostic[],
   config: NormalizedDocsConfig,
 ): void {
-  if (!fragment) return;
-  const decoded = safeDecode(fragment);
-  if (!target.headings.some((heading) => heading.slug === decoded)) {
-    diagnostics.push({
-      code: "DOCS_FRAGMENT_NOT_FOUND",
-      severity: config.build.ci ? "error" : "warning",
-      message: `Heading fragment #${fragment} does not exist on ${target.route}.`,
-      file: source.sourcePath,
-      ...lineData(node),
-      hint: `Known headings: ${target.headings.map((heading) => `#${heading.slug}`).join(", ") || "(none)"}.`,
-    });
+  let destination = target;
+  let hash = fragment;
+  if (fragment) {
+    const decoded = safeDecode(fragment);
+    const resolved = resolveFragment(target, decoded);
+    if (!resolved) {
+      diagnostics.push({
+        code: "DOCS_FRAGMENT_NOT_FOUND",
+        severity: config.build.ci ? "error" : "warning",
+        message: `Heading fragment #${fragment} does not exist on ${target.route}.`,
+        file: source.sourcePath,
+        ...lineData(node),
+        hint: `Known headings: ${target.headings.map((heading) => `#${heading.slug}`).join(", ") || "(none)"}.`,
+      });
+    } else if (resolved.entry !== target || resolved.fragment !== decoded) {
+      destination = resolved.entry;
+      hash = resolved.fragment ?? "";
+    }
   }
+  node.url = `${pageHref(destination.route, config)}${query}${hash ? `#${hash}` : ""}`;
+  reference.resolved = node.url;
+  reference.targetSource = destination.sourcePath;
+  if (hash) reference.fragment = hash;
 }
 
 function missingLink(
@@ -1337,14 +1585,6 @@ function resolveSourcePath(
   if (!allowOutsideRoot && !inside(root, absolute))
     throw new OutsideRootError(path);
   return absolute;
-}
-
-function inside(root: string, path: string): boolean {
-  const rel = relative(resolve(root), resolve(path));
-  return (
-    rel === "" ||
-    (!rel.startsWith(`..${sep}`) && rel !== ".." && !isAbsolute(rel))
-  );
 }
 
 function splitReference(url: string): {
@@ -1571,12 +1811,14 @@ class OutsideRootError extends Error {
 function parseFrontmatter(source: string): {
   data: DocsFrontmatter;
   content: string;
+  /** Lines the frontmatter takes, so diagnostics can name the file's lines. */
+  lines: number;
 } {
   const match =
     /^(?:\uFEFF)?---[\t ]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[\t ]*(?:\r?\n|$)/.exec(
       source,
     );
-  if (!match) return { data: {}, content: source };
+  if (!match) return { data: {}, content: source, lines: 0 };
   const value = parseYaml(match[1] ?? "");
   if (value !== null && !isPlainRecord(value)) {
     throw new Error("Markdown frontmatter must be a YAML object.");
@@ -1588,7 +1830,11 @@ function parseFrontmatter(source: string): {
   ) {
     data.lastUpdated = new Date(data.lastUpdated);
   }
-  return { data, content: source.slice(match[0].length) };
+  return {
+    data,
+    content: source.slice(match[0].length),
+    lines: match[0].split("\n").length - 1,
+  };
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {

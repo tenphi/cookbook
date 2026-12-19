@@ -40,6 +40,11 @@ try {
       fr: { label: "Français" },
     },
     content: { sources: [{ glob: "docs/**/*.{md,mdx}", base: "docs" }] },
+    // Two sections that moved from the home page to two other pages.
+    redirects: {
+      "/#old-setup": "/guide#install",
+      "/#old-details": "/component#old__details",
+    },
   };
   const writeConfig = () =>
     writeFile(
@@ -50,9 +55,15 @@ try {
   await mkdir(join(fixture, "docs/fr/v1"), { recursive: true });
   await mkdir(join(fixture, "docs/v1"), { recursive: true });
   await mkdir(join(fixture, "public"));
+  await mkdir(join(fixture, "docs/examples"));
+  await writeFile(
+    join(fixture, "docs/examples/setup.js"),
+    "// #region setup\nconst x=1;\n// #endregion setup\n",
+  );
   for (const [name, body] of Object.entries({
-    index: "# Acme",
-    guide: "# Guide\n\nA useful guide.\n\n## Setup\n\n```js\nconst x=1;\n```",
+    index: "# Acme\n\n[Install](./guide.md#install)",
+    guide:
+      '# Guide\n\nA useful guide.\n\n## Setup {#setup #install}\n\n```js file="./examples/setup.js"\n```\n\n## Input & output {#io #input--output}\n\nBoth ways.',
     "fr/guide": "# Guide français",
     "v1/index": "# Old home",
     "v1/guide": "# Old guide",
@@ -62,10 +73,15 @@ try {
       "---\nseo:\n  canonical: https://docs.example.com/manual/guide/\n---\n# Duplicate",
     hidden: "---\nseo:\n  index: false\n  image: false\n---\n# No index",
     component:
-      'import { Card } from "@tenphi/cookbook/components";\n\n# MDX reader\n\n<Card title="Details">Readable prose</Card>\n',
+      'import { Card } from "@tenphi/cookbook/components";\n\n# MDX reader\n\n## Details {#details #old__details}\n\n<Card title="Details">Readable prose</Card>\n',
+    example:
+      'import { Example } from "@tenphi/cookbook/components";\n\n# Example reader\n\n<Example title="Hover" html="<button>Save</button>" playground="/manual/guide/#setup">\n\nThe button fills blue on hover.\n\n```html title="Markup"\n<button>Save</button>\n```\n\n```css title="Generated CSS"\nbutton:hover { background: blue; }\n```\n\n</Example>\n',
   }))
     await writeFile(
-      join(fixture, `docs/${name}.${name === "component" ? "mdx" : "md"}`),
+      join(
+        fixture,
+        `docs/${name}.${["component", "example"].includes(name) ? "mdx" : "md"}`,
+      ),
       body,
     );
   const build = () =>
@@ -157,7 +173,47 @@ try {
     text,
     /canonical: "https:\/\/docs.example.com\/manual\/guide\/"/,
   );
-  assert.match(text, /const x=1/);
+  // The fence filled from a file publishes the code itself, without markers.
+  assert.ok(text.includes("```js\nconst x=1;\n```"), text);
+  assert.ok(!/file=|#region/.test(text), text);
+  // Old heading IDs and moved sections keep their anchors in the static
+  // page, while readers' Markdown shows only the heading.
+  assert.match(text, /^## Setup$/m);
+  assert.ok(!text.includes("{#"));
+  assert.ok(guide.querySelector("h2#setup > span#install[data-heading-alias]"));
+  assert.equal(
+    home
+      .querySelector('[data-element="Markdown"] p a[href^="/manual/guide/"]')
+      .getAttribute("href"),
+    "/manual/guide/#setup",
+  );
+  assert.equal(
+    home
+      .querySelector('#old-setup[data-element="MovedSection"] a')
+      .getAttribute("href"),
+    "/manual/guide/#setup",
+  );
+  // Smart punctuation leaves a `--` ID alone, and an MDX heading keeps its
+  // IDs; a second move goes to another page, by a legacy ID.
+  assert.ok(
+    guide.querySelector("h2#io > span#input--output[data-heading-alias]"),
+  );
+  assert.equal(
+    guide.querySelector("h2#io").textContent.trim(),
+    "Input & output",
+  );
+  assert.match(text, /^## Input & output$/m);
+  assert.equal(
+    home
+      .querySelector('#old-details[data-element="MovedSection"] a')
+      .getAttribute("href"),
+    "/manual/component/#details",
+  );
+  assert.ok(
+    (await page("component")).querySelector(
+      "h2#details > span#old__details[data-heading-alias]",
+    ),
+  );
   assert.match(text, /language: "en"/);
   const mdx = manifest.pages.find((p) => p.route === "/component");
   const mdxText = await readFile(
@@ -166,6 +222,32 @@ try {
   );
   assert.match(mdxText, /Readable prose/);
   assert.ok(!mdxText.includes("import {") && !mdxText.includes("<Card"));
+  // An example publishes its outcome and source views as Markdown, without
+  // the live preview, its controls or the component.
+  const exampleText = await readFile(
+    join(
+      fixture,
+      "dist",
+      manifest.pages
+        .find((p) => p.route === "/example")
+        .markdown.slice("/manual/".length),
+    ),
+    "utf8",
+  );
+  assert.equal(
+    exampleText.replace(/^---\n[\s\S]*?\n---\n+/, "").trim(),
+    '# Example reader\n\nThe button fills blue on hover.\n\n```html title="Markup"\n<button>Save</button>\n```\n\n```css title="Generated CSS"\nbutton:hover { background: blue; }\n```',
+  );
+  const example = await page("example");
+  assert.equal(
+    example.querySelectorAll(
+      '[data-element="Example"] cookbook-tabs > [data-element="Panel"]',
+    ).length,
+    2,
+  );
+  assert.ok(
+    example.querySelector('[data-element="Example"] iframe[sandbox][srcdoc]'),
+  );
   for (const route of ["v1/guide", "fr/v1/guide", "hidden", "draft"]) {
     const doc = await page(route);
     assert.equal(
@@ -254,7 +336,7 @@ try {
   );
   await Promise.all(windows.map((w) => w.happyDOM.close()));
   console.log(
-    "Publishing consumer passed: Astro site/base, titles, images, breadcrumbs, canonicals, locale/version indexing, drafts, preview mode, Markdown/copy links, and clean MDX text.",
+    "Publishing consumer passed: Astro site/base, titles, images, breadcrumbs, canonicals, locale/version indexing, drafts, preview mode, Markdown/copy links, heading IDs and moved sections, code from files, examples, and clean MDX text.",
   );
 } finally {
   if (!process.env.COOKBOOK_KEEP_FIXTURE)

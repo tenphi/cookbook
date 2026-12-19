@@ -1,6 +1,6 @@
 ---
 title: Authoring components
-description: Write pages, then use accessible tabs, callouts, code groups, cards, steps, and isolated previews.
+description: Write pages, then use accessible tabs, callouts, code groups, cards, steps, isolated previews, and examples.
 sidebar:
   order: 4
 ---
@@ -10,6 +10,7 @@ import {
   Card,
   CardGrid,
   CodeGroup,
+  Example,
   Preview,
   Steps,
   Tab,
@@ -74,8 +75,10 @@ and contrast modes. For callouts written in plain Markdown, use
 
 Pass labeled source strings to create an accessible tabbed code group. `language`
 selects the Shiki grammar (defaults to plain text). Groups share semantic syntax
-colors, configured grammars/transformers, and copy controls with Markdown fences.
-Each panel retains keyboard-accessible tabs and readable fallback content.
+colors and configured grammars and transformers with Markdown fences, and look
+like an [example's](#examples) sources: one card with the tabs, and one copy
+button beside them for the open snippet. Without JavaScript, every snippet stays
+readable under its label.
 
 ```mdx
 <CodeGroup
@@ -288,6 +291,123 @@ origin.
   }
 />
 
+## Examples
+
+`Example` shows a live preview, what a reader should notice in it, and the code
+behind it in one figure. It takes every `Preview` prop and runs the preview the
+same way, in a sandboxed iframe. Its children are Markdown: each code fence
+becomes a source tab, named by the fence's `title`, else its language, and the
+other children describe the outcome under the preview. Fences
+[filled from files](#code-from-files) work here too, so an example can show the
+source your tests run.
+
+````mdx
+import { Example } from "@tenphi/cookbook/components";
+
+<Example
+  title="Hover fill"
+  html={'<button type="button">Save</button>'}
+  css={"button:hover { background: royalblue; color: white; }"}
+  resize
+  reset
+>
+
+Hovering the button fills it blue.
+
+```html title="Markup"
+<button type="button">Save</button>
+```
+
+```css title="Generated CSS"
+button:hover {
+  background: royalblue;
+  color: white;
+}
+```
+
+</Example>
+````
+
+<Example
+  title="Hover fill"
+  html={'<button type="button">Save</button>'}
+  css={"button:hover { background: royalblue; color: white; }"}
+  resize
+  reset
+>
+
+Hovering the button fills it blue.
+
+```html title="Markup"
+<button type="button">Save</button>
+```
+
+```css title="Generated CSS"
+button:hover {
+  background: royalblue;
+  color: white;
+}
+```
+
+</Example>
+
+Leave a blank line after the opening tag and before the closing one, so MDX reads
+the children as Markdown. The source tabs share one copy button, beside the tabs,
+which copies the open tab. A fence's `full` disclosure stays in its tab, and
+while it is open the button copies the whole file instead of the excerpt.
+
+These props add to the `Preview` props:
+
+- `layout`: `stacked`, the default, puts the source tabs under the preview.
+  `side-by-side` puts them beside it when the example is at least `48rem` wide,
+  and under it on narrower pages.
+- `resize`: width controls for this preview only, with **390 px**, **768 px**
+  and **Full width** buttons, the current width, and a handle on the preview's
+  edge to drag. The preview stays at least 240 px wide, and the page keeps its
+  layout.
+- `reset`: a **Reset preview** button that reloads the preview, which clears
+  its state, and restores its full width.
+- `playground`: the URL of an **Open in Playground** link, used as written,
+  query and fragment included. `cookbook check-build` reports a link to a page
+  the site doesn't have.
+- `appearance`: the preview follows the reader's color scheme and contrast; see
+  below.
+
+The controls are one toolbar, named after the example: Tab stops on it once,
+and the arrow keys, Home and End move between its buttons and link. They need
+JavaScript and stay hidden without it, except the playground link. The
+preview, the outcome and each source stay readable, every source under its own
+label.
+
+### Light, dark and high contrast
+
+With `appearance`, the root element of the preview document has
+`data-theme="light"` or `data-theme="dark"`, `data-contrast="normal"` or
+`data-contrast="more"`, and the matching `color-scheme`. The built page starts
+at `light` and `normal`; the page's script then sets the reader's choice from
+the Appearance panel, else the system settings, and follows later changes.
+Style the demo by them:
+
+```css
+:root[data-theme="dark"] button {
+  background: #1e293b;
+  color: white;
+}
+:root[data-contrast="more"] button {
+  outline: 2px solid;
+}
+```
+
+The frame keeps its sandbox. A preview that runs scripts receives the values in
+a message that it accepts only from the documentation page; a preview without
+scripts gets a new document.
+
+### In Markdown
+
+The page's Markdown, for **Copy as Markdown**, the `.md` link and `llms.txt` readers,
+keeps an example's outcome and its source fences, titles included, in the order
+you wrote them. It leaves out the preview and its controls.
+
 ## Cookbook logo
 
 `Logo` renders the Cookbook mark. Use `label` when it carries meaning or
@@ -309,6 +429,69 @@ remain visible independently of their theme-aware backgrounds:
 A `mermaid` fence renders a static, theme-aware diagram; see
 [Mermaid diagrams](./configuration.md#markdown).
 
+### Code from files
+
+Show code from a file your own tests run, so the lesson cannot drift from it.
+Leave the fence empty and name the file with `file=`, relative to the page.
+This works in Markdown and MDX:
+
+````md
+```tsx file="./examples/Field.tsx" region="hover"
+
+```
+````
+
+Mark the region with VS Code's `#region` comments, in the comment syntax of
+the file's language (`//`, `#`, `/* */`, `<!-- -->`, `{/* */}`, `--` and
+others), or bare, as in Python or C#. In JavaScript, TypeScript, CSS, Sass,
+Less, Stylus, HTML, XML, SVG, Vue, Svelte, Astro, Markdown and Dart files a
+marker needs `//`, `/* */`, `{/* */}` or `<!-- -->`: a `#region` line there
+without one is code, such as a private field or an ID selector, or text. The
+rest of the marker's line is the region's name, spaces included, as in C#'s
+`#region Public methods`; an `#endregion` may repeat the name or leave it out:
+
+```tsx
+export const edit = {
+  // #region hover
+  fill: { hovered: "#blue.12" },
+  // #endregion hover
+};
+```
+
+The page, its copy button and its Markdown copy show
+`fill: { hovered: "#blue.12" },`. Cookbook drops every marker line, then the
+indentation the lines share and the blank lines around them; blank lines,
+backticks and JSX inside stay code. Without `region`, the fence shows the whole
+file without its markers. Regions can nest, and each name appears once in a
+file. A fence without a language takes it from the file's extension. Cookbook
+reads the file during the build, and `astro dev` refreshes the pages that
+include it when it changes.
+
+| In the fence                | Effect                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| `file="./path"`             | Fills the fence from the file, relative to the page                                |
+| `region="name"`             | Shows only the lines between `#region name` and `#endregion name`                  |
+| `full`                      | Adds the whole file after the excerpt, in a disclosure titled with the file's path |
+| `{1,4-6}` or `mark={1,4-6}` | Marks lines with an accent edge; numbers count from the first line shown           |
+| `ins={2}` and `del={3}`     | Marks lines as inserted or deleted, with a green or red edge and a `+` or `-`      |
+
+Line marks work in every fence, with or without `file=`. They leave the
+code's background and syntax colors as they are, so the code keeps its
+contrast, and a number past the code's last line marks nothing. The copy button
+leaves out lines marked `del`, so it copies the code after the change. Other
+metadata, such as `title="Field"`, stays in the fence. The Markdown copy keeps
+the code and the line marks and drops `file`, `region` and `full`, so it reads
+on its own; the whole file follows the excerpt as a second fence titled with its
+path.
+
+The file must be UTF-8 text no larger than
+[`build.maxAssetBytes`](./configuration.md#build), inside the page's
+[source root](./content-sources.md), and a symbolic link must not lead out of
+it. A package's pages include only the package's own files, never the site's.
+A fence that has both `file=` and its own code is an error, so an edit never
+disappears silently. Errors name the page and the fence's line, and
+[`cookbook doctor`](./cli.md#diagnostic-codes) reports them before a build.
+
 ## Component props
 
 | Component   | Props and behavior                                                                                                                                                                              |
@@ -322,6 +505,7 @@ A `mermaid` fence renders a static, theme-aware diagram; see
 | `Steps`     | Ordered list container; supply `li` elements                                                                                                                                                    |
 | `Logo`      | Optional `label`, `decorative`, and root `class`; renders the Cookbook mark                                                                                                                     |
 | `Preview`   | Required `title`; optional `html`, `css`, `javascript`, public-file `scripts`, minimum frame `height`, and overlay `buffer`; isolates examples in a sandboxed iframe that fits scripted content |
+| `Example`   | Every `Preview` prop; optional `layout` (`stacked` or `side-by-side`), `resize`, `reset`, `playground`, and `appearance`; children are the outcome and the source fences                        |
 
 The public package exports each component's props type, such as `TabProps`,
 `CalloutProps`, and `CodeGroupProps`. Styles and all named sub-elements are
@@ -347,6 +531,39 @@ link closes the disclosure and moves keyboard focus to the heading. The desktop
 contents list highlights the current section and scrolls its own list when the
 active link moves out of view. Customize `theme.styles.TableOfContents` (desktop
 list), `MobileTableOfContents`, and `TableOfContentsLayout`.
+
+## Heading links
+
+Every heading gets an ID from its text, as on GitHub: `## Install it` becomes
+`#install-it`, and a repeated heading becomes `#install-it-1`. To keep a link
+that does not change with the text, give the heading its own ID at the end of
+its line, in Markdown and MDX alike:
+
+```md
+## Change one state {#change-one-state}
+```
+
+When you rename a heading that others already link to, keep its old ID after
+the new one:
+
+```md
+## Change one state {#change-one-state #extending-vs-replacing-state-maps}
+```
+
+Both URLs reach the section, also without JavaScript. The first ID is the one
+the address bar, the table of contents, the permalink and the page's Markdown
+show, and the build rewrites links to the old one. The block itself never shows
+in the page, its search entry or its Markdown copy.
+
+IDs use letters, digits, `-` and `_`. Cookbook reports a block that is not a
+list of IDs and an ID that two headings share, including an old ID or one that
+another heading's text generates. It warns about IDs on the page title, which
+the layout renders itself. A heading that ends in braces starting with `#` but
+holding something else, such as Svelte's `{#if x}`, is reported too: wrap it in
+inline code, as in ``## The `{#if x}` block``, to show it as text. The block
+works on headings in blockquotes and list items, on setext headings, and before
+closing `#` marks. To move a section to another page, map its old URL in
+[`redirects`](./configuration.md#redirects).
 
 ## Hero
 

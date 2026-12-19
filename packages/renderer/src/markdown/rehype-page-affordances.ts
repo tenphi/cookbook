@@ -52,15 +52,33 @@ function isOrdinaryCodeBlock(node: HastNode): boolean {
   return language !== "mermaid" && node.children?.[0]?.tagName === "code";
 }
 
+// Shiki's transformers write `data-*` keys; other hast uses camelCase.
+function dataProperty(node: HastNode, name: string): unknown {
+  const camel = name.replace(/-([a-z])/g, (_, letter: string) =>
+    letter.toUpperCase(),
+  );
+  return (
+    node.properties?.[`data${camel[0]!.toUpperCase()}${camel.slice(1)}`] ??
+    node.properties?.[`data-${name}`]
+  );
+}
+
 function codeBlockWithCopy(pre: HastNode): HastNode {
-  const language =
-    pre.properties?.dataLanguage ?? pre.properties?.["data-language"];
-  return element(
+  const language = dataProperty(pre, "language");
+  const fullSource = dataProperty(pre, "full-source");
+  const block = element(
     "cookbook-code-block",
     {
       className: ["td-code-block"],
       dataElement: "MarkdownCodeBlock",
-      dataDiff: language === "diff" || language === "patch" ? "" : undefined,
+      dataDiff:
+        language === "diff" ||
+        language === "patch" ||
+        dataProperty(pre, "diff") !== undefined
+          ? ""
+          : undefined,
+      dataLineMarks:
+        dataProperty(pre, "line-marks") === undefined ? undefined : "",
     },
     [
       pre,
@@ -83,6 +101,15 @@ function codeBlockWithCopy(pre: HastNode): HastNode {
       ),
     ],
   );
+  // The whole file an excerpt came from stays one click away.
+  return typeof fullSource === "string"
+    ? element("details", {}, [
+        element("summary", {}, [
+          element("code", {}, [{ type: "text", value: fullSource }]),
+        ]),
+        block,
+      ])
+    : block;
 }
 
 function element(

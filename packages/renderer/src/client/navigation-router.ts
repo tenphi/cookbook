@@ -1,6 +1,26 @@
-import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
-import { initializeTabs } from "./tabs.js";
+import type {
+  TransitionBeforePreparationEvent,
+  TransitionBeforeSwapEvent,
+} from "astro:transitions/client";
 export { navigate } from "astro:transitions/client";
+
+// Defined before a swap, UniAria's tabs and toolbars start as the new page goes
+// in, before a frame can show every no-JavaScript panel and then jump. Pages
+// without them never load the runtime; the mobile section popover loads it
+// itself.
+document.addEventListener("astro:before-preparation", (event) => {
+  const preparation = event as TransitionBeforePreparationEvent;
+  const load = preparation.loader;
+  preparation.loader = async () => {
+    await load();
+    // A failed load must not stop the swap: Back and Forward have no fallback,
+    // and the page's own scripts import the runtime again.
+    if (
+      preparation.newDocument.querySelector("cookbook-tabs, cookbook-toolbar")
+    )
+      await import("./elements.js").catch(() => {});
+  };
+});
 
 // Load swap behavior with the router, before the first client navigation.
 document.addEventListener("astro:before-swap", (event) => {
@@ -36,9 +56,6 @@ document.addEventListener("astro:before-swap", (event) => {
 });
 
 document.addEventListener("astro:after-swap", () => {
-  // Enhance incoming panels synchronously, before a frame can show every
-  // no-JavaScript panel and then jump when page-load scripts hide them.
-  initializeTabs();
   // Keep fragment navigation intact, but reset article scroll on page changes,
   // including Back/Forward. Sidebar scroll is independent of the document.
   if (!location.hash) {

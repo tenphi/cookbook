@@ -1,0 +1,20 @@
+---
+import type { DocsMovedSection } from "@tenphi/docs";
+import { content } from "virtual:cookbook/config";
+import { messages } from "../localization.js";
+import { MovedSectionRoot } from "./MovedSection.styles.js";
+
+type Props = DocsMovedSection;
+const { fragment, href, title } = Astro.props;
+const ui = messages(Astro.locals.cookbookRoute.lang, content);
+---
+
+<MovedSectionRoot
+  id={fragment}
+  data-moved-to={href}
+  data-pagefind-ignore=""
+  aria-label={ui.sectionMoved}
+>
+  <MovedSectionRoot.Title>{ui.sectionMoved}</MovedSectionRoot.Title>
+  <MovedSectionRoot.Body><a href={href}>{title}</a></MovedSectionRoot.Body>
+</MovedSectionRoot>

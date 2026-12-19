@@ -1,7 +1,6 @@
 ---
 import { Code } from "astro:components";
-import Tabs from "./Tabs.astro";
-import Tab from "./Tab.astro";
+import CodeTabs from "./CodeTabs.astro";
 import { CodeGroupRoot } from "./CodeGroup.styles.js";
 import { MarkdownCodeBlockStyles } from "./MarkdownCodeBlock.styles.js";
 import { SyntaxHighlightStyles } from "./SyntaxHighlight.styles.js";
@@ -9,51 +8,36 @@ import { codeGroupHighlighting } from "../theme/shiki-theme.js";
 import type { CodeGroupProps as Props } from "./props.js";
 const { label = "Code examples", items } = Astro.props;
 const highlight = codeGroupHighlighting();
+const isDiff = (language?: string) =>
+  language === "diff" || language === "patch";
 ---
 
 <MarkdownCodeBlockStyles />
 <SyntaxHighlightStyles />
-<CodeGroupRoot>
-  <Tabs label={label}>
-    {
-      items.map((item) => (
-        <Tab label={item.label}>
-          {item.language && (
-            <CodeGroupRoot.Caption>{item.language}</CodeGroupRoot.Caption>
-          )}
-          <cookbook-code-block
-            class="td-code-block"
-            data-element="MarkdownCodeBlock"
-            data-diff={
-              item.language === "diff" || item.language === "patch"
-                ? ""
-                : undefined
-            }
-          >
-            <Code
-              code={item.code}
-              lang={
-                item.language === "patch" ? "diff" : (item.language ?? "text")
-              }
-              theme={highlight.theme}
-              transformers={highlight.transformers}
-              embeddedLangs={highlight.langs}
-            />
-            <button
-              type="button"
-              data-element="CopyButton"
-              data-copy-code
-              aria-label="Copy code"
-              title="Copy code"
-            >
-              <span data-element="CopyIcon" data-copy-icon aria-hidden="true" />
-            </button>
-          </cookbook-code-block>
-        </Tab>
-      ))
-    }
-  </Tabs>
-</CodeGroupRoot>
-<script>
-  import "../client/code-copy.js";
-</script>
+<CodeTabs
+  root={CodeGroupRoot}
+  label={label}
+  labels={items.map((item) => item.label)}
+>
+  {
+    (index: number) => (
+      <cookbook-code-block
+        class="td-code-block"
+        data-element="MarkdownCodeBlock"
+        data-diff={isDiff(items[index]!.language) ? "" : undefined}
+      >
+        <Code
+          code={items[index]!.code}
+          lang={
+            items[index]!.language === "patch"
+              ? "diff"
+              : (items[index]!.language ?? "text")
+          }
+          theme={highlight.theme}
+          transformers={highlight.transformers}
+          embeddedLangs={highlight.langs}
+        />
+      </cookbook-code-block>
+    )
+  }
+</CodeTabs>

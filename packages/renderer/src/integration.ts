@@ -6,7 +6,7 @@ import {
 import { resolveSiteLogo, type SiteLogoSet } from "./site-logo.js";
 import { assertTastyOutput } from "./output-styles.js";
 import { adaptPagefindUI } from "./pagefind-adapter.js";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import {
   cp,
   mkdir,
@@ -17,7 +17,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { dirname, extname, join, resolve, sep } from "node:path";
+import { dirname, extname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import mdx from "@astrojs/mdx";
 import * as pagefind from "pagefind";
@@ -40,6 +40,10 @@ import {
 } from "./navigation.js";
 import { rehypeMermaid, satteriMermaid } from "./markdown/rehype-mermaid.js";
 import { rehypeAlerts, satteriAlerts } from "./markdown/rehype-alerts.js";
+import {
+  rehypeHeadingIds,
+  satteriHeadingIds,
+} from "./markdown/rehype-heading-ids.js";
 import {
   rehypeTableAlignment,
   satteriTableAlignment,
@@ -512,6 +516,35 @@ function configuredCookbook(options: CookbookOptions): AstroIntegration {
                 },
               },
               {
+                // On Windows, Vite's real paths keep 8.3 short names (RUNNER~1)
+                // until a `net use` call it starts returns, then expand them:
+                // one React file bundled under two spellings is two React
+                // instances, and hooks then fail. Where Vite bundles React, it
+                // gets one spelling; where Vite keeps it external, Node's own
+                // resolution already gives one instance.
+                name: "cookbook-server-react",
+                enforce: "pre",
+                apply: "build",
+                async resolveId(id, importer, options) {
+                  if (
+                    this.environment.config.consumer !== "server" ||
+                    !/^react(?:-dom)?(?:\/|$)/.test(id)
+                  )
+                    return;
+                  const resolved = await this.resolve(id, importer, {
+                    ...options,
+                    skipSelf: true,
+                  });
+                  if (
+                    !resolved ||
+                    resolved.external ||
+                    !isAbsolute(resolved.id)
+                  )
+                    return resolved;
+                  return { ...resolved, id: realpathSync.native(resolved.id) };
+                },
+              },
+              {
                 name: "cookbook-react-runtime",
                 enforce: "post",
                 configResolved(config) {
@@ -949,6 +982,7 @@ function registerCookbookMarkdownPlugins(processor: {
     const plugins = Array.isArray(options.rehypePlugins)
       ? options.rehypePlugins
       : [];
+    if (!plugins.includes(rehypeHeadingIds)) plugins.push(rehypeHeadingIds);
     if (!plugins.includes(rehypeMermaid)) plugins.push(rehypeMermaid);
     if (!plugins.includes(rehypeAlerts)) plugins.push(rehypeAlerts);
     if (!plugins.includes(rehypeTableAlignment))
@@ -962,6 +996,7 @@ function registerCookbookMarkdownPlugins(processor: {
     const plugins = Array.isArray(options.hastPlugins)
       ? options.hastPlugins
       : [];
+    if (!plugins.includes(satteriHeadingIds)) plugins.push(satteriHeadingIds);
     if (!plugins.includes(satteriMermaid)) plugins.push(satteriMermaid);
     if (!plugins.includes(satteriAlerts)) plugins.push(satteriAlerts);
     if (!plugins.includes(satteriTableAlignment))
@@ -1090,6 +1125,7 @@ function virtualDocsPlugin(
     entries: Array<{
       absolutePath: string;
       assets?: Array<{ sourcePath?: string }>;
+      dependencies?: string[];
       mdx?: boolean;
       route: string;
       transformedBody: string;
@@ -1103,14 +1139,19 @@ function virtualDocsPlugin(
   let contentPromise: Promise<VirtualContent> | undefined;
   let mdxRecords: MdxRecord[] = [];
   const watchedPaths = new Set<string>();
+  // A failed load knows no included files, such as one a fence names before
+  // it exists, so any change in the content roots retries it.
+  let loadFailed = false;
 
   async function loadContent(): Promise<VirtualContent> {
     contentPromise ??= Promise.resolve(getContent()) as Promise<VirtualContent>;
     let content: VirtualContent;
     try {
       content = await contentPromise;
+      loadFailed = false;
     } catch (error) {
       contentPromise = undefined;
+      loadFailed = true;
       throw error;
     }
     mdxRecords = content.entries.flatMap((entry, index) =>
@@ -1144,7 +1185,9 @@ function virtualDocsPlugin(
           !watchedPaths.has(path) &&
           !(
             owned &&
-            (/\.mdx?$/i.test(path) || path.endsWith("/cookbook.lock.json"))
+            (loadFailed ||
+              /\.mdx?$/i.test(path) ||
+              path.endsWith("/cookbook.lock.json"))
           )
         )
           return;
@@ -1189,6 +1232,11 @@ function virtualDocsPlugin(
             if (!asset.sourcePath) continue;
             watchedPaths.add(asset.sourcePath);
             this.addWatchFile(asset.sourcePath);
+          }
+          // Files that code fences include with file=.
+          for (const path of entry.dependencies ?? []) {
+            watchedPaths.add(path);
+            this.addWatchFile(path);
           }
         }
         const loaders = mdxRecords

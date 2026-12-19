@@ -8,12 +8,20 @@ import {
   runWithCollector,
 } from "@tenphi/tasty/ssr";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  PREVIEW_APPEARANCE_HEAD,
+  PREVIEW_APPEARANCE_MESSAGE,
+} from "./client/preview-appearance.js";
 import { PREVIEW_HEIGHT_MESSAGE } from "./client/preview-height.js";
 import {
   PreviewRoot,
   previewHeightStyles,
 } from "./components/Preview.styles.js";
-import { buildPreview, previewHeightReporter } from "./preview-document.js";
+import {
+  buildPreview,
+  previewAppearanceListener,
+  previewHeightReporter,
+} from "./preview-document.js";
 
 let root: string;
 let publicDir: string;
@@ -258,6 +266,88 @@ describe("preview frame reporter", () => {
     expect(post).toHaveBeenCalledExactlyOnceWith(
       { type: PREVIEW_HEIGHT_MESSAGE, height: 200 },
       "*",
+    );
+  });
+});
+
+describe("preview appearance", () => {
+  const head =
+    '<!doctype html><html data-theme="light" data-contrast="normal"><meta charset="utf-8"><meta name="color-scheme" content="light">';
+
+  it("starts a following frame light and normal, and leaves others as they were", async () => {
+    const markup = await build({ html: "<p>Hi</p>", appearance: true });
+    expect(markup).toMatchObject({
+      document: `${head}<style></style><p>Hi</p>`,
+      sandbox: "allow-forms",
+    });
+    expect(markup.document).toMatch(PREVIEW_APPEARANCE_HEAD);
+    // View source shows what the author wrote.
+    expect(markup.source).toBe(
+      '<!doctype html><meta charset="utf-8"><style></style><p>Hi</p>',
+    );
+    expect((await build({ html: "<p>Hi</p>" })).document).not.toContain(
+      "data-theme",
+    );
+  });
+
+  it("listens in a scripted frame, after the reporter and before authored code", async () => {
+    const preview = await build({ javascript: "go();", appearance: true });
+    expect(preview.document).toBe(
+      `${head}<script>${previewHeightReporter}</script>` +
+        `<script>${previewAppearanceListener}</script>` +
+        "<style></style><script>go();</script>",
+    );
+    expect(preview.sandbox).toBe("allow-forms allow-scripts");
+    expect((await build({ javascript: "go();" })).document).not.toContain(
+      PREVIEW_APPEARANCE_MESSAGE,
+    );
+  });
+
+  // Runs the listener against stand-ins for the frame's globals.
+  function runListener() {
+    const page = {};
+    const scheme = { setAttribute: vi.fn() };
+    const root = { dataset: {} as Record<string, string> };
+    let onMessage = (_event: { data: unknown; source: unknown }) => {};
+    new Function(
+      "document",
+      "parent",
+      "addEventListener",
+      previewAppearanceListener,
+    )(
+      { documentElement: root, querySelector: () => scheme },
+      page,
+      (type: string, listener: typeof onMessage) => {
+        if (type === "message") onMessage = listener;
+      },
+    );
+    return {
+      root,
+      scheme,
+      send: (data: unknown, source: unknown = page) =>
+        onMessage({ data, source }),
+    };
+  }
+
+  it("applies only its own page's message with known values", () => {
+    const { root, scheme, send } = runListener();
+    const dark = {
+      type: PREVIEW_APPEARANCE_MESSAGE,
+      theme: "dark",
+      contrast: "more",
+    };
+    send(dark, {});
+    send({ ...dark, type: "other" });
+    send({ ...dark, theme: "sepia" });
+    send({ ...dark, contrast: "less" });
+    send(null);
+    expect(root.dataset).toEqual({});
+    expect(scheme.setAttribute).not.toHaveBeenCalled();
+    send(dark);
+    expect(root.dataset).toEqual({ theme: "dark", contrast: "more" });
+    expect(scheme.setAttribute).toHaveBeenCalledExactlyOnceWith(
+      "content",
+      "dark",
     );
   });
 });

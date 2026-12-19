@@ -39,6 +39,42 @@ test("the first click loads the router while keeping the outgoing page visible",
   ).toBe(true);
 });
 
+test("client navigation loads UniAria only for pages that use it", async ({
+  page,
+}) => {
+  await page.goto("/manual/guide/");
+  const follow = async (path: string) => {
+    await page
+      .locator(`cookbook-sidebar a[href="${path}"]`)
+      .evaluate((link: HTMLAnchorElement) => link.click());
+    await expect(page).toHaveURL(new RegExp(`${path}?$`));
+  };
+  const defined = () =>
+    page.evaluate(() => customElements.get("cookbook-tabs") !== undefined);
+  // Neither page has tabs or an Example, and the wide layout has no section
+  // popover.
+  await follow("/manual/contents/");
+  await follow("/manual/guide/");
+  expect(
+    await page.evaluate(() =>
+      document.querySelector("cookbook-tabs, cookbook-toolbar"),
+    ),
+  ).toBeNull();
+  expect(await defined()).toBe(false);
+
+  // A page with tabs has them running before it goes in, so its panels
+  // never all show and then jump.
+  await page.evaluate(() =>
+    document.addEventListener("astro:after-swap", () =>
+      Object.assign(window, {
+        tabsAtSwap: customElements.get("cookbook-tabs") !== undefined,
+      }),
+    ),
+  );
+  await follow("/manual/examples/");
+  expect(await page.evaluate(() => (window as any).tabsAtSwap)).toBe(true);
+});
+
 test("a failed router download falls back to native document navigation", async ({
   page,
 }) => {

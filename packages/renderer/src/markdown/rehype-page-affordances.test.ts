@@ -74,4 +74,60 @@ describe("Markdown page affordances", () => {
 
     expect(tree.children[0]).toBe(pre);
   });
+
+  it("carries line marks to the block and puts a whole included file in a disclosure", () => {
+    const code = (properties: Record<string, unknown>) => ({
+      type: "element",
+      tagName: "pre",
+      properties,
+      children: [
+        {
+          type: "element",
+          tagName: "code",
+          properties: {},
+          children: [{ type: "text", value: "const x = 1;" }],
+        },
+      ],
+    });
+    const tree = {
+      type: "root",
+      children: [
+        code({
+          "data-language": "ts",
+          "data-diff": "",
+          "data-line-marks": "",
+        }),
+        code({
+          "data-language": "ts",
+          "data-full-source": "docs/examples/Field.ts",
+        }),
+      ],
+    };
+
+    rehypePageAffordances()(tree);
+
+    expect(tree.children[0]).toMatchObject({
+      tagName: "cookbook-code-block",
+      properties: { dataDiff: "", dataLineMarks: "" },
+    });
+    expect(tree.children[1]).toMatchObject({
+      tagName: "details",
+      children: [
+        {
+          tagName: "summary",
+          children: [
+            {
+              tagName: "code",
+              children: [{ type: "text", value: "docs/examples/Field.ts" }],
+            },
+          ],
+        },
+        {
+          tagName: "cookbook-code-block",
+          properties: { dataDiff: undefined, dataLineMarks: undefined },
+          children: [{ tagName: "pre" }, { tagName: "button" }],
+        },
+      ],
+    });
+  });
 });

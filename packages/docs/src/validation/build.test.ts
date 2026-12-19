@@ -98,6 +98,34 @@ it("resolves pages from Astro's file build format", async () => {
   });
 });
 
+it("keeps the anchors that legacy heading IDs and moved sections need", async () => {
+  const directory = await fixture();
+  const entry = {
+    route: "/",
+    frontmatter: {},
+    headings: [{ depth: 2, text: "New", slug: "new", aliases: ["top"] }],
+    movedSections: [
+      { fragment: "moved", href: "/manual/other/", title: "Other" },
+    ],
+  };
+  const graph = {
+    routes: [{ route: "/" }],
+    config: { build: { trailingSlash: "always" } },
+    entryByRoute: (route: string) => (route === "/" ? entry : undefined),
+  } as unknown as Parameters<typeof validateBuiltDocs>[0]["graph"];
+  const report = await validateBuiltDocs({ directory, graph });
+  expect(
+    report.diagnostics.filter(
+      (item) => item.code === "DOCS_OUTPUT_FRAGMENT_MISSING",
+    ),
+  ).toEqual([
+    expect.objectContaining({
+      message:
+        "/manual/#moved has no anchor, so old links to it lose their section.",
+      file: "index.html",
+    }),
+  ]);
+});
 it("reports a missing build separately from a successful preflight", async () => {
   expect(
     await validateBuiltDocs({ directory: "/nonexistent-cookbook-output" }),

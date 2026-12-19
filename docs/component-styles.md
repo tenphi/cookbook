@@ -75,10 +75,10 @@ parts:
 | Header, title, and navigation | `HeaderFrame`, `Header`, `SiteLogo`, `HeaderLinks`, `TopNavigation`, `LanguageSelect`, `VersionSwitcher`, `SocialIcons` |
 | Sidebar and mobile menu       | `Sidebar`, `MobileMenuToggle`, `MobileNavigationTabs`, `MobileMenuFooter`                                               |
 | Article text and headings     | `Markdown`, `MarkdownHeading`, `MarkdownTable`, `Heading`, `MainContent`, `Banner`                                      |
-| Code and diagrams             | `MarkdownCodeBlock`, `MarkdownInlineCode`, `SyntaxHighlight`, `CodeGroup`, `Mermaid`                                    |
+| Code and diagrams             | `MarkdownCodeBlock`, `MarkdownInlineCode`, `SyntaxHighlight`, `CodeGroup`, `CodeTabs`, `Mermaid`                        |
 | Search                        | `SearchButton`, `Search`, `SearchResults`                                                                               |
 | Table of contents             | `TableOfContents`, `MobileTableOfContents`, `TableOfContentsLayout`                                                     |
-| Cards, notes, and tabs        | `Card`, `CardGrid`, `Callout`, `MarkdownAlert`, `Tabs`, `Tab`, `Steps`, `Preview`                                       |
+| Cards, notes, and tabs        | `Card`, `CardGrid`, `Callout`, `MovedSection`, `MarkdownAlert`, `Tabs`, `Tab`, `Steps`, `Preview`, `Example`            |
 | Home page hero                | `Hero`                                                                                                                  |
 | Page layout                   | `PageFrame`, `Layout`, `MainPane`                                                                                       |
 | Footer and page controls      | `Footer`, `Pagination`, `PageActions`, `ThemeSelect`                                                                    |
@@ -131,7 +131,7 @@ it stays complete when a surface changes.
 
 - `Markdown`: `Block`, `BlockSpacing`, `HeadingSpacing`, `List`, `CompactItem`, `ListItem`, `DefinitionTerm`, `DefinitionDescription`, `Link`, `HoverLink`, `Quote`, `Rule`, `Details`, `HoverDetails`, `Summary`, `OpenSummary`, `SummaryMarker`, `SummaryIcon`, `OpenSummaryIcon`, `Code`
 - `MarkdownHeading`: `Heading`, `Link`, `RevealedLink`, `HoverLink`, `LinkIcon`, `CopiedLink`, `CopiedLinkIcon`, `CopiedIcon`
-- `MarkdownCodeBlock`: `Pre`, `CopyButton`, `HoverCopyButton`, `CopiedButton`, `CopyIcon`, `CopiedIcon`, `Code`, `Diff`, `DiffCode`, `DiffLine`, `EmptyDiffLine`, `InsertedLine`, `DeletedLine`
+- `MarkdownCodeBlock`: `Pre`, `CopyButton`, `HoverCopyButton`, `CopiedButton`, `CopyIcon`, `CopiedIcon`, `Code`, `Diff`, `DiffCode`, `DiffLine`, `EmptyDiffLine`, `InsertedLine`, `DeletedLine`, `MarkedLine`, `InsertedMarker`, `DeletedMarker`
 - `MarkdownInlineCode`: None
 - `MarkdownTable`: `Table`, `Cell`, `LastBodyRowCell`, `HeaderCell`, `Scroll`
 - `MarkdownAlert`: `Title`, `FirstContent`
@@ -144,12 +144,15 @@ it stays complete when a surface changes.
 - `Card`: `Heading2`, `Heading3`, `Paragraph`, `Body`
 - `CardGrid`: `Card`
 - `Callout`: `Title`, `Body`
-- `CodeGroup`: `Caption`, `MarkdownCodeBlock`, `Pre`, `Code`
-- `Tab`: `Heading`, `HiddenHeading`, `Body`
-- `Tabs`: `List`, `Tab`, `Button`, `SelectedButton`, `FocusedButton`
+- `MovedSection`: `Title`, `Body`
+- `CodeGroup`: `List`, `Tab`, `Panel`, `CopyButton`, `CopyIcon`, `Caption`, `Pre`, `Disclosure`, `Summary`
+- `CodeTabs`: `List`, `Tab`, `Panel`, `CopyButton`, `CopyIcon`, `Caption`, `Pre`, `Disclosure`, `Summary`
+- `Tab`: `Heading`, `Body`
+- `Tabs`: `List`, `Tab`, `Panel`
 - `Steps`: `Item`, `Marker`
 - `Hero`: `Visual`, `DarkVisual`, `LightVisual`, `Stack`, `Copy`, `Title`, `Tagline`, `Actions`, `Action`, `HoverAction`, `PrimaryAction`, `SecondaryAction`, `MinimalAction`, `ActionIcon`
 - `Preview`: `Caption`, `Stage`, `Frame`, `Code`, `Summary`, `HoverSummary`, `ActiveSummary`, `Pre`
+- `Example`: `Body`, `Showcase`, `Demo`, `Caption`, `Name`, `Toolbar`, `Widths`, `Width`, `Control`, `Stage`, `Viewport`, `Frame`, `ResizeHandle`, `Grip`, `Outcome`, `CodeTabs`
 - `SiteLogo`: `Image`, `Light`, `Dark`
 - `Logo`: `Svg`, `Mark`
 - `PageActions`: `Control`, `Hover`, `Active`, `Focus`, `Pending`, `Status`, `Icon`, `CopyIcon`, `DownloadIcon`
@@ -366,19 +369,27 @@ changes only the start token. For example, `Callout: { "$margin-block-end": "3x"
 changes the end spacing while retaining Markdown's spacing before the callout.
 Document foundations reset these tokens on every element to prevent inheritance
 into nested content. Markdown's spacing stops at component anatomy:
-`Tabs.Tab`, `Tab.Body`, `CodeGroup.MarkdownCodeBlock`, `Card.Body`, and
-`CardGrid.Card` reset both tokens, so tab panels, code under a caption, card
-bodies, and cards in a grid keep their component gaps. Set the start token on
+`Tabs.Panel`, `Tab.Body`, `Card.Body`, and `CardGrid.Card` reset both tokens,
+so tab panels, card bodies, and cards in a grid keep their component gaps. Set the start token on
 those sub-elements to add space back. For content-panel padding, use `MainContent.Panel`'s
 `$padding-block-start` and `$padding-block-end` tokens in the same way.
+`MainContent.Panel`, `Container` and `ContentSpacing` style only the layout's
+panels, the content area's own children, so a component in a page that names
+its parts `Panel` or `Container` keeps its own styles.
 
 ### Code blocks and syntax highlighting
 
-Code fences and `CodeGroup` use the same `MarkdownCodeBlock` style tree. Its
-root `$copy-button-size` defaults to `2rem`; the copy control and vertical
-padding share it, keeping equal top, right, and bottom insets on one-line
-snippets. The padding follows the `code` preset's line height. Override it with
+Code fences use the `MarkdownCodeBlock` style tree. Its root
+`$copy-button-size` defaults to `2rem`; the copy control and vertical padding
+share it, keeping equal top, right, and bottom insets on one-line snippets. The
+padding follows the `code` preset's line height. Override it with
 `theme.styles.MarkdownCodeBlock` when changing the control size or code layout.
+`CodeGroup` and an Example's sources keep that tree inside `CodeTabs`: each
+panel is the code's surface, styled by `CodeTabs.Pre`, and the tab row ends
+with one copy control for the open tab, as tall as the tabs beside it. The tab
+styles build on each other: `theme.styles.Tabs` reaches authored tabs, code
+groups and Example sources, `theme.styles.CodeTabs` code groups and Example
+sources, and `theme.styles.CodeGroup` only code groups.
 
 Shiki classifies code; Tasty renders every token using Glaze's semantic syntax
 colors. Customize token rules with `theme.styles.SyntaxHighlight`, or their
@@ -389,7 +400,11 @@ to the page background's saturation, in dark mode. Set
 syntax text and token contrast resolve against that surface. Code fences, including
 MDX and diff blocks, use the `.tasty-code` root class, `data-syntax-*` modifiers, and
 `data-diff` on the owning code-block wrapper. Diff lines carry
-`data-inserted`/`data-deleted` with `data-element="Line"`. Custom Shiki
+`data-inserted`/`data-deleted` with `data-element="Line"`. Lines a fence marks
+with [`{2}`, `ins=` or `del=`](./authoring.mdx#code-from-files) also set
+`data-diff`, carry `data-marked`, `data-inserted` or `data-deleted`, and add
+`data-line-marks` to the wrapper, which `InsertedMarker` and `DeletedMarker`
+use to draw the `+` and `-` the code itself lacks. Custom Shiki
 transformers may add root classes; token anatomy and state use identities or
 modifiers. Unsupported token classes or inline declarations fail with a
 configuration hint.
@@ -415,10 +430,10 @@ confirmation with `MarkdownHeading.CopiedLink`, `MarkdownHeading.CopiedLinkIcon`
 The production build rejects style attributes, style blocks (including inside
 shadow-root templates), and non-Tasty stylesheets throughout documentation HTML.
 It parses actual markup, so escaped examples and strings in scripts are allowed.
-The explicit exception is the separate document in a sandboxed `Preview` iframe;
-it cannot access its parent's origin. Configure its size with
-`theme.styles.Preview.Frame`, or one preview's minimum height with its `height`
-prop. For a preview that runs scripts, a client script sets the frame's
+The explicit exception is the separate document in a sandboxed `Preview` or
+`Example` iframe; it cannot access its parent's origin. Configure its size with
+`theme.styles.Preview.Frame` (`theme.styles.Example.Frame` for examples), or
+one preview's minimum height with its `height` prop. For a preview that runs scripts, a client script sets the frame's
 `height` to its content plus its `buffer` prop, within the frame's `min-height`
 and `max-height` (by default `10rem` and the window's height). The
 documentation shell works under the CSP directive `style-src-attr 'none'`: it

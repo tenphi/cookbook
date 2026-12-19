@@ -414,6 +414,7 @@ export const COOKBOOK_COMPONENT_NAMES = [
   "Card",
   "CardGrid",
   "Callout",
+  "MovedSection",
   "CodeGroup",
   "Tab",
   "Footer",
@@ -441,6 +442,8 @@ export const COOKBOOK_COMPONENT_NAMES = [
   "PackageVersion",
   "VersionSwitcher",
   "Preview",
+  "Example",
+  "CodeTabs",
   "Sidebar",
   "SocialIcons",
   "Steps",
@@ -616,8 +619,19 @@ export const COOKBOOK_COMPONENT_SUB_ELEMENTS = {
   Card: ["Heading2", "Heading3", "Paragraph", "Body"],
   CardGrid: ["Card"],
   Callout: ["Title", "Body"],
-  CodeGroup: ["Caption", "MarkdownCodeBlock", "Pre", "Code"],
-  Tab: ["Heading", "HiddenHeading", "Body"],
+  MovedSection: ["Title", "Body"],
+  CodeGroup: [
+    "List",
+    "Tab",
+    "Panel",
+    "CopyButton",
+    "CopyIcon",
+    "Caption",
+    "Pre",
+    "Disclosure",
+    "Summary",
+  ],
+  Tab: ["Heading", "Body"],
   MobileTableOfContents: [
     "Summary",
     "List",
@@ -706,6 +720,9 @@ export const COOKBOOK_COMPONENT_SUB_ELEMENTS = {
     "EmptyDiffLine",
     "InsertedLine",
     "DeletedLine",
+    "MarkedLine",
+    "InsertedMarker",
+    "DeletedMarker",
   ],
   MarkdownHeading: [
     "Heading",
@@ -768,6 +785,35 @@ export const COOKBOOK_COMPONENT_SUB_ELEMENTS = {
     "ActiveSummary",
     "Pre",
   ],
+  Example: [
+    "Body",
+    "Showcase",
+    "Demo",
+    "Caption",
+    "Name",
+    "Toolbar",
+    "Widths",
+    "Width",
+    "Control",
+    "Stage",
+    "Viewport",
+    "Frame",
+    "ResizeHandle",
+    "Grip",
+    "Outcome",
+    "CodeTabs",
+  ],
+  CodeTabs: [
+    "List",
+    "Tab",
+    "Panel",
+    "CopyButton",
+    "CopyIcon",
+    "Caption",
+    "Pre",
+    "Disclosure",
+    "Summary",
+  ],
   Sidebar: [
     "Backdrop",
     "OpenBackdrop",
@@ -808,7 +854,7 @@ export const COOKBOOK_COMPONENT_SUB_ELEMENTS = {
   ],
   Steps: ["Item", "Marker"],
   SocialIcons: ["Link", "HoverLink", "Icon"],
-  Tabs: ["List", "Tab", "Button", "SelectedButton", "FocusedButton"],
+  Tabs: ["List", "Tab", "Panel"],
   TableOfContents: [
     "Heading",
     "List",
@@ -983,7 +1029,11 @@ export interface DocsConfig {
   tableOfContents?: false | TableOfContentsConfig;
   /** Content and lock directory, relative to docs.config.ts (or the inline root). */
   root?: string;
-  /** Old public routes mapped to current document routes. */
+  /**
+   * Old public routes mapped to current document routes. A key with a
+   * fragment, such as `/dsl#old-section`, moves one section of an existing page
+   * to another page's section, such as `/states#new-section`.
+   */
   redirects?: Record<string, string>;
   site?: SiteConfig;
   head?: HeadConfig[];
@@ -1072,8 +1122,23 @@ export interface DocsFrontmatter {
 export interface DocsHeading {
   depth: number;
   text: string;
+  /** The heading's canonical ID: its explicit `{#id}`, or the generated slug. */
   slug: string;
+  /** True when the author set the ID with a `{#id}` block. */
+  explicit?: boolean;
+  /** Legacy IDs from the `{#id #old-id}` block that still reach this heading. */
+  aliases?: string[];
   line?: number;
+}
+
+/** A fragment of this page that `redirects` sends to another page's section. */
+export interface DocsMovedSection {
+  /** The old fragment on this page, without `#`. */
+  fragment: string;
+  /** The destination's public URL, with the Astro base and canonical fragment. */
+  href: string;
+  /** The destination section's heading, or the destination page's title. */
+  title: string;
 }
 
 export interface DocsReference {
@@ -1105,10 +1170,21 @@ export interface DocsEntry {
   frontmatter: DocsFrontmatter;
   headings: DocsHeading[];
   body: string;
+  /**
+   * The body the renderer compiles: links and assets point at public routes, a
+   * fence with `file=` holds the file's code, a `full` fence is followed by a
+   * `full-source` fence with the whole file, and each heading's `{#id}` block
+   * is written back encoded, for `readHeadingIdsMarker` from
+   * `@tenphi/docs/markdown` to read.
+   */
   transformedBody: string;
   ast: Root;
   links: DocsReference[];
   assets: DocsAsset[];
+  /** Old fragments of this page that `redirects` moved to other pages. */
+  movedSections?: DocsMovedSection[];
+  /** Files the page's code fences include with `file=`, for development to watch. */
+  dependencies?: string[];
   trust: "markdown" | "mdx";
   package?: { requested: string; resolved: string };
 }

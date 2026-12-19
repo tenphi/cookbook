@@ -768,6 +768,14 @@
                 }
               }
             },
+            "MovedSection": {
+              "type": "object",
+              "propertyNames": {
+                "not": {
+                  "const": "mode"
+                }
+              }
+            },
             "CodeGroup": {
               "type": "object",
               "propertyNames": {
@@ -909,6 +917,22 @@
               }
             },
             "Preview": {
+              "type": "object",
+              "propertyNames": {
+                "not": {
+                  "const": "mode"
+                }
+              }
+            },
+            "Example": {
+              "type": "object",
+              "propertyNames": {
+                "not": {
+                  "const": "mode"
+                }
+              }
+            },
+            "CodeTabs": {
               "type": "object",
               "propertyNames": {
                 "not": {
