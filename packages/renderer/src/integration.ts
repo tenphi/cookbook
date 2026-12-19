@@ -17,7 +17,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { dirname, extname, join, resolve, sep } from "node:path";
+import { dirname, extname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import mdx from "@astrojs/mdx";
 import * as pagefind from "pagefind";
@@ -516,19 +516,32 @@ function configuredCookbook(options: CookbookOptions): AstroIntegration {
                 },
               },
               {
-                // A server build bundles React for every page it renders, so
-                // each importer must reach the same file: on Windows with pnpm,
-                // Tasty's and React DOM's `react` could resolve to two spellings
-                // of one path, two module instances, and hooks then fail.
+                // On Windows, Vite's real paths keep 8.3 short names (RUNNER~1)
+                // until a `net use` call it starts returns, then expand them:
+                // one React file bundled under two spellings is two React
+                // instances, and hooks then fail. Where Vite bundles React, it
+                // gets one spelling; where Vite keeps it external, Node's own
+                // resolution already gives one instance.
                 name: "cookbook-server-react",
                 enforce: "pre",
                 apply: "build",
-                resolveId(id) {
+                async resolveId(id, importer, options) {
                   if (
-                    this.environment.config.consumer === "server" &&
-                    /^react(?:-dom)?(?:\/|$)/.test(id)
+                    this.environment.config.consumer !== "server" ||
+                    !/^react(?:-dom)?(?:\/|$)/.test(id)
                   )
-                    return realpathSync.native(packageRequire.resolve(id));
+                    return;
+                  const resolved = await this.resolve(id, importer, {
+                    ...options,
+                    skipSelf: true,
+                  });
+                  if (
+                    !resolved ||
+                    resolved.external ||
+                    !isAbsolute(resolved.id)
+                  )
+                    return resolved;
+                  return { ...resolved, id: realpathSync.native(resolved.id) };
                 },
               },
               {
