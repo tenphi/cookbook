@@ -217,7 +217,11 @@ try {
           : manager === "pnpm"
             ? "pnpm@11.24.0"
             : "npm@11.10.0",
-      scripts: { build: "astro build", "check-build": "cookbook check-build" },
+      scripts: {
+        build: "astro build",
+        "build:nested": "astro build --root nested",
+        "check-build": "cookbook check-build",
+      },
       dependencies: {
         "@tenphi/docs": fileDependency("tenphi-docs-"),
         "@tenphi/renderer": fileDependency("tenphi-renderer-"),
@@ -573,6 +577,27 @@ if (globalThis.__tenphiCookbookTastyRuntime?.units?.gutter !== '24px')
         "The consumer's !@md override was not applied to its logo.",
       );
     }
+    // This Astro root has its own manifest but inherits Cookbook from its parent.
+    const nested = join(site, "nested");
+    await mkdir(join(nested, "docs"), { recursive: true });
+    await writeFile(join(nested, "package.json"), '{"type":"module"}');
+    await writeFile(
+      join(nested, "astro.config.mjs"),
+      'import cookbook from "@tenphi/cookbook"; export default { integrations: [cookbook()] };',
+    );
+    await writeFile(
+      join(nested, "docs", "index.mdx"),
+      `---
+title: Guide
+---
+import { Example } from "@tenphi/cookbook/components";
+
+<Example title="Packed example" html="Hello" />
+`,
+    );
+    await runManager(["run", "build:nested"], { cwd: site });
+    const guide = await readFile(join(nested, "dist", "index.html"), "utf8");
+    assert.match(guide, /<iframe\b[^>]*title="Packed example"/);
     console.log(
       `Clean ${manager} installation, custom styling, Astro ${astro} build and output check passed using only packed workspace artifacts.`,
     );
