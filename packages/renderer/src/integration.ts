@@ -663,6 +663,9 @@ function configuredCookbook(options: CookbookOptions): AstroIntegration {
               ),
             ],
             resolve: {
+              // A nested Astro root may declare neither package locally.
+              // Vite must compile the .astro files behind both component exports.
+              noExternal: ["@tenphi/cookbook", "@tenphi/renderer"],
               // Content and its component modules can live outside the
               // site's folder (`root: ".."`, as with --source), where Node
               // resolution cannot reach the site's node_modules. Resolve
