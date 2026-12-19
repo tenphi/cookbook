@@ -999,6 +999,46 @@ test("footer credit keeps its space and pagination uses heading weight", async (
   expect(title).toEqual(heading);
 });
 
+test("page actions share the control height, and pagination links are outline buttons", async ({
+  page,
+}) => {
+  await page.goto("/manual/guide/");
+  const actions = page.locator("cookbook-page-actions").locator("button, a");
+  await expect(actions).toHaveCount(2);
+  const [copy, download] = await actions.evaluateAll((items) =>
+    items.map((item) => ({
+      height: item.getBoundingClientRect().height,
+      shadow: getComputedStyle(item).boxShadow,
+    })),
+  );
+  // Only the button gets the control height from the document.
+  expect(download!.height).toBeCloseTo(copy!.height, 1);
+  expect(copy!.shadow).not.toBe("none");
+  const links = page.locator("[data-element=Pagination] > a");
+  await expect(links).not.toHaveCount(0);
+  for (const link of await links.all())
+    await expect(link).toHaveCSS("box-shadow", copy!.shadow);
+});
+
+test("copy buttons in code tabs center their icon as a grid", async ({
+  page,
+}) => {
+  for (const path of ["/manual/", "/manual/examples/"]) {
+    await page.goto(path);
+    const button = page
+      .locator("cookbook-tabs > [data-element=CopyButton]")
+      .first();
+    // Chromium centers a block button's child anyway; WebKit puts it at the start.
+    await expect(button).toHaveCSS("display", "grid");
+    const box = (await button.boundingBox())!;
+    const icon = (await button
+      .locator("[data-element=CopyIcon]")
+      .boundingBox())!;
+    expect(icon.x + icon.width / 2).toBeCloseTo(box.x + box.width / 2, 1);
+    expect(icon.y + icon.height / 2).toBeCloseTo(box.y + box.height / 2, 1);
+  }
+});
+
 test("pagination keeps Next first in keyboard order across layouts", async ({
   page,
 }) => {

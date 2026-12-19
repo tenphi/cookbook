@@ -335,10 +335,11 @@ those roles separate makes a sharp control theme or a soft card theme possible
 without one-off component overrides. `header-control-radius` shapes the header
 buttons; see [header control shape](./component-styles.md#header-control-shape).
 
-`button-shadow` lifts outline buttons: page actions, the version switcher, the
-code copy button, and the hero's default action. `button-primary-shadow` lifts
-primary buttons: the hero's and the header's primary links. The outline shadow
-uses the [`shadow` color](#configure-glaze-adaptation), and the primary one the
+`button-shadow` lifts outline buttons: page actions, the previous and next page
+links, the version switcher, the code copy button, and the hero's default
+action. `button-primary-shadow` lifts primary buttons: the hero's and the
+header's primary links. The outline shadow uses the
+[`shadow` color](#configure-glaze-adaptation), and the primary one the
 `accent-shadow` color. Both are transparent in high contrast.
 
 ### Border width

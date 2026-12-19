@@ -13,6 +13,9 @@ export function MarkdownInlineCodeStyles() {
       fill: "#surface-3",
       preset: "inline-code",
       radius: "0.65r",
+      // A table scrolls when its columns don't fit (MarkdownTable's Scroll),
+      // so code in a cell keeps to one line, hyphens included.
+      whiteSpace: { "": null, ":is(th *, td *)": "nowrap" },
     }),
   );
   return null;
