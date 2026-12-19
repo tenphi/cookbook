@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 for (const [site, contentWidth] of [
@@ -1020,37 +1020,57 @@ test("page actions share the control height, and pagination links are outline bu
     await expect(link).toHaveCSS("box-shadow", copy!.shadow);
 });
 
+/** Force pseudo-classes on the nth match of a selector through Chromium's DevTools protocol. */
+async function pseudoStates(page: Page) {
+  const session = await page.context().newCDPSession(page);
+  await session.send("DOM.enable");
+  await session.send("CSS.enable");
+  return async (selector: string, index: number, states: string[]) => {
+    const { root } = await session.send("DOM.getDocument");
+    const { nodeIds } = await session.send("DOM.querySelectorAll", {
+      nodeId: root.nodeId,
+      selector,
+    });
+    await session.send("CSS.forcePseudoState", {
+      nodeId: nodeIds[index]!,
+      forcedPseudoClasses: states,
+    });
+  };
+}
+
+async function tokenColors(page: Page, names: string[]) {
+  return page.evaluate(
+    (names) =>
+      Object.fromEntries(
+        names.map((name) => [
+          name,
+          getComputedStyle(document.documentElement)
+            .getPropertyValue(`--${name}-color`)
+            .trim(),
+        ]),
+      ),
+    names,
+  );
+}
+
 test("page actions and pagination links share the copy button's fills", async ({
   page,
 }) => {
   await page.goto("/manual/guide/");
-  const colors = await page.evaluate(() => {
-    const root = getComputedStyle(document.documentElement);
-    return Object.fromEntries(
-      ["surface-2", "surface-2-hover", "surface-2-pressed"].map((name) => [
-        name,
-        root.getPropertyValue(`--${name}-color`).trim(),
-      ]),
-    );
-  });
+  const colors = await tokenColors(page, [
+    "surface-2",
+    "surface-2-hover",
+    "surface-2-pressed",
+  ]);
   // Press without leaving the page or starting a download.
   await page.evaluate(() =>
     window.addEventListener("click", (event) => event.preventDefault(), true),
   );
-  const controls = page.locator(
-    "cookbook-page-actions button, cookbook-page-actions a, [data-element=Pagination] > a",
-  );
+  const selector =
+    "cookbook-page-actions button, cookbook-page-actions a, [data-element=Pagination] > a";
+  const controls = page.locator(selector);
   await expect(controls).toHaveCount(4);
-  const session = await page.context().newCDPSession(page);
-  await session.send("DOM.enable");
-  await session.send("CSS.enable");
-  const { root } = await session.send("DOM.getDocument");
-  const { nodeIds } = await session.send("DOM.querySelectorAll", {
-    nodeId: root.nodeId,
-    selector:
-      "cookbook-page-actions button, cookbook-page-actions a, [data-element=Pagination] > a",
-  });
-  expect(nodeIds).toHaveLength(4);
+  const force = await pseudoStates(page);
   for (const [index, control] of (await controls.all()).entries()) {
     await expect(control).toHaveCSS("background-color", colors["surface-2"]);
     await control.hover();
@@ -1068,27 +1088,67 @@ test("page actions and pagination links share the copy button's fills", async ({
     await page.mouse.move(0, 0);
     await expect(control).toHaveCSS("background-color", colors["surface-2"]);
     // A touch that starts a scroll sets `:active` alone, and iOS Safari can
-    // leave it set on links: the control keeps its resting fill.
-    await session.send("CSS.forcePseudoState", {
-      nodeId: nodeIds[index]!,
-      forcedPseudoClasses: ["active"],
-    });
+    // leave it set: the control keeps its resting fill.
+    await force(selector, index, ["active"]);
     await expect(control).toHaveCSS("background-color", colors["surface-2"]);
     // A key press shows the pressed fill without a pointer.
-    await session.send("CSS.forcePseudoState", {
-      nodeId: nodeIds[index]!,
-      forcedPseudoClasses: ["active", "focus-visible"],
-    });
+    await force(selector, index, ["active", "focus-visible"]);
     await expect(control).toHaveCSS(
       "background-color",
       colors["surface-2-pressed"],
     );
-    await session.send("CSS.forcePseudoState", {
-      nodeId: nodeIds[index]!,
-      forcedPseudoClasses: [],
-    });
+    await force(selector, index, []);
   }
 });
+
+for (const { path, selector, pressed } of [
+  {
+    path: "/manual/",
+    selector: "cookbook-tabs > [data-element=CopyButton]",
+    pressed: "surface-3-pressed",
+  },
+  {
+    path: "/manual/guide/",
+    selector: "[data-element=SearchButton]",
+    pressed: "surface-2-pressed",
+  },
+  {
+    path: "/manual/prose/",
+    selector: '[data-element="Markdown"] > [data-element="Card"]',
+    pressed: "surface-2-pressed",
+  },
+  {
+    // The hover fill sits in another sub-element and yields while pressed.
+    path: "/manual/guide/",
+    selector: "[data-element=ThemeSelect] > button",
+    pressed: "surface-2-pressed",
+  },
+])
+  test(`${selector} shows its pressed fill only under the pointer`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const colors = await tokenColors(page, [pressed]);
+    // Headers render separate desktop and mobile copies of some controls.
+    const index = await page
+      .locator(selector)
+      .evaluateAll((elements) =>
+        elements.findIndex((element) => element.checkVisibility()),
+      );
+    expect(index).toBeGreaterThanOrEqual(0);
+    const control = page.locator(selector).nth(index);
+    const rest = await control.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+    expect(rest).not.toBe(colors[pressed]);
+    const force = await pseudoStates(page);
+    // A touch that starts a scroll sets `:active` alone, and iOS Safari can
+    // leave it set: the control keeps its resting fill.
+    await force(selector, index, ["active"]);
+    await expect(control).toHaveCSS("background-color", rest);
+    await force(selector, index, ["active", "hover"]);
+    await expect(control).toHaveCSS("background-color", colors[pressed]!);
+  });
 
 test("copy buttons in code tabs center their icon as a grid", async ({
   page,

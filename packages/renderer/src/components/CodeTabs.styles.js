@@ -42,7 +42,7 @@ export const CodeTabsRoot = extendComponent("CodeTabs", TabsRoot, {
       fill: {
         "": "#surface-3",
         "@own(:hover)": "#surface-3-hover",
-        "@own(:active)": "#surface-3-pressed",
+        "@own(@pressed)": "#surface-3-pressed",
       },
       shadow: "$button-shadow",
       radius: "1r",

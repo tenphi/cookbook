@@ -113,7 +113,7 @@ export const ExampleRoot = defineComponent("Example", {
       fill: {
         "": "#surface-3",
         "@own(:hover)": "#surface-3-hover",
-        "@own(:active)": "#surface-3-pressed",
+        "@own(@pressed)": "#surface-3-pressed",
         '@own([aria-pressed="true"])': "#accent-surface",
       },
       shadow: {

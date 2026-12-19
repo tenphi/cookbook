@@ -66,16 +66,17 @@ export const PreviewRoot = defineComponent("Preview", {
     },
     HoverSummary: {
       $: "> details > summary",
+      // ActiveSummary's pressed fill takes over while the summary is pressed.
       fill: {
         "": null,
-        "@own(:hover)": "#surface-2-hover",
+        "@own(:hover) & !@own(@pressed)": "#surface-2-hover",
       },
     },
     ActiveSummary: {
       $: "> details > summary",
       fill: {
         "": null,
-        "@own(:active)": "#surface-2-pressed",
+        "@own(@pressed)": "#surface-2-pressed",
       },
     },
     Pre: {

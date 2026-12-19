@@ -119,7 +119,7 @@ export const ProjectButton = extendComponent("ProjectButton", Button, {
     fill: {
       "": "#surface-2",
       ":hover": "#surface-2-hover",
-      ":active": "#surface-2-pressed",
+      "@pressed": "#surface-2-pressed",
     },
   },
 });

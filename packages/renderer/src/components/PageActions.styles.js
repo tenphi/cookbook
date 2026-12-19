@@ -42,19 +42,12 @@ export const PageActionsRoot = defineComponent("PageActions", {
       // Active's pressed fill takes over while the control is pressed.
       fill: {
         "": null,
-        "@own(:hover) & !@own(:active)": "#surface-2-hover",
+        "@own(:hover) & !@own(@pressed)": "#surface-2-hover",
       },
     },
     Active: {
       $: "button, a",
-      // Pressed under the pointer or from the keyboard. A touch that starts a
-      // scroll sets `:active` alone, and iOS Safari can leave it set on links,
-      // so that keeps the resting fill, as the copy button does.
-      fill: {
-        "": null,
-        "@own(:active) & (@own(:hover) | @own(:focus-visible))":
-          "#surface-2-pressed",
-      },
+      fill: { "": null, "@own(@pressed)": "#surface-2-pressed" },
     },
     Focus: {
       $: "button, a",

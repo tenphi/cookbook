@@ -17,6 +17,9 @@ export const cookbookStates = {
   "@md": "@media(w >= 50rem)",
   "@lg": "@media(w >= 72rem)",
   "@reduced-motion": "@media(prefers-reduced-motion: reduce)",
+  // Pressed under the pointer or from the keyboard. A touch that starts a
+  // scroll sets `:active` alone, and iOS Safari can leave it set.
+  "@pressed": ":active & (:hover | :focus-visible)",
   // Check each selected element's ancestry so isolated sections do not affect
   // surrounding prose in the same Markdown root.
   "@prose": "@own(!:is([data-not-content] *))",
