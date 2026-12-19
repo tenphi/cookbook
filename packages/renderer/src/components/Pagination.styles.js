@@ -26,7 +26,8 @@ export const PaginationRoot = defineComponent("Pagination", {
       border: true,
       color: "#text-soft",
       fill: "#surface-2",
-      shadow: "none",
+      // An outline button, like the page actions above it.
+      shadow: "$button-shadow",
       transition: "color, fill, border",
       textDecoration: "none",
       overflowWrap: "anywhere",

@@ -22,6 +22,11 @@ export function MarkdownTableStyles() {
         $: "th, td",
         padding: "1.5x 2x",
         verticalAlign: "top",
+        // A column is at least as wide as its longest word or inline code, and
+        // the table scrolls (Scroll) when the columns don't fit. `anywhere`,
+        // which a site may set on its prose, would let columns shrink to a
+        // character and break short words with room to spare.
+        overflowWrap: "break-word",
         textAlign: {
           "": null,
           "@own(align=left)": "left",

@@ -21,6 +21,8 @@ export const PageActionsRoot = defineComponent("PageActions", {
       display: "inline-flex",
       alignItems: "center",
       gap: "1x",
+      // The document gives only the button the control height; the link matches it.
+      blockSize: "min $control-height",
       padding: "1x 1.5x",
       border: true,
       radius: "1r",

@@ -888,6 +888,30 @@ test("table headers round only the row's outer corners in either direction", asy
   ]);
 });
 
+test("table cells keep inline code whole and the table scrolls instead", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/manual/prose/");
+  const table = page.locator(".cookbook-markdown-content table");
+  // A site may let its prose break anywhere; the cells keep their own wrapping.
+  await table.evaluate((element) => {
+    (
+      element.closest(".cookbook-markdown-content") as HTMLElement
+    ).style.overflowWrap = "anywhere";
+  });
+  const code = table.locator("td code");
+  await expect(code).toHaveText("cookbook-markdown-content");
+  expect(
+    await code.evaluate((element) => element.getClientRects().length),
+  ).toBe(1);
+  const scroll = await table.evaluate((element) => ({
+    client: element.parentElement!.clientWidth,
+    scroll: element.parentElement!.scrollWidth,
+  }));
+  expect(scroll.scroll).toBeGreaterThan(scroll.client);
+});
+
 test("diff and copy state belong to their roots in fences and CodeGroup", async ({
   page,
   context,

@@ -48,7 +48,11 @@ export const CodeTabsRoot = extendComponent("CodeTabs", TabsRoot, {
       radius: "1r",
       cursor: "pointer",
       transition: "color, fill",
-      hide: { "": null, "!:defined": true },
+      // `false`, not `null`: CodeTabs extends Tabs, whose merge removes a
+      // `null` state, and Tasty then drops `display` with it, so WebKit would
+      // place the icon at the start of a block button
+      // (https://github.com/tenphi/tasty/issues/559).
+      hide: { "": false, "!:defined": true },
     },
     CopyIcon: {
       $: "> CopyButton >",
