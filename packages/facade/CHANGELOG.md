@@ -1,5 +1,17 @@
 # @tenphi/cookbook
 
+## 0.35.4
+
+### Patch Changes
+
+- [#244](https://github.com/tenphi/cookbook/pull/244) [`97e86ef`](https://github.com/tenphi/cookbook/commit/97e86efb6981ea57c7ff4707556261f4147f1c85) Thanks [@tenphi](https://github.com/tenphi)! - Refresh the [Cookbook homepage](https://cookbook.tenphi.me/) in all five
+  languages with a new logo, an illustrated hero and quick links to content
+  sources, search and theming. Sites built with Cookbook keep their existing
+  branding.
+- Updated dependencies []:
+  - @tenphi/docs@0.35.4
+  - @tenphi/renderer@0.35.4
+
 ## 0.35.3
 
 ### Patch Changes
