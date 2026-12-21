@@ -87,7 +87,7 @@ export const Home = defineComponent("Home", {
       fill: {
         "": "#surface-2",
         "@own(:hover)": "#surface-2-hover",
-        "@own(:active)": "#surface-2-pressed",
+        "@own(@pressed)": "#surface-2-pressed",
         "@own(variant=primary)": "#accent-surface",
       },
       shadow: {
