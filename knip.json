@@ -6,7 +6,7 @@
       "entry": ["docs/FixtureLabel.astro"]
     },
     "apps/reference": {
-      "entry": ["docs.config.ts"]
+      "entry": ["docs.config.ts", "Home.astro"]
     },
     "packages/facade": {
       "entry": [
