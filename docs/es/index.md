@@ -5,10 +5,8 @@ template: splash
 seo:
   title: Cookbook — documentación junto al código y adaptada a tu producto
 hero:
-  title: Documentación que permanece junto al código
-  tagline: Cookbook es un kit de herramientas de documentación para Astro. Convierte el Markdown de tu repositorio o un paquete npm publicado en un sitio estático con búsqueda, y adapta los colores, la tipografía y los componentes a tu producto.
-  image:
-    html: '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="currentColor"/><path fill="#fff" d="M14.8 16c6.7.2 12.3 2 16.7 5.4v28.4c-4.4-3.1-10-4.7-16.6-4.9a3 3 0 0 1-2.9-3V19a3 3 0 0 1 2.8-3Z"/><path fill="#fff" d="M49.2 16c-6.7.2-12.3 2-16.7 5.4v28.4c4.4-3.1 10-4.7 16.6-4.9a3 3 0 0 0 2.9-3V19a3 3 0 0 0-2.8-3Z"/></svg>'
+  title: Documentación<br>desde tu <em>repo.</em>
+  tagline: Con Cookbook y Astro, crea un sitio de documentación con búsqueda a partir de archivos Markdown, MDX y OpenAPI de tu repositorio o paquete npm.
   actions:
     - text: Empezar
       link: /es/getting-started/
@@ -23,16 +21,18 @@ sidebar:
 
 ## Qué incluye
 
-- **Usa la documentación que ya tienes.** Lee Markdown, MDX y recursos locales directamente desde tu repositorio, o genera el sitio a partir de un paquete npm fijado por versión e integridad. [Fuentes de contenido](../content-sources.md).
-- **Genera una referencia de API.** Convierte una especificación OpenAPI local en un resumen con búsqueda y una página por operación, con parámetros, cuerpos de petición, respuestas y ejemplos. [Referencias OpenAPI](../content-sources.md#openapi-references).
-- **Búsqueda integrada.** Pagefind indexa las páginas y los encabezados localmente, con un atajo de teclado y recursos de búsqueda que se cargan cuando hacen falta. [Búsqueda](../site-navigation.md#search).
-- **Navegación para documentación que crece.** Organiza secciones con pestañas y barras laterales agrupadas, añade índices de página y enlaces anterior/siguiente, y ofrece un menú de navegación móvil. [Búsqueda y navegación](../site-navigation.md).
-- **Componentes para documentación técnica.** Usa pestañas, avisos, tarjetas, pasos, grupos de código, código resaltado con controles de copia y ejemplos interactivos aislados en MDX. [Componentes de redacción](../authoring.mdx).
-- **Un tema adaptado a tu producto.** Configura colores de marca, paletas semánticas, fuentes, tipografía y partes de componentes con [Tasty](https://tasty.style) y [Glaze](https://glaze.tenphi.me). Los modos claro, oscuro y de alto contraste reciben CSS estático generado durante la compilación. [Tema y componentes](../theme-and-components.md).
-- **Idiomas y versiones.** Ofrece páginas traducidas y documentación versionada, con selectores que llevan a la página equivalente cuando existe. [Idiomas y versiones](../site-navigation.md#contents-languages-and-versions).
-- **Comprobaciones antes de publicar.** Detecta enlaces rotos, recursos ausentes, rutas duplicadas y navegación inválida con errores que señalan el archivo de origen. Publica HTML prerenderizado en cualquier alojamiento estático. [Comprobaciones de calidad](../quality-checks.md).
-- **Páginas listas para compartir y leer.** Publica URL canónicas, vistas previas para redes sociales, mapas del sitio, Markdown descargable y un índice `llms.txt` para agentes de programación. [Metadatos de publicación](../publishing.md).
-- **Listo para agentes de programación.** El paquete instalado incluye la documentación de tu versión, y un harness opcional de [harnesspm](https://harnesspm.tenphi.me) da a tu agente las reglas de Cookbook y herramientas que leen tu tema. [Trabajar con un agente de programación](../ai-agents.md).
+- **[Referencia de API](../content-sources.md#openapi-references)**\
+  Genera una página por operación de OpenAPI con parámetros, cuerpos de solicitud, respuestas y ejemplos.
+- **[Ejemplos interactivos](../authoring.mdx)**\
+  Muestra el código junto a una vista previa aislada en MDX. Añade pestañas, avisos y guías paso a paso.
+- **[Idiomas y versiones](../site-navigation.md#contents-languages-and-versions)**\
+  Agrupa las páginas en pestañas y barras laterales. Permite cambiar de idioma o versión sin perder el contexto.
+- **[Agentes de programación](../ai-agents.md)**\
+  Ofrece a los agentes documentación de la versión instalada y herramientas para validar temas y enlaces.
+- **[Comprobaciones](../quality-checks.md)**\
+  Detecta enlaces rotos, recursos ausentes y rutas duplicadas antes de publicar. Cada error indica el archivo de origen.
+- **[Publicación estática](../publishing.md)**\
+  Publica HTML en cualquier alojamiento estático con mapa del sitio, vistas previas, Markdown descargable y un índice `llms.txt`.
 
 ## Empieza con tu repositorio
 

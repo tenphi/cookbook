@@ -474,8 +474,10 @@ the default Cookbook icon set remains in place until changed. The
 [`Logo` component](./authoring.mdx#cookbook-logo) remains available as the
 standalone Cookbook book mark.
 
+The [Cookbook reference site](https://github.com/tenphi/cookbook/tree/main/apps/reference)
+uses its own SVG for both `site.logo` and `site.favicon`.
+
 The built-in mark uses `theme.palette["logo-surface"]` and `theme.palette["logo-mark"]`.
-The default homepage hero artwork also uses `logo-surface` for its brand fill.
 Both default to Glaze `mode: "fixed"`: the brand background and light book keep
 their polarity in dark mode while respecting Glaze's tone boundaries and
 high-contrast settings. The mark-to-background contrast floor is 3:1 normally

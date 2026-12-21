@@ -1,7 +1,27 @@
 // Interface and navigation copy for the reference site's translated pages.
 // Cookbook also supports owner-provided translations for other sites.
 export const translations: Record<string, Record<string, string>> = {
+  en: {
+    "home.files": "Keep your files in place",
+    "home.filesBody":
+      "Point Cookbook at a README, a docs folder, or an exact npm release.",
+    "home.search": "Built-in search",
+    "home.searchBody":
+      "Jump straight to a page or heading with Pagefind’s local search index.",
+    "home.theme": "Make it yours",
+    "home.themeBody":
+      "Set colors and fonts once for light, dark, and high-contrast themes.",
+  },
   es: {
+    "home.files": "Usa tus archivos",
+    "home.filesBody":
+      "Usa un README, una carpeta de documentación o una versión concreta de un paquete npm.",
+    "home.search": "Búsqueda integrada",
+    "home.searchBody":
+      "Encuentra páginas y secciones con el índice local de Pagefind, sin un servidor de búsqueda.",
+    "home.theme": "Dale tu estilo",
+    "home.themeBody":
+      "Elige colores, fuentes y componentes para los temas claro, oscuro y de alto contraste.",
     "navigation.Guide": "Guía",
     "navigation.AI agents": "Agentes de IA",
     "navigation.Reference": "Referencia (en inglés)",
@@ -78,6 +98,15 @@ export const translations: Record<string, Record<string, string>> = {
     "pagefind.one_result": "[COUNT] resultado",
   },
   ru: {
+    "home.files": "Ваши файлы",
+    "home.filesBody":
+      "Укажите README, папку с документацией или точную версию пакета npm.",
+    "home.search": "Встроенный поиск",
+    "home.searchBody":
+      "Находите страницы и разделы по локальному индексу Pagefind без поискового сервера.",
+    "home.theme": "Свой стиль",
+    "home.themeBody":
+      "Настройте цвета, шрифты и компоненты для светлой, тёмной и высококонтрастных тем.",
     "navigation.Guide": "Руководство",
     "navigation.AI agents": "ИИ-агенты",
     "navigation.Reference": "Справочник (на английском)",
@@ -153,6 +182,15 @@ export const translations: Record<string, Record<string, string>> = {
     "pagefind.one_result": "Результатов: [COUNT]",
   },
   ja: {
+    "home.files": "ファイルはそのまま",
+    "home.filesBody":
+      "README、ドキュメントのフォルダー、または npm パッケージの特定のバージョンを指定できます。",
+    "home.search": "検索機能を標準搭載",
+    "home.searchBody":
+      "Pagefind のローカルインデックスでページや見出しを検索。検索サーバーは不要です。",
+    "home.theme": "自分らしいテーマに",
+    "home.themeBody":
+      "ライト、ダーク、ハイコントラストの各テーマに合わせて、色、フォント、コンポーネントを設定できます。",
     "navigation.Guide": "ガイド",
     "navigation.AI agents": "AI エージェント",
     "navigation.Reference": "リファレンス（英語）",
@@ -228,6 +266,13 @@ export const translations: Record<string, Record<string, string>> = {
     "pagefind.one_result": "[COUNT] 件の結果",
   },
   "zh-Hans": {
+    "home.files": "沿用原有文件",
+    "home.filesBody": "直接读取 README、文档目录或指定版本的 npm 包。",
+    "home.search": "内置搜索",
+    "home.searchBody":
+      "通过 Pagefind 本地索引查找页面或跳转到标题，无需搜索服务器。",
+    "home.theme": "自定义主题",
+    "home.themeBody": "为浅色、深色和高对比度主题设置品牌颜色、字体和组件。",
     "navigation.Guide": "指南",
     "navigation.AI agents": "AI 智能体",
     "navigation.Reference": "参考资料（英文）",

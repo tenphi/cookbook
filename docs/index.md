@@ -5,10 +5,8 @@ template: splash
 seo:
   title: Cookbook — docs that stay with the code and fit your product
 hero:
-  title: Documentation that stays with the code
-  tagline: Cookbook is an Astro documentation toolkit. Turn your repository Markdown or a published npm package into a searchable static site, with colors, typography, and components that fit your product.
-  image:
-    html: '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="currentColor"/><path fill="#fff" d="M14.8 16c6.7.2 12.3 2 16.7 5.4v28.4c-4.4-3.1-10-4.7-16.6-4.9a3 3 0 0 1-2.9-3V19a3 3 0 0 1 2.8-3Z"/><path fill="#fff" d="M49.2 16c-6.7.2-12.3 2-16.7 5.4v28.4c4.4-3.1 10-4.7 16.6-4.9a3 3 0 0 0 2.9-3V19a3 3 0 0 0-2.8-3Z"/></svg>'
+  title: Docs, fresh<br>from your <em>repo.</em>
+  tagline: Cookbook turns your Markdown, MDX, and OpenAPI files into a searchable docs site with Astro. Build from your repo or a published npm package.
   actions:
     - text: Get started
       link: /getting-started/
@@ -23,38 +21,18 @@ sidebar:
 
 ## What you get
 
-- **Use the docs you already have.** Read Markdown, MDX, and local assets
-  directly from your repository, or build from an npm package locked to an exact
-  version and integrity. [Content sources](./content-sources.md).
-- **Generate an API reference.** Turn a local OpenAPI spec into a searchable
-  overview and a page for each operation, with parameters, request bodies,
-  responses, and examples. [OpenAPI references](./content-sources.md#openapi-references).
-- **Search built in.** Pagefind indexes your pages and headings locally, with a
-  keyboard shortcut and search assets that load when needed.
-  [Search](./site-navigation.md#search).
-- **Navigation for growing docs.** Organize sections with tabs and grouped
-  sidebars, add page contents and previous/next links, and give mobile readers a
-  navigation drawer. [Search and navigation](./site-navigation.md).
-- **Components for technical writing.** Use tabs, callouts, cards, steps, code
-  groups, highlighted code with copy controls, and sandboxed interactive
-  previews in MDX. [Authoring components](./authoring.mdx).
-- **A theme that fits your product.** Configure brand colors, semantic palettes,
-  fonts, typography, and individual component parts through [Tasty](https://tasty.style) and [Glaze](https://glaze.tenphi.me).
-  Light, dark, and high-contrast appearances receive static CSS generated at
-  build time. [Theme and components](./theme-and-components.md).
-- **Languages and versions.** Offer translated pages and versioned docs, with
-  selectors that take readers to the equivalent page when available.
-  [Languages and versions](./site-navigation.md#contents-languages-and-versions).
-- **Checks before you ship.** Catch broken links, missing assets, duplicate
-  routes, and invalid navigation with errors that point to the source. Publish
-  prerendered HTML to any static host. [Quality checks](./quality-checks.md).
-- **Pages ready to share and read.** Publish canonical URLs, social previews,
-  sitemaps, downloadable Markdown, and an `llms.txt` index for coding agents.
-  [Publishing metadata](./publishing.md).
-- **Ready for coding agents.** The installed package carries docs for your
-  version, and an optional [harnesspm](https://harnesspm.tenphi.me) harness
-  gives your agent Cookbook's rules and tools that read your theme.
-  [Work with a coding agent](./ai-agents.md).
+- **[API reference](./content-sources.md#openapi-references)**\
+  Generate a page for each OpenAPI operation, with parameters, request bodies, responses, and examples.
+- **[Interactive examples](./authoring.mdx)**\
+  Put code next to a sandboxed preview in MDX. Add tabs, callouts, and step-by-step guides.
+- **[Languages and versions](./site-navigation.md#contents-languages-and-versions)**\
+  Group pages into tabs and sidebars. Let readers switch language or version without losing their place.
+- **[Coding agents](./ai-agents.md)**\
+  Give agents versioned docs and optional [harnesspm](https://harnesspm.tenphi.me) tools to check themes and links.
+- **[Build checks](./quality-checks.md)**\
+  Catch broken links, missing assets, and duplicate routes before you deploy, with errors that name the source file.
+- **[Static publishing](./publishing.md)**\
+  Deploy HTML, a sitemap, social previews, downloadable Markdown, and `llms.txt` to any static host.
 
 ## Start with your repository
 
@@ -77,8 +55,11 @@ or [add Cookbook to an Astro project](./getting-started.md#add-to-an-existing-as
 The page you're reading comes from this repository's
 [docs/index.md](https://github.com/tenphi/cookbook/blob/main/docs/index.md).
 A small [Astro app](https://github.com/tenphi/cookbook/tree/main/apps/reference)
-builds directly from the root `docs/` directory. Its navigation, search, code
-controls, edit links, and Git timestamps are available to every Cookbook site.
+builds directly from the root `docs/` directory. The [site configuration](https://github.com/tenphi/cookbook/blob/main/apps/reference/docs.config.ts)
+sets the colors and typography with [Glaze](https://glaze.tenphi.me) and [Tasty](https://tasty.style).
+The [homepage component](https://github.com/tenphi/cookbook/blob/main/apps/reference/Home.astro)
+adds the illustration and feature links.
+
 Use the language selector in the header to read this page and the getting-started
 guide in Spanish, Russian, Japanese, or Simplified Chinese. Other guides remain
 in English for now.

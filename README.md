@@ -1,4 +1,4 @@
-# Cookbook
+# <img src="./apps/reference/cookbook.svg" width="32" height="32" alt="" /> Cookbook
 
 Static, repository-native documentation built with Astro,
 [Tasty](https://tasty.style), and [Glaze](https://glaze.tenphi.me).
