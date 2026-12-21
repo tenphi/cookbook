@@ -34,9 +34,10 @@ lazy search assets, font files, images, and extracted Tasty CSS. A default guide
 currently loads about 22 KB of first-party JavaScript initially (about 10 KB
 gzipped), including Astro's built-in hover prefetching; search and the client
 router remain lazy. The initial JavaScript budget is 24 KiB.
-The checked reference output contains about 73 KB of fonts, 66 KB of images and
-icons, and a 181 KB shared stylesheet. The guide's first-party HTML, CSS, and
-initial JavaScript total about 40 KB when gzipped. Actual network transfers vary
+The checked reference output contains about 73 KB of fonts, 98 KB of images and
+icons, and a 203 KB shared stylesheet. The homepage illustration adds 60 KB
+and has its own 60 KiB budget. The guide's first-party HTML, CSS, and
+initial JavaScript total about 45 KB when gzipped. Actual network transfers vary
 with hosting compression and caching. None of these figures include external
 analytics.
 

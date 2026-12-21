@@ -1,0 +1,111 @@
+---
+import type { DocsFrontmatter } from "@tenphi/cookbook";
+import { Home } from "./Home.styles";
+
+const { t, cookbookRoute } = Astro.locals;
+const { hero, title }: DocsFrontmatter = cookbookRoute.entry.data;
+---
+
+<Home>
+  <div data-element="Hero">
+    <div data-element="Copy">
+      <h1 id="_top" data-page-title set:html={hero?.title ?? title} />
+      <p data-element="Tagline">{hero?.tagline}</p>
+      <div data-element="Actions">
+        {
+          hero?.actions?.map(({ link, text, variant }) => (
+            <a data-element="Action" data-variant={variant} href={link}>
+              {text}
+              {variant === "primary" && (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 10h14m-6-6 6 6-6 6"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              )}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+    <img
+      data-element="Chef"
+      src="/chef.avif"
+      width="944"
+      height="944"
+      alt=""
+      fetchpriority="high"
+    />
+  </div>
+
+  <div data-element="Features">
+    <a data-element="Feature" data-tone="peach" href="/content-sources/">
+      <svg data-element="Drawing" viewBox="0 0 100 80" aria-hidden="true">
+        <g transform="rotate(-8 50 40)">
+          <path
+            data-paint="yellow"
+            d="M12 60V16q0-5 5-5h22l8 9h30q5 0 5 5v38H14Z"></path>
+          <path data-paint="paper" d="M24 49V23h36v26Z"></path>
+          <path data-paint="paper" d="M43 40V8h24l10 10v27Z M67 8v11h10"></path>
+          <path d="M30 30h7"></path>
+          <path d="M50 24h11m-11 6h18"></path>
+          <path
+            data-paint="yellow"
+            d="M11 68l9-27q1-4 6-4h61q4 0 3 4l-9 25q-1 4-6 4H15q-4 0-4-2Z"
+          ></path>
+          <path d="m43 48-7 5 5 5m16-10 5 5-7 5m-3-13-7 16"></path>
+        </g>
+        <path d="m79 8 4-5m1 12 7-3"></path>
+      </svg>
+      <span data-element="Label">{t("home.files")}</span>
+      {t("home.filesBody")}
+    </a>
+    <a
+      data-element="Feature"
+      data-tone="lavender"
+      href="/site-navigation/#search"
+    >
+      <svg data-element="Drawing" viewBox="0 0 100 80" aria-hidden="true">
+        <path data-paint="pink" d="m56 48 7-9 26 20c9 7-1 19-9 12Z"></path>
+        <circle data-paint="blue" cx="41" cy="33" r="27"></circle>
+        <circle data-paint="paper" cx="41" cy="33" r="20"></circle>
+        <path d="M28 34q0-10 10-13m34 31-5 6"></path>
+        <path
+          data-paint="yellow"
+          d="M78 4q1 11 10 12-9 1-10 12-2-11-10-12 8-1 10-12Z"></path>
+        <path d="M18 56v12m-6-6h12M5 45h4"></path>
+      </svg>
+      <span data-element="Label">{t("home.search")}</span>
+      {t("home.searchBody")}
+    </a>
+    <a data-element="Feature" data-tone="mint" href="/theme-and-components/">
+      <svg data-element="Drawing" viewBox="0 0 100 80" aria-hidden="true">
+        <g transform="rotate(-10 52 42)">
+          <path
+            data-paint="pink"
+            d="M40 43h45q3 0 3 3v19q0 3-3 3H26q-10 0-10-12Z"></path>
+          <path d="M69 44v23M51 47v19"></path>
+          <path data-paint="yellow" d="m19 45 51-32 14 21-51 32q-10 6-17-4Z"
+          ></path>
+          <path d="m55 23 13 20M40 33l13 20"></path>
+          <path data-paint="blue" d="M15 5h25v51a12.5 12.5 0 0 1-25 0Z"></path>
+          <path d="M15 22h25M15 39h25"></path>
+          <circle data-paint="paper" cx="27.5" cy="55" r="4"></circle>
+        </g>
+        <path d="m47 15 1-7m7 11 5-6"></path>
+      </svg>
+      <span data-element="Label">{t("home.theme")}</span>
+      {t("home.themeBody")}
+    </a>
+  </div>
+</Home>

@@ -5,10 +5,8 @@ template: splash
 seo:
   title: Cookbook — 与代码保持同步、契合产品风格的文档
 hero:
-  title: 与代码放在一起的文档
-  tagline: Cookbook 是一套 Astro 文档工具。将仓库中的 Markdown 或已发布的 npm 包转换为可搜索的静态站点，再根据产品调整颜色、字体排版和组件。
-  image:
-    html: '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="currentColor"/><path fill="#fff" d="M14.8 16c6.7.2 12.3 2 16.7 5.4v28.4c-4.4-3.1-10-4.7-16.6-4.9a3 3 0 0 1-2.9-3V19a3 3 0 0 1 2.8-3Z"/><path fill="#fff" d="M49.2 16c-6.7.2-12.3 2-16.7 5.4v28.4c4.4-3.1 10-4.7 16.6-4.9a3 3 0 0 0 2.9-3V19a3 3 0 0 0-2.8-3Z"/></svg>'
+  title: 从代码仓库<br>到<em>文档站点。</em>
+  tagline: Cookbook 使用 Astro，将仓库或 npm 包中的 Markdown、MDX 和 OpenAPI 文件生成支持搜索的文档站点。
   actions:
     - text: 开始使用
       link: /zh/getting-started/
@@ -23,16 +21,18 @@ sidebar:
 
 ## 主要功能
 
-- **直接使用现有文档。** 从仓库读取 Markdown、MDX 和本地资源，或使用已锁定版本和完整性校验值的 npm 包构建站点。[内容来源](../content-sources.md)。
-- **生成 API 参考。** 将本地 OpenAPI 规范转换为可搜索的概览和每个操作的独立页面，展示参数、请求体、响应和示例。[OpenAPI 参考](../content-sources.md#openapi-references)。
-- **内置搜索。** Pagefind 在本地为页面和标题建立索引，支持键盘快捷键，搜索资源按需加载。[搜索](../site-navigation.md#search)。
-- **适应文档增长的导航。** 使用标签页和分组侧边栏组织章节，提供页内目录、上一页和下一页链接，以及移动端抽屉导航。[搜索与导航](../site-navigation.md)。
-- **技术写作组件。** 在 MDX 中使用标签页、提示框、卡片、步骤、代码组、带复制功能的代码高亮，以及隔离运行的交互预览。[内容编写组件](../authoring.mdx)。
-- **契合产品的主题。** 通过 [Tasty](https://tasty.style) 和 [Glaze](https://glaze.tenphi.me) 配置品牌颜色、语义色板、字体、排版和组件的各个部分。浅色、深色和高对比度模式都使用构建时生成的静态 CSS。[主题与组件](../theme-and-components.md)。
-- **语言与版本。** 提供翻译页面和不同版本的文档；切换时，如果存在对应页面，就会直接打开该页面。[语言与版本](../site-navigation.md#contents-languages-and-versions)。
-- **发布前检查。** 检测无效链接、缺失资源、重复路由和错误的导航配置，并指出源文件位置。将预渲染 HTML 部署到任意静态托管服务。[质量检查](../quality-checks.md)。
-- **便于分享和读取的页面。** 发布规范网址、社交预览、站点地图、可下载的 Markdown，以及供编程智能体使用的 `llms.txt` 索引。[发布元数据](../publishing.md)。
-- **适配编程智能体。** 安装的软件包附带对应版本的文档；可选的 [harnesspm](https://harnesspm.tenphi.me) harness 还会为智能体提供 Cookbook 的规则，以及能读取站点主题的工具。[与编程智能体协作](../ai-agents.md)。
+- **[API 参考](../content-sources.md#openapi-references)**\
+  为每个 OpenAPI 操作生成一个页面，包含参数、请求体、响应和示例。
+- **[交互式示例](../authoring.mdx)**\
+  在 MDX 中并排展示代码和沙盒预览。还可以添加标签页、提示框和分步指南。
+- **[语言与版本](../site-navigation.md#contents-languages-and-versions)**\
+  用标签页和侧边栏整理页面。读者可以切换语言或版本，直接定位到对应页面。
+- **[编程智能体](../ai-agents.md)**\
+  为智能体提供与已安装版本对应的文档，以及检查主题和链接的工具。
+- **[构建检查](../quality-checks.md)**\
+  在发布前检测无效链接、缺失资源和重复路由。错误信息会指出源文件。
+- **[静态发布](../publishing.md)**\
+  将 HTML、站点地图、社交预览、可下载的 Markdown 和 `llms.txt` 索引一起部署到任意静态托管平台。
 
 ## 从你的仓库开始
 

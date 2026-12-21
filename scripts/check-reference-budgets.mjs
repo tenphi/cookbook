@@ -351,12 +351,36 @@ if (/react-dom|tasty\/client|data-reactroot/i.test(home)) {
     "The default page unexpectedly contains a React or Tasty client runtime.",
   );
 }
-if (!/<span\b(?=[^>]*data-element="Logo")[^>]*>/.test(home)) {
-  throw new Error("The project logo is missing from the documentation header.");
-}
+const logoPath =
+  /<span\b[^>]*data-element="SiteLogo"[^>]*>\s*<img\b[^>]*src="\/(_cookbook\/logos\/[\da-f]+\.svg)"/.exec(
+    home,
+  )?.[1];
 if (
+  !logoPath ||
+  !(await readFile(join(output, logoPath))).equals(
+    await readFile(join(output, "_cookbook/icons/favicon.svg")),
+  )
+) {
+  throw new Error(
+    "The reference header and favicon must use the same Cookbook artwork.",
+  );
+}
+
+// The convention site still exercises the built-in, palette-driven mark.
+const conventionOutput = join(process.cwd(), "apps/convention/dist");
+const conventionEntries = await readdir(conventionOutput, { recursive: true });
+const conventionHome = await readFile(
+  join(conventionOutput, "index.html"),
+  "utf8",
+);
+const conventionShared = conventionEntries.find((name) =>
+  /^_astro\/tasty\.shared\.[\w-]+\.css$/.test(name),
+);
+if (
+  !/<span\b(?=[^>]*data-element="Logo")[^>]*>/.test(conventionHome) ||
+  !conventionShared ||
   !/\[data-element="Mark"\]\s*\{[^}]*color:\s*var\(--logo-mark-color\)/.test(
-    sharedCss,
+    await readFile(join(conventionOutput, conventionShared), "utf8"),
   )
 ) {
   throw new Error(
@@ -406,8 +430,6 @@ for (const name of outputEntries.filter(
   }
 }
 
-const conventionOutput = join(process.cwd(), "apps/convention/dist");
-const conventionEntries = await readdir(conventionOutput, { recursive: true });
 let conventionHeadingWrappers = 0;
 for (const name of conventionEntries.filter(
   (entry) => extname(entry) === ".html",
@@ -447,6 +469,11 @@ async function checkAssetBudgets() {
     [...sizes]
       .filter(([file]) => extensions.includes(extname(file)))
       .reduce((sum, [, bytes]) => sum + bytes, 0);
+  // Only the five homepages reference this single illustration. Keep it
+  // separate so the existing site-wide icon and social image limit still holds.
+  const chef = sizes.get("chef.avif");
+  if (!chef || !home.includes('src="/chef.avif"'))
+    throw new Error("The Cookbook homepage illustration is missing.");
   const budgets = [
     [
       "all JavaScript including lazy Pagefind assets",
@@ -459,9 +486,10 @@ async function checkAssetBudgets() {
       880 * 1024,
     ],
     ["font files", total([".woff2", ".woff", ".ttf"]), 100 * 1024],
+    ["homepage illustration", chef, 60 * 1024],
     [
       "images and icons",
-      total([".png", ".jpg", ".jpeg", ".svg", ".avif", ".webp"]),
+      total([".png", ".jpg", ".jpeg", ".svg", ".avif", ".webp"]) - chef,
       100 * 1024,
     ],
   ];
