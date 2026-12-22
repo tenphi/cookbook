@@ -4,6 +4,7 @@ import { content } from "virtual:cookbook/config";
 import Icon from "../components/Icon.astro";
 import paletteIcon from "../icons/palette.svg?raw";
 import ContrastIcon from "../components/ContrastIcon.astro";
+import PopoverHost from "../components/PopoverHost.astro";
 import { ThemeSelectRoot } from "../components/ThemeSelect.styles.js";
 
 const ui = messages(Astro.locals.cookbookRoute?.lang ?? "en", content);
@@ -24,66 +25,69 @@ const contrasts = [
 ] as const;
 ---
 
-<ThemeSelectRoot>
-  <button
-    type="button"
-    popovertarget={id}
-    aria-label={ui.appearance}
-    title={ui.appearance}
-  >
-    <span aria-hidden="true" set:html={paletteIcon} />
-  </button>
-  <div
-    data-element="Panel"
-    id={id}
-    popover="auto"
-    role="group"
-    aria-label={ui.appearance}
-  >
-    <fieldset>
-      <legend>{ui.colorScheme}</legend>
-      {
-        schemes.map(({ value, label, icon }) => (
-          <label>
-            <input
-              type="radio"
-              name={`${id}-scheme`}
-              value={value}
-              data-appearance-scheme
-              checked={value === "system"}
-            />
-            <Icon name={icon} />
-            <span>{label}</span>
-            <Icon name="approve-check" data-element="Checkmark" />
-          </label>
-        ))
-      }
-    </fieldset>
-    <fieldset>
-      <legend>{ui.contrast}</legend>
-      {
-        contrasts.map(({ value, label, icon }) => (
-          <label>
-            <input
-              type="radio"
-              name={`${id}-contrast`}
-              value={value}
-              data-appearance-contrast
-              checked={value === "system"}
-            />
-            {icon === "auto" ? (
-              <Icon name="laptop" />
-            ) : (
-              <ContrastIcon level={icon} />
-            )}
-            <span>{label}</span>
-            <Icon name="approve-check" data-element="Checkmark" />
-          </label>
-        ))
-      }
-    </fieldset>
-  </div>
-</ThemeSelectRoot>
+<PopoverHost>
+  <ThemeSelectRoot>
+    <button
+      type="button"
+      popovertarget={id}
+      data-uni-part="popover-trigger"
+      aria-label={ui.appearance}
+      title={ui.appearance}
+    >
+      <span aria-hidden="true" set:html={paletteIcon} />
+    </button>
+    <div
+      data-element="Panel"
+      id={id}
+      popover="auto"
+      data-uni="popover"
+      aria-label={ui.appearance}
+    >
+      <fieldset>
+        <legend>{ui.colorScheme}</legend>
+        {
+          schemes.map(({ value, label, icon }) => (
+            <label>
+              <input
+                type="radio"
+                name={`${id}-scheme`}
+                value={value}
+                data-appearance-scheme
+                checked={value === "system"}
+              />
+              <Icon name={icon} />
+              <span>{label}</span>
+              <Icon name="approve-check" data-element="Checkmark" />
+            </label>
+          ))
+        }
+      </fieldset>
+      <fieldset>
+        <legend>{ui.contrast}</legend>
+        {
+          contrasts.map(({ value, label, icon }) => (
+            <label>
+              <input
+                type="radio"
+                name={`${id}-contrast`}
+                value={value}
+                data-appearance-contrast
+                checked={value === "system"}
+              />
+              {icon === "auto" ? (
+                <Icon name="laptop" />
+              ) : (
+                <ContrastIcon level={icon} />
+              )}
+              <span>{label}</span>
+              <Icon name="approve-check" data-element="Checkmark" />
+            </label>
+          ))
+        }
+      </fieldset>
+    </div>
+  </ThemeSelectRoot>
+</PopoverHost>
 
 <script>
   import {
@@ -94,7 +98,6 @@ const contrasts = [
     parseTheme,
     parseContrast,
   } from "../components/appearance-preferences.js";
-  import { initializePopoverMotion } from "../client/popover-motion.js";
 
   let current = loadPreferences();
   const systemScheme = matchMedia("(prefers-color-scheme: light)");
@@ -141,7 +144,6 @@ const contrasts = [
     connectedCallback(): void {
       if (this.dataset.ready) return;
       this.dataset.ready = "true";
-      initializePopoverMotion(this.querySelector<HTMLElement>("[popover]")!);
       this.addEventListener("change", (event) => {
         const input = event.target;
         if (!(input instanceof HTMLInputElement)) return;

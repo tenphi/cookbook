@@ -9,6 +9,7 @@ import { content } from "virtual:cookbook/config";
 import { layout as configuredLayout } from "virtual:cookbook/layout";
 import { activeNavigationTab, navigationPath } from "../navigation.js";
 import { MobileNavigationTabsRoot } from "./MobileNavigationTabs.styles.js";
+import PopoverHost from "./PopoverHost.astro";
 import SelectPopover from "./SelectPopover.astro";
 
 interface Props {
@@ -43,41 +44,19 @@ const ui = messages(Astro.locals.cookbookRoute?.lang ?? "en", content);
 
 {
   layout.tabs.length > 0 && (
-    <MobileNavigationTabsRoot
-      className="td-mobile-tabs"
-      data-print-hidden=""
-      non-modal=""
-      focus-on-open="false"
-    >
-      <SelectPopover
-        managed
-        triggerLabel={ui.chooseSection}
-        selectedLabel={layout.tabs[activeTab]?.label ?? ui.sections}
-        title={ui.sections}
-        options={layout.tabs.map((tab, index) => ({
-          href: tabHref(tab.link),
-          label: tab.label,
-          current: index === activeTab,
-        }))}
-      />
-    </MobileNavigationTabsRoot>
+    <PopoverHost>
+      <MobileNavigationTabsRoot className="td-mobile-tabs" data-print-hidden="">
+        <SelectPopover
+          triggerLabel={ui.chooseSection}
+          selectedLabel={layout.tabs[activeTab]?.label ?? ui.sections}
+          title={ui.sections}
+          options={layout.tabs.map((tab, index) => ({
+            href: tabHref(tab.link),
+            label: tab.label,
+            current: index === activeTab,
+          }))}
+        />
+      </MobileNavigationTabsRoot>
+    </PopoverHost>
   )
 }
-
-<script>
-  // The section selector is mobile-only. Keep the behavior runtime out of
-  // desktop page loads, including when a reader later narrows the viewport.
-  const mobile = matchMedia("(width < 50rem)");
-  const initialize = () => {
-    if (
-      mobile.matches &&
-      document.querySelector(
-        "cookbook-popover[data-element=MobileNavigationTabs]",
-      )
-    )
-      void import("../client/elements.js");
-  };
-  mobile.addEventListener("change", initialize);
-  document.addEventListener("astro:page-load", initialize);
-  initialize();
-</script>

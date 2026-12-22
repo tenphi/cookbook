@@ -6,8 +6,7 @@ export { navigate } from "astro:transitions/client";
 
 // Defined before a swap, UniAria's tabs and toolbars start as the new page goes
 // in, before a frame can show every no-JavaScript panel and then jump. Pages
-// without them never load the runtime; the mobile section popover loads it
-// itself.
+// without them load the runtime once a reader reaches for a popover.
 document.addEventListener("astro:before-preparation", (event) => {
   const preparation = event as TransitionBeforePreparationEvent;
   const load = preparation.loader;

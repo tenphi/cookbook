@@ -9,31 +9,23 @@ interface Option {
   current?: boolean;
 }
 
+/** Render inside a PopoverHost. */
 interface Props {
   triggerLabel: string;
   selectedLabel: string;
   title: string;
   options: Option[];
   icon?: string;
-  /** UniAria owns behavior when rendered inside a cookbook-popover host. */
-  managed?: boolean;
 }
 
-const {
-  triggerLabel,
-  selectedLabel,
-  title,
-  options,
-  icon,
-  managed = false,
-} = Astro.props;
+const { triggerLabel, selectedLabel, title, options, icon } = Astro.props;
 const id = `select-${crypto.randomUUID()}`;
 ---
 
 <button
   type="button"
-  popovertarget={managed ? undefined : id}
-  data-uni-part={managed ? "popover-trigger" : undefined}
+  popovertarget={id}
+  data-uni-part="popover-trigger"
   aria-label={triggerLabel}
   title={title}
 >
@@ -44,11 +36,9 @@ const id = `select-${crypto.randomUUID()}`;
 <div
   id={id}
   data-element="Panel"
-  popover={managed ? "manual" : "auto"}
-  data-uni={managed ? "popover" : undefined}
-  role="group"
+  popover="auto"
+  data-uni="popover"
   aria-label={title}
-  data-select-popover-panel={managed ? undefined : ""}
 >
   <div data-element="PanelTitle">{title}</div>
   <nav aria-label={title}>
@@ -66,20 +56,3 @@ const id = `select-${crypto.randomUUID()}`;
     }
   </nav>
 </div>
-
-<script>
-  import { initializePopoverMotion } from "../client/popover-motion.js";
-
-  const initialized = new WeakSet<HTMLElement>();
-  function initialize(): void {
-    document
-      .querySelectorAll<HTMLElement>("[data-select-popover-panel]")
-      .forEach((panel) => {
-        if (initialized.has(panel)) return;
-        initialized.add(panel);
-        initializePopoverMotion(panel);
-      });
-  }
-  initialize();
-  document.addEventListener("astro:page-load", initialize);
-</script>

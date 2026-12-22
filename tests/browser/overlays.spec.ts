@@ -7,6 +7,9 @@ const openOverlays = (page: Page) =>
     () => document.querySelectorAll(":popover-open, dialog[open]").length,
   );
 
+/** The module that registers UniAria's elements, loaded on demand. */
+const uniaria = "**/_astro/elements.*.js";
+
 const isOpen = (element: Locator) =>
   element.evaluate((node) => node.matches(":popover-open"));
 
@@ -147,6 +150,135 @@ test.describe("narrow screens", () => {
     await expect(menu).toBeFocused();
   });
 
+  test("search opens over the drawer and returns focus to the menu button", async ({
+    page,
+  }) => {
+    await page.goto("/manual/");
+    const menu = page.getByRole("button", { name: /Menu/ });
+    const drawer = page.locator("#cookbook__sidebar");
+    const dialog = page.locator("cookbook-search dialog");
+    await menu.click();
+    await expect(drawer).toHaveAttribute("data-open", "");
+
+    await page.keyboard.press("Control+k");
+    await expect(dialog).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: "Search", exact: true }),
+    ).toBeFocused();
+    await expect.poll(() => isOpen(drawer)).toBe(false);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(menu).toBeFocused();
+    await expect(page.getByRole("main")).toBeVisible();
+  });
+
+  test("the drawer does not survive history navigation", async ({ page }) => {
+    await page.goto("/manual/guide/");
+    const menu = page.getByRole("button", { name: /Menu/ });
+    await menu.click();
+    await page.locator('cookbook-sidebar a[href="/manual/contents/"]').click();
+    await expect(page).toHaveURL(/\/manual\/contents\/?$/);
+
+    await menu.click();
+    await expect(page.locator("#cookbook__sidebar")).toHaveAttribute(
+      "data-open",
+      "",
+    );
+    await page.goBack();
+    await expect(
+      page.getByRole("heading", { name: "Guide", exact: true }),
+    ).toBeVisible();
+    expect(await openOverlays(page)).toBe(0);
+    // Search persists across pages, so nothing may leave it hidden.
+    await expect(
+      page.getByRole("button", { name: "Search", exact: true }),
+    ).toBeVisible();
+    await menu.click();
+    await expect(page.locator("#cookbook__sidebar")).toBeVisible();
+  });
+
+  test("the drawer opens before UniAria arrives and stays open as it does", async ({
+    page,
+  }) => {
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route(uniaria, async (route) => {
+      await released;
+      await route.continue();
+    });
+    await page.goto("/mobile-sidebar/guide/");
+    const menu = page.getByRole("button", { name: /Menu/ });
+    const drawer = page.locator("#cookbook__sidebar");
+    const close = drawer.getByRole("button", {
+      name: "Close navigation",
+      exact: true,
+    });
+    await menu.click();
+    await expect(close).toBeInViewport();
+    await expect(close).toBeFocused();
+    await expect(drawer).toHaveAttribute("role", "none");
+
+    release();
+    await expect(drawer).toHaveAttribute("role", "dialog");
+    await expect(close).toBeInViewport();
+    await expect(close).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect.poll(() => isOpen(drawer)).toBe(false);
+    await expect(menu).toBeFocused();
+  });
+
+  for (const { name, options, block } of [
+    {
+      name: "without JavaScript",
+      options: { javaScriptEnabled: false },
+      block: false,
+    },
+    { name: "when UniAria fails to load", options: {}, block: true },
+  ])
+    test(`the drawer and the header popovers work ${name}`, async ({
+      browser,
+      viewport,
+    }) => {
+      const context = await browser.newContext({ ...options, viewport });
+      const page = await context.newPage();
+      if (block) await page.route(uniaria, (route) => route.abort());
+      await page.goto("/mobile-sidebar/guide/");
+
+      const drawer = page.locator("#cookbook__sidebar");
+      await page.getByRole("button", { name: /Menu/ }).click();
+      const close = drawer.getByRole("button", {
+        name: "Close navigation",
+        exact: true,
+      });
+      await expect(close).toBeInViewport();
+      const language = drawer.getByRole("button", {
+        name: "Select language: English",
+      });
+      const languages = drawer.locator("cookbook-language-select [popover]");
+      await language.click();
+      await expect(languages).toBeVisible();
+      await expect(languages).toHaveCSS("opacity", "1");
+      await page.keyboard.press("Escape");
+      await expect(languages).toBeHidden();
+      await close.click();
+      await expect(drawer).toBeHidden();
+
+      // Open as the page gets wide, it is the sidebar and dims nothing.
+      await page.getByRole("button", { name: /Menu/ }).click();
+      await expect(close).toBeInViewport();
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await expect(drawer).toBeVisible();
+      await expect
+        .poll(() =>
+          drawer.evaluate(
+            (node) => getComputedStyle(node, "::backdrop").opacity,
+          ),
+        )
+        .toBe("0");
+      await context.close();
+    });
+
   test("More closes on navigation and opens again on the next page", async ({
     page,
   }) => {
@@ -160,6 +292,25 @@ test.describe("narrow screens", () => {
     await trigger.click();
     await expect(panel).toBeVisible();
   });
+});
+
+test("UniAria loads once a popover button is reached for", async ({ page }) => {
+  let requests = 0;
+  page.on("request", (request) => {
+    if (/\/_astro\/elements\.[^/]+\.js$/.test(request.url())) requests += 1;
+  });
+  await page.goto("/manual/guide/", { waitUntil: "networkidle" });
+  expect(requests).toBe(0);
+  const sidebar = page.locator("#cookbook__sidebar");
+  // Plain content on wide pages: a closed popover reads as an unnamed group.
+  await expect(sidebar).toHaveAttribute("role", "none");
+  await expect(sidebar).toBeVisible();
+
+  await page.getByRole("button", { name: "Appearance", exact: true }).hover();
+  await expect.poll(() => requests).toBe(1);
+  await expect(sidebar).toHaveAttribute("data-inline", "");
+  await expect(sidebar).not.toHaveAttribute("popover");
+  await expect(sidebar).toBeVisible();
 });
 
 test("link popovers close on navigation and open again on the next page", async ({

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { inlineStyles } from "./inline-styles.js";
 
 for (const [site, contentWidth] of [
   ["manual", 928],
@@ -730,6 +731,8 @@ for (const scheme of ["Light", "Dark"])
       await page.getByRole("radio", { name: contrast, exact: true }).focus();
       await page.keyboard.press("Space");
       await page.keyboard.press("Escape");
+      // The panel fades out, and its half-faded text would fail the contrast.
+      await expect(page.locator(":popover-open")).toHaveCount(0);
       await expect(page.locator("html")).toHaveAttribute(
         "data-theme",
         scheme.toLowerCase(),
@@ -749,7 +752,7 @@ for (const scheme of ["Light", "Dark"])
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze();
       expect(results.violations).toEqual([]);
-      expect(await page.locator("[style]").count()).toBe(0);
+      expect(await inlineStyles(page)).toEqual([]);
       if (scheme === "Light" && contrast === "Normal")
         await page.screenshot({
           path: testInfo.outputPath("desktop.png"),

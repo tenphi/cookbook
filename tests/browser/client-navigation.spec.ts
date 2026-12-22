@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { inlineStyles } from "./inline-styles.js";
 
 test("the first click loads the router while keeping the outgoing page visible", async ({
   page,
@@ -210,7 +211,7 @@ test("saved appearance is correct before delayed modules and survives every swap
         sample.scheme === "light" && sample.contrast === "more",
     ),
   ).toBe(true);
-  expect(await page.locator("[style]").count()).toBe(0);
+  expect(await inlineStyles(page)).toEqual([]);
   expect(await page.locator("style").count()).toBe(0);
 });
 
@@ -388,7 +389,7 @@ test("client navigation works with replaced Head and Header and without view tra
   );
 });
 
-test("mobile navigation closes and releases inert content after a page swap", async ({
+test("mobile navigation closes and releases the page after a page swap", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -398,7 +399,11 @@ test("mobile navigation closes and releases inert content after a page swap", as
   await expect(page).toHaveURL(/\/manual\/contents\/?$/);
   await expect(page.locator("#cookbook__sidebar")).not.toBeVisible();
   await expect(page.locator("#main-content")).toBeFocused();
-  expect(await page.locator("[inert]").count()).toBe(0);
+  // Neither the page nor the search button, which persists, stays hidden.
+  await expect(page.getByRole("main")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Search", exact: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: /Menu/ }).click();
   await expect(page.locator("#cookbook__sidebar")).toBeVisible();
 });

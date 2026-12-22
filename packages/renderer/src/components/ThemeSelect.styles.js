@@ -83,9 +83,12 @@ export const ThemeSelectRoot = defineComponent("ThemeSelect", {
       $: '[data-element="Panel"]',
       opacity: {
         "": null,
-        "@own(:popover-open & [data-open])": "1",
+        "@own(:popover-open & ![data-entering] & ![data-exiting])": "1",
       },
-      scale: { "": null, "@own(:popover-open & [data-open])": "1" },
+      scale: {
+        "": null,
+        "@own(:popover-open & ![data-entering] & ![data-exiting])": "1",
+      },
     },
     Section: {
       $: "fieldset",

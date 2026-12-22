@@ -104,6 +104,17 @@ the `cookbook-*` prefix. UniAria behaviors follow the same convention through
 `defineElement(definition, { prefix: "cookbook" })` in `client/elements.ts`;
 importing the vendor’s automatically registered `uni-*` entries is unsupported.
 Custom elements attach behavior to the server-rendered markup.
+
+The header popovers and the mobile drawer ship as native popovers
+(`popover="auto"` and `popovertarget`) inside a `cookbook-popover` element.
+`client/popovers.ts` loads UniAria when a reader first points at, focuses, or
+presses one of their buttons, so a page doesn't pay for it up front. Until then,
+without JavaScript, or when the download fails, the browser opens and closes
+them. Once loaded, UniAria takes over, an open popover included. The sidebar is
+the same element at every width: a modal drawer below 50rem, and plain content
+(UniAria's `inline` state) above. Search stays a native `<dialog>`, because its
+field must take focus within the tap that opens it.
+
 The ownership checks verify every public style name and sub-element, while
 consumer and browser tests exercise theme overrides and component replacements.
 

@@ -53,8 +53,8 @@ tab. Only the current page is highlighted.
 On narrow screens, the active sidebar moves into a drawer. It includes the
 section selector, links, and a close control. The drawer closes when a reader
 follows a link. Keyboard focus stays in the drawer while it is open and returns
-to the menu control when it closes. Content and links remain readable if client
-JavaScript is unavailable.
+to the menu control when it closes. Without client JavaScript, the drawer and
+the header menus still open and close, and content and links remain readable.
 
 ## Sidebar badges
 

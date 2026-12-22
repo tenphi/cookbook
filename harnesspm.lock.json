@@ -26,9 +26,9 @@
       "integrity": "sha512-mG0MTb/VnFwH7SNQMfuFt6HQHFOyH8uE2i1hC26ZW8pTfeOFxdNm/rc/h4yYatkRYoCoyfdGIWaddrAv902Wpg=="
     },
     "@uniaria/core": {
-      "version": "0.18.1",
+      "version": "0.19.1",
       "plugin": "uniaria",
-      "integrity": "sha512-1lt2rst2NROtmxoKcf+Vz4D6k/diXoRe4jCigxqbbThTd8W9Bo2LP5jEDkXjC5xx9yhCBNXFUsV+pzoYVTMvJw=="
+      "integrity": "sha512-D7ek7JktGIxAypj3u/wwa9R4YGSMibVxXg7aQaggGDrxhZJziU0MNfD9KUd8BObowEkq6t21UIorGxPtXwWV5w=="
     }
   },
   "units": {
@@ -138,7 +138,7 @@
     },
     "uniaria:docs": {
       "kind": "docs",
-      "hash": "420a17e7fdb47897"
+      "hash": "d6dc75e28717cc44"
     },
     "uniaria:rules/usage": {
       "kind": "rules",
@@ -146,7 +146,7 @@
     },
     "uniaria:skills/uniaria-build": {
       "kind": "skills",
-      "hash": "08f5a507f0834f3d"
+      "hash": "7dc09b70c172e7bd"
     }
   },
   "patches": {

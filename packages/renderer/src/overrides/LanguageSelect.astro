@@ -3,6 +3,7 @@ import { routePath } from "@tenphi/docs";
 import { content } from "virtual:cookbook/config";
 import { localeTarget, routeLocale, messages } from "../localization.js";
 import { navigationPath } from "../navigation.js";
+import PopoverHost from "../components/PopoverHost.astro";
 import SelectPopover from "../components/SelectPopover.astro";
 import { LanguageSelectRoot } from "../components/LanguageSelect.styles.js";
 interface Props {
@@ -36,23 +37,25 @@ const selectedOption = options.find((option) => option.locale === selected);
 
 {
   options.length > 1 && (
-    <LanguageSelectRoot
-      data-compact={compact ? "" : undefined}
-      data-sidebar={sidebar ? "" : undefined}
-    >
-      <SelectPopover
-        triggerLabel={`${accessibleLabel}: ${selectedOption?.label ?? ""}`}
-        selectedLabel={selectedOption?.label ?? ""}
-        title={accessibleLabel}
-        icon="translate"
-        options={options.map((option) => ({
-          href: option.href,
-          label: option.label,
-          lang: option.lang,
-          hint: option.fallback ? ui.fallback : undefined,
-          current: option.locale === selected,
-        }))}
-      />
-    </LanguageSelectRoot>
+    <PopoverHost>
+      <LanguageSelectRoot
+        data-compact={compact ? "" : undefined}
+        data-sidebar={sidebar ? "" : undefined}
+      >
+        <SelectPopover
+          triggerLabel={`${accessibleLabel}: ${selectedOption?.label ?? ""}`}
+          selectedLabel={selectedOption?.label ?? ""}
+          title={accessibleLabel}
+          icon="translate"
+          options={options.map((option) => ({
+            href: option.href,
+            label: option.label,
+            lang: option.lang,
+            hint: option.fallback ? ui.fallback : undefined,
+            current: option.locale === selected,
+          }))}
+        />
+      </LanguageSelectRoot>
+    </PopoverHost>
   )
 }

@@ -19,7 +19,7 @@ export default defineConfig({
     versioning: "src/versioning.ts",
     "client/appearance": "src/client/appearance.ts",
     "client/elements": "src/client/elements.ts",
-    "client/popover-motion": "src/client/popover-motion.ts",
+    "client/popovers": "src/client/popovers.ts",
     "client/preview-height": "src/client/preview-height.ts",
     "client/preview-appearance": "src/client/preview-appearance.ts",
     "client/example": "src/client/example.ts",

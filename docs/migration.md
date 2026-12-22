@@ -47,6 +47,30 @@ upgrade the site's Cookbook runtime or package-manager dependencies. Commit the
 documentation lock separately when intentionally updating imported content.
 Local Markdown needs no lock update.
 
+## 0.35.x to 0.36
+
+The header popovers and the mobile drawer now run on UniAria's popover, loaded
+when a reader first reaches for one of their buttons. Sites that only use
+`docs.config.ts` need no changes. Check these if you style, script, or replace
+those components:
+
+- **Open state.** Their open styles use
+  `:popover-open & ![data-entering] & ![data-exiting]` instead of
+  `:popover-open & [data-open]`. Update overrides of `OpenPanel`, `Sidebar`, and
+  `Sidebar.OpenBackdrop` that use `[data-open]`: a popover opened before UniAria
+  loads doesn't have it.
+- **Markup.** The Version, Language, Appearance, section, and More popovers sit
+  inside a `cookbook-popover` element without a box of its own, so a `>` selector
+  from their container no longer reaches them. The section selector's root is now
+  a `div`, and the More button is marked `data-uni-part="popover-trigger"`
+  instead of `data-element="Trigger"`. The `HeaderLinks.Trigger` style name stays.
+- **Attributes.** Once UniAria runs, an open popover has `popover="manual"` and
+  `role="dialog"`. The open drawer hides the page behind it with `aria-hidden`
+  instead of `inert`.
+- **Removed module.** `client/popover-motion.js` is gone. If a component of yours
+  imports `initializePopoverMotion`, put its popover in a `cookbook-popover`
+  element, or drop the call and use `:popover-open` alone.
+
 ## 0.34.x to 0.35
 
 Borders, dividers, and buttons look slightly different. Configuration needs

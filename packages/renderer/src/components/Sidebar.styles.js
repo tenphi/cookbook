@@ -38,7 +38,7 @@ export const SidebarRoot = defineComponent("Sidebar", {
     translate: {
       "": "0",
       "!@md": "-100% 0",
-      ":popover-open & [data-open] & !@md": "0",
+      ":popover-open & ![data-entering] & ![data-exiting] & !@md": "0",
     },
     transition: {
       "": "none",
@@ -57,7 +57,10 @@ export const SidebarRoot = defineComponent("Sidebar", {
     },
     OpenBackdrop: {
       $: "&::backdrop",
-      opacity: { "": null, ":popover-open & [data-open]": "1" },
+      opacity: {
+        "": null,
+        ":popover-open & ![data-entering] & ![data-exiting] & !@md": "1",
+      },
     },
     MobileHeader: {
       display: "grid",

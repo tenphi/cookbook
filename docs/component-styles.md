@@ -201,7 +201,10 @@ PackageVersion. Add your own aliases with `theme.states`; redefining a built-in 
 changes the renderer's responsive layout, so check the whole site when doing so.
 
 Native pseudo-classes need no alias. Use `:popover-open` on a root or
-`@own(:popover-open)` for a selected descendant.
+`@own(:popover-open)` for a selected descendant. Cookbook's popovers and drawer
+fade and slide by adding `![data-entering] & ![data-exiting]`, the marks UniAria
+puts on them as they open and close. Don't rely on `[data-open]` there: a
+popover opened before UniAria loads doesn't have it.
 
 ### Appearance and motion states
 
@@ -468,9 +471,9 @@ The Appearance button in the desktop and mobile header opens one panel with
 Color scheme and Contrast sections. Color scheme offers Light, Dark, and Auto;
 Contrast offers Normal, High, and Auto. Each preference is independent, and
 selections are saved in the browser. The panel supports keyboard navigation,
-Escape, and outside-click dismissal. The Appearance, Language, Version, and mobile links
-popovers each fade and scale vertically from 96% to 100% over 120ms when
-opening and closing. Reduced motion disables the transition. Customize the
+Escape, and outside-click dismissal. The Appearance, Language, Version, section,
+and mobile links popovers each fade and scale vertically from 96% to 100% over
+120ms when opening and closing. Reduced motion disables the transition. Customize the
 Appearance states with
 `theme.styles.ThemeSelect.Panel` and `OpenPanel`; the root `$popover-transition`
 token controls the duration. Contrast can follow the system, force the
