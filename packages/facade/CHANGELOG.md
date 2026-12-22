@@ -1,5 +1,23 @@
 # @tenphi/cookbook
 
+## 0.36.1
+
+### Patch Changes
+
+- [#250](https://github.com/tenphi/cookbook/pull/250) [`a88d430`](https://github.com/tenphi/cookbook/commit/a88d43027e4efe144d5db14cffb9559a5bc8d954) Thanks [@tenphi](https://github.com/tenphi)! - A mouse press on a header button, such as Appearance or Language, or on a tab no
+  longer shows the keyboard focus ring when it is the first thing pressed on a
+  page. The ring still shows for the keyboard, also when a key follows the press,
+  as when Escape closes the menu. UniAria is updated to 0.20.0.
+
+  The focus rings of `Document.FocusRing` and `Tabs.Tab` now follow UniAria's
+  `data-focus-visible` as well as the browser's `:focus-visible`, so their state
+  key is `@own(:focus-visible | [data-focus-visible])`. If `theme.styles` changes
+  their `outline` with `@own(:focus-visible)`, use the new key.
+
+- Updated dependencies [[`a88d430`](https://github.com/tenphi/cookbook/commit/a88d43027e4efe144d5db14cffb9559a5bc8d954)]:
+  - @tenphi/renderer@0.36.1
+  - @tenphi/docs@0.36.1
+
 ## 0.36.0
 
 ### Minor Changes
