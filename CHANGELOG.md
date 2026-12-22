@@ -2,6 +2,15 @@
 
 All notable changes to Cookbook are documented here. Package-specific details remain in `packages/*/CHANGELOG.md`.
 
+## 0.36.2
+
+### Patch Changes
+
+- [#252](https://github.com/tenphi/cookbook/pull/252) [`deabe52`](https://github.com/tenphi/cookbook/commit/deabe5246455c28501d658cfdc9cd6fdf9c05d75) Thanks [@tenphi](https://github.com/tenphi)! - The first tap or click on a header menu, such as Appearance, or on the mobile
+  menu button is no longer lost when the menu's script finishes loading before the
+  finger or mouse button is lifted. Before, it did nothing, and a second one was
+  needed. UniAria is updated to 0.20.1.
+
 ## 0.36.1
 
 ### Patch Changes
