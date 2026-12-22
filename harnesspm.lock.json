@@ -26,9 +26,9 @@
       "integrity": "sha512-mG0MTb/VnFwH7SNQMfuFt6HQHFOyH8uE2i1hC26ZW8pTfeOFxdNm/rc/h4yYatkRYoCoyfdGIWaddrAv902Wpg=="
     },
     "@uniaria/core": {
-      "version": "0.20.0",
+      "version": "0.20.1",
       "plugin": "uniaria",
-      "integrity": "sha512-HHx08cKBwtgK3+/FMKndf116HToIlD/jlJzb07TWz2h90E952A5ABiUCvz+IjXInGgYymN/c5P0YpaZw+6ZBTg=="
+      "integrity": "sha512-khdyTkr81gBd21/MOmlCVSM8vsf9ooDWu6W37I+f67mNJGCysxu8ROJS+tM9dB+uXTJOVSjeO9rp79RckIEAMg=="
     }
   },
   "units": {
@@ -138,7 +138,7 @@
     },
     "uniaria:docs": {
       "kind": "docs",
-      "hash": "1d3fc9a8a80e3270"
+      "hash": "94a50be0936147ab"
     },
     "uniaria:rules/usage": {
       "kind": "rules",
