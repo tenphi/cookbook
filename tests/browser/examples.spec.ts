@@ -7,6 +7,11 @@ const viewportWidth = (page: Page, title: string) =>
   example(page, title)
     .locator("[data-example-viewport]")
     .evaluate((element) => Math.round(element.getBoundingClientRect().width));
+const hitsPreview = (page: Page, x: number, y: number) =>
+  page.evaluate(
+    ([x, y]) => document.elementFromPoint(x!, y!) instanceof HTMLIFrameElement,
+    [x, y],
+  );
 const frameState = (page: Page, title: string) =>
   page.frameLocator(`iframe[title="${title}"]`).locator("#state");
 
@@ -37,20 +42,26 @@ test("examples resize only their own preview, by button, keyboard or drag", asyn
   const handle = markup.locator("[data-example-handle]");
   await handle.scrollIntoViewIfNeeded();
   const box = (await handle.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const middle = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width / 2, middle);
+  expect(await hitsPreview(page, box.x - 150, middle)).toBe(true);
   await page.mouse.down();
-  await page.mouse.move(box.x - 150, box.y + box.height / 2, { steps: 5 });
+  // A quick first move lands on the preview, which must not take the drag. In
+  // the headless shell the drag works either way, so check what it lands on.
+  expect(await hitsPreview(page, box.x - 150, middle)).toBe(false);
+  await page.mouse.move(box.x - 150, middle, { steps: 5 });
   await expect(markup).toHaveAttribute("data-resizing", "");
   await page.mouse.up();
   await expect(markup).not.toHaveAttribute("data-resizing");
+  expect(await hitsPreview(page, box.x - 200, middle)).toBe(true);
   await expect
     .poll(() => viewportWidth(page, "Markup example"))
     .toBeLessThan(full - 100);
   await expect(markup.locator("[aria-pressed=true]")).toHaveCount(0);
   // Never narrower than the minimum.
-  await page.mouse.move(box.x - 150, box.y + box.height / 2);
+  await page.mouse.move(box.x - 150, middle);
   await page.mouse.down();
-  await page.mouse.move(box.x - 2000, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.move(box.x - 2000, middle, { steps: 5 });
   await page.mouse.up();
   expect(await viewportWidth(page, "Markup example")).toBe(240);
 });
