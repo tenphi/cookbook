@@ -1,5 +1,32 @@
 # @tenphi/cookbook
 
+## 0.36.0
+
+### Minor Changes
+
+- [#247](https://github.com/tenphi/cookbook/pull/247) [`b2c90ed`](https://github.com/tenphi/cookbook/commit/b2c90ed063ebf1f6ce71b9ea5feb0a757f2b5ac6) Thanks [@tenphi](https://github.com/tenphi)! - The header popovers (Version, Language, Appearance, and More) and the mobile
+  drawer now run on UniAria's popover, loaded when a reader first points at,
+  focuses, or presses one of their buttons. Pages load about 4 KB less JavaScript
+  up front. The popovers and the drawer also open and close without JavaScript, or
+  when the script fails to load.
+
+  Search opened with its shortcut over the drawer or a popover now returns focus
+  to the button that opened it.
+
+  If you style, script, or replace these components, see
+  [0.35.x to 0.36](https://cookbook.tenphi.me/migration/#035x-to-036) for the
+  changed open state, markup, and attributes, and the removed
+  `client/popover-motion.js`.
+
+### Patch Changes
+
+- [#248](https://github.com/tenphi/cookbook/pull/248) [`65d3a23`](https://github.com/tenphi/cookbook/commit/65d3a2389e2fed8d1235f65f12c88a7220563f97) Thanks [@tenphi](https://github.com/tenphi)! - A quick drag of an `Example`'s resize handle over its preview no longer gets
+  stuck in Chromium. The preview now follows the pointer at any speed and stops
+  when you release it.
+- Updated dependencies [[`65d3a23`](https://github.com/tenphi/cookbook/commit/65d3a2389e2fed8d1235f65f12c88a7220563f97), [`b2c90ed`](https://github.com/tenphi/cookbook/commit/b2c90ed063ebf1f6ce71b9ea5feb0a757f2b5ac6)]:
+  - @tenphi/renderer@0.36.0
+  - @tenphi/docs@0.36.0
+
 ## 0.35.4
 
 ### Patch Changes
