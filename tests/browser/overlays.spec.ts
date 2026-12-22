@@ -105,6 +105,34 @@ test("a press before UniAria arrives shows no focus ring once it does", async ({
   await expect(trigger).toHaveCSS("outline-style", "solid");
 });
 
+test("a press held while UniAria arrives opens the menu, with no focus ring", async ({
+  page,
+}) => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(uniaria, async (route) => {
+    await released;
+    await route.continue();
+  });
+  await page.goto("/manual/guide/");
+  const tools = page.locator("[data-element=Tools]");
+  const trigger = tools.getByRole("button", {
+    name: "Appearance",
+    exact: true,
+  });
+  await trigger.hover();
+  await page.mouse.down();
+  release();
+  // UniAria has taken the button over, too late to see the press begin.
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await page.mouse.up();
+  await expect(
+    tools.locator("cookbook-appearance-menu [popover]"),
+  ).toBeVisible();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(trigger).toHaveCSS("outline-style", "none");
+});
+
 test.describe("narrow screens", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
