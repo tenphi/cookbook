@@ -1,6 +1,6 @@
 {
   "name": "@tenphi/cookbook",
-  "version": "0.35.4",
+  "version": "0.36.0",
   "description": "Repository-native static documentation for Astro",
   "type": "module",
   "keywords": [
