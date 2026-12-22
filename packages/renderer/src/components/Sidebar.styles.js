@@ -59,7 +59,7 @@ export const SidebarRoot = defineComponent("Sidebar", {
       $: "&::backdrop",
       opacity: {
         "": null,
-        ":popover-open & ![data-entering] & ![data-exiting]": "1",
+        ":popover-open & ![data-entering] & ![data-exiting] & !@md": "1",
       },
     },
     MobileHeader: {

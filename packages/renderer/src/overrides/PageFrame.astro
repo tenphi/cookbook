@@ -13,11 +13,14 @@ const { hasSidebar } = Astro.locals.cookbookRoute;
         data-element="PopoverHost"
         labelled-by="cookbook__sidebar-navigation"
       >
+        {/* Until UniAria runs, a popover reads as an unnamed group around the
+            navigation, on wide pages too, so its role is dropped. */}
         <SidebarRoot
           className="sidebar-pane"
           id="cookbook__sidebar"
           data-print-hidden=""
           popover="auto"
+          role="none"
           data-uni="popover"
         >
           <nav

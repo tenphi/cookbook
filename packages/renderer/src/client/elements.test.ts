@@ -150,20 +150,21 @@ it("takes over a server-rendered select popover", async () => {
 it("leaves the sidebar plain content while inline", async () => {
   const expectQuiet = quiet();
   await import("./elements.js");
-  // The anatomy PageFrame.astro renders.
+  // The anatomy PageFrame.astro renders, inline from the start as on a wide
+  // page, where the sidebar pane sets it before UniAria loads.
   document.body.innerHTML = `
     <button type="button" popovertarget="sidebar">Menu</button>
-    <cookbook-popover data-element="PopoverHost" labelled-by="navigation">
-      <div id="sidebar" data-element="Sidebar" data-uni="popover">
+    <cookbook-popover data-element="PopoverHost" labelled-by="navigation" inline>
+      <div id="sidebar" data-element="Sidebar" data-uni="popover" popover="auto" role="none">
         <nav id="navigation" data-element="Content" aria-label="Main navigation"></nav>
       </div>
     </cookbook-popover>`;
   const host = document.querySelector("cookbook-popover")!;
   const sidebar = document.querySelector<HTMLElement>("#sidebar")!;
-  host.isInline = true;
   await Promise.resolve();
   expect(sidebar.hasAttribute("data-inline")).toBe(true);
-  for (const name of ["popover", "role", "hidden", "aria-labelledby"])
+  expect(sidebar.getAttribute("role")).toBe("none");
+  for (const name of ["popover", "hidden", "aria-labelledby"])
     expect(sidebar.hasAttribute(name)).toBe(false);
   host.isInline = false;
   await Promise.resolve();

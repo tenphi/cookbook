@@ -217,7 +217,7 @@ test.describe("narrow screens", () => {
     await menu.click();
     await expect(close).toBeInViewport();
     await expect(close).toBeFocused();
-    await expect(drawer).not.toHaveAttribute("role");
+    await expect(drawer).toHaveAttribute("role", "none");
 
     release();
     await expect(drawer).toHaveAttribute("role", "dialog");
@@ -263,6 +263,19 @@ test.describe("narrow screens", () => {
       await expect(languages).toBeHidden();
       await close.click();
       await expect(drawer).toBeHidden();
+
+      // Open as the page gets wide, it is the sidebar and dims nothing.
+      await page.getByRole("button", { name: /Menu/ }).click();
+      await expect(close).toBeInViewport();
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await expect(drawer).toBeVisible();
+      await expect
+        .poll(() =>
+          drawer.evaluate(
+            (node) => getComputedStyle(node, "::backdrop").opacity,
+          ),
+        )
+        .toBe("0");
       await context.close();
     });
 
@@ -290,7 +303,8 @@ test("UniAria loads once a popover button is reached for", async ({ page }) => {
   expect(requests).toBe(0);
   const sidebar = page.locator("#cookbook__sidebar");
   // Plain content on wide pages: a closed popover reads as an unnamed group.
-  await expect(sidebar).not.toHaveAttribute("popover");
+  await expect(sidebar).toHaveAttribute("role", "none");
+  await expect(sidebar).toBeVisible();
 
   await page.getByRole("button", { name: "Appearance", exact: true }).hover();
   await expect.poll(() => requests).toBe(1);

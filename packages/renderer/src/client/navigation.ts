@@ -33,10 +33,6 @@ class CookbookSidebarPane extends HTMLElement {
     const sync = () => {
       // Set before UniAria loads, it applies as the element is defined.
       if (host) host.isInline = wide.matches;
-      // Plain content is no popover. UniAria drops only the "manual" it wrote
-      // itself: https://github.com/tenphi/uniaria/issues/455
-      if (this.popover !== "manual")
-        this.popover = wide.matches ? null : "auto";
     };
     sync();
     wide.addEventListener("change", sync, { signal });
