@@ -1,0 +1,18 @@
+---
+/**
+ * Hands the native popover in its slot to UniAria. Mark the button
+ * `data-uni-part="popover-trigger"` with `popovertarget`, and the panel
+ * `data-uni="popover"` with `popover="auto"`: that form works on its own until
+ * UniAria loads.
+ *
+ * Like a native popover, it leaves focus on its button and the page usable.
+ */
+---
+
+<cookbook-popover data-element="PopoverHost" non-modal="" focus-on-open="false">
+  <slot />
+</cookbook-popover>
+
+<script>
+  import "../client/popovers.js";
+</script>

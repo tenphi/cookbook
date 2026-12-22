@@ -65,15 +65,16 @@ export function selectPopoverStyles({
     },
     OpenPanel: {
       $: '> [data-element="Panel"]',
-      // UniAria clears data-entering after two frames in the top layer,
-      // giving the closed opacity and scale a painted starting point.
+      // UniAria marks the first frames in the top layer and the last ones, so
+      // both transitions start from a painted pose. A native popover, before
+      // UniAria loads, has neither mark and opens at once.
       opacity: {
         "": null,
-        "@own(:popover-open & [data-open] & ![data-entering])": "1",
+        "@own(:popover-open & ![data-entering] & ![data-exiting])": "1",
       },
       scale: {
         "": null,
-        "@own(:popover-open & [data-open] & ![data-entering])": "1",
+        "@own(:popover-open & ![data-entering] & ![data-exiting])": "1",
       },
     },
     PanelTitle: {

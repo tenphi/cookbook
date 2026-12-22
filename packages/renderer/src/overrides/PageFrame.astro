@@ -9,21 +9,26 @@ const { hasSidebar } = Astro.locals.cookbookRoute;
   <HeaderFrameRoot className="header"><slot name="header" /></HeaderFrameRoot>
   {
     hasSidebar && (
-      <SidebarRoot
-        className="sidebar-pane"
-        id="cookbook__sidebar"
-        data-print-hidden=""
-        popover="auto"
-        aria-label={Astro.locals.t("sidebarNav.accessibleLabel")}
-        tabIndex={-1}
+      <cookbook-popover
+        data-element="PopoverHost"
+        labelled-by="cookbook__sidebar-navigation"
       >
-        <nav
-          data-element="Content"
-          aria-label={Astro.locals.t("sidebarNav.accessibleLabel")}
+        <SidebarRoot
+          className="sidebar-pane"
+          id="cookbook__sidebar"
+          data-print-hidden=""
+          popover="auto"
+          data-uni="popover"
         >
-          <slot name="sidebar" />
-        </nav>
-      </SidebarRoot>
+          <nav
+            id="cookbook__sidebar-navigation"
+            data-element="Content"
+            aria-label={Astro.locals.t("sidebarNav.accessibleLabel")}
+          >
+            <slot name="sidebar" />
+          </nav>
+        </SidebarRoot>
+      </cookbook-popover>
     )
   }
   <div data-element="MainFrame"><slot /></div>

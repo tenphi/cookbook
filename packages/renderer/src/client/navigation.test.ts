@@ -1,164 +1,112 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import "./navigation.js";
+import { afterEach, expect, it, vi } from "vitest";
 
-let desktop: boolean;
-let media: EventTarget & { readonly matches: boolean };
+// Reached for in a test, it would load UniAria.
+vi.mock("./popovers.js", () => ({}));
 
-beforeEach(() => {
-  desktop = false;
-  media = Object.assign(new EventTarget(), {
-    get matches() {
-      return desktop;
-    },
-  });
-  Object.defineProperty(media, "matches", { get: () => desktop });
-  vi.stubGlobal("matchMedia", () => media);
-  vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue({
-    length: 1,
-  } as DOMRectList);
-});
+// The module asks for the media query once, as it loads.
+let isWide = false;
+const media = new EventTarget();
+Object.defineProperty(media, "matches", { get: () => isWide });
+vi.stubGlobal("matchMedia", () => media);
+await import("./navigation.js");
+
+function resize(value: boolean) {
+  isWide = value;
+  media.dispatchEvent(new Event("change"));
+}
+
 afterEach(() => {
   document.body.replaceChildren();
   vi.restoreAllMocks();
-  vi.unstubAllGlobals();
+  isWide = false;
 });
 
-function popover(element: HTMLElement) {
-  let open = false;
+/** happy-dom has no Popover API. */
+function openable(element: HTMLElement) {
+  let isOpen = false;
   const matches = element.matches.bind(element);
   vi.spyOn(element, "matches").mockImplementation((selector) =>
-    selector === ":popover-open" ? open : matches(selector),
+    selector === ":popover-open" ? isOpen : matches(selector),
   );
-  const toggle = (value: boolean) => {
-    open = value;
-    element.dispatchEvent(new Event("toggle"));
+  element.hidePopover = () => {
+    isOpen = false;
   };
-  element.hidePopover = vi.fn(() => toggle(false));
-  return { toggle, isOpen: () => open };
-}
-
-function mount() {
-  document.body.innerHTML =
-    '<a data-element="SkipLink" href="#main">Skip</a><header data-element="HeaderFrame"><button data-element="MobileMenuToggle" popovertarget="cookbook__sidebar">Open</button></header><main data-element="MainFrame" id="main"></main>';
-  const pane = document.createElement("cookbook-sidebar-pane");
-  pane.id = "cookbook__sidebar";
-  pane.innerHTML =
-    '<a href="/">Home</a><button autofocus>Close</button><div data-element="MobileNavigationTabs"><button>Sections</button><div popover="auto"><a href="/guide">Guide</a></div></div><a href="/next">Next</a>';
-  const state = popover(pane);
-  document.body.append(pane);
   return {
-    pane,
-    ...state,
-    trigger: document.querySelector<HTMLButtonElement>(
-      "[data-element=MobileMenuToggle]",
-    )!,
-    main: document.querySelector<HTMLElement>("[data-element=MainFrame]")!,
-    header: document.querySelector<HTMLElement>("[data-element=HeaderFrame]")!,
-    close: pane.querySelector("button")!,
+    open: () => {
+      isOpen = true;
+    },
+    isOpen: () => isOpen,
   };
 }
 
-describe("responsive navigation", () => {
-  it("isolates the mobile drawer and restores prior inert state and focus on close", () => {
-    const { pane, toggle, trigger, main, header, close } = mount();
-    main.inert = true;
-    toggle(true);
-    expect(pane.hasAttribute("data-open")).toBe(true);
-    expect(pane.getAttribute("role")).toBe("dialog");
-    expect(header.inert).toBe(true);
-    expect(document.activeElement).toBe(close);
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    toggle(false);
-    expect(pane.hasAttribute("data-open")).toBe(false);
-    expect(header.inert).toBe(false);
-    expect(main.inert).toBe(true);
-    expect(document.activeElement).toBe(trigger);
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-  });
+function mountDrawer() {
+  document.body.innerHTML = `
+    <cookbook-popover>
+      <cookbook-sidebar-pane id="cookbook__sidebar" popover="auto">
+        <a href="/next">Next</a>
+      </cookbook-sidebar-pane>
+    </cookbook-popover>`;
+  const pane = document.querySelector<HTMLElement>("cookbook-sidebar-pane")!;
+  return {
+    host: document.querySelector("cookbook-popover")!,
+    pane,
+    link: pane.querySelector("a")!,
+    ...openable(pane),
+  };
+}
 
-  it("keeps focus that moved inside the drawer before its toggle event", () => {
-    const { pane, toggle } = mount();
-    const next = pane.querySelector<HTMLAnchorElement>('a[href="/next"]')!;
-    next.focus();
-    toggle(true);
-    expect(document.activeElement).toBe(next);
-  });
+const click = () =>
+  new MouseEvent("click", { bubbles: true, cancelable: true });
 
-  it("wraps keyboard focus inside the open drawer", () => {
-    const { pane, toggle } = mount();
-    toggle(true);
-    const first = pane.querySelector("a")!;
-    const last = pane.querySelector<HTMLAnchorElement>('a[href="/next"]')!;
-    first.focus();
-    first.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        key: "Tab",
-        shiftKey: true,
-        bubbles: true,
-        cancelable: true,
-      }),
-    );
-    expect(document.activeElement).toBe(last);
-    last.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        key: "Tab",
-        bubbles: true,
-        cancelable: true,
-      }),
-    );
-    expect(document.activeElement).toBe(first);
-  });
+it("makes the sidebar plain content on wide pages and a popover on narrow ones", () => {
+  const { host, pane } = mountDrawer();
+  expect(host.isInline).toBe(false);
+  expect(pane.getAttribute("popover")).toBe("auto");
+  resize(true);
+  expect(host.isInline).toBe(true);
+  expect(pane.hasAttribute("popover")).toBe(false);
+  resize(false);
+  expect(host.isInline).toBe(false);
+  expect(pane.getAttribute("popover")).toBe("auto");
+});
 
-  it("dismisses page links while preserving prevented disclosure clicks", () => {
-    const { pane, toggle, isOpen } = mount();
-    const link = pane.querySelector<HTMLAnchorElement>('a[href="/next"]')!;
-    toggle(true);
-    const prevented = new MouseEvent("click", {
-      bubbles: true,
-      cancelable: true,
-    });
-    prevented.preventDefault();
-    link.dispatchEvent(prevented);
-    expect(isOpen()).toBe(true);
-    link.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(isOpen()).toBe(false);
-  });
+it("leaves the popover attribute alone once it is UniAria's", () => {
+  const { host, pane } = mountDrawer();
+  pane.setAttribute("popover", "manual");
+  resize(true);
+  expect(host.isInline).toBe(true);
+  expect(pane.getAttribute("popover")).toBe("manual");
+});
 
-  it("releases the page when resizing to desktop or removing the drawer", () => {
-    const { pane, toggle, header, main } = mount();
-    toggle(true);
-    desktop = true;
-    media.dispatchEvent(new Event("change"));
-    expect(pane.popover).toBeNull();
-    expect(pane.hasAttribute("data-open")).toBe(false);
-    expect(pane.hasAttribute("role")).toBe(false);
-    expect(header.inert).toBe(false);
-    expect(main.inert).toBe(false);
-    desktop = false;
-    media.dispatchEvent(new Event("change"));
-    expect(pane.popover).toBe("auto");
-    toggle(true);
-    pane.remove();
-    expect(pane.hasAttribute("data-open")).toBe(false);
-    expect(header.inert).toBe(false);
-    expect(main.inert).toBe(false);
-  });
+it("closes the drawer on a followed link, not on a prevented click", () => {
+  const { link, open, isOpen } = mountDrawer();
+  open();
+  const prevented = click();
+  prevented.preventDefault();
+  link.dispatchEvent(prevented);
+  expect(isOpen()).toBe(true);
+  link.dispatchEvent(click());
+  expect(isOpen()).toBe(false);
+});
 
-  it("dismisses More on navigation and desktop resize, including pages without a sidebar", () => {
-    const menu = document.createElement("cookbook-header-links");
-    menu.innerHTML = '<div popover="auto"><a href="/next">Next</a></div>';
-    const panel = menu.querySelector("div")!;
-    const { toggle, isOpen } = popover(panel);
-    document.body.append(menu);
-    toggle(true);
-    panel
-      .querySelector("a")!
-      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(isOpen()).toBe(false);
-    toggle(true);
-    desktop = true;
-    media.dispatchEvent(new Event("change"));
-    expect(isOpen()).toBe(false);
-  });
+it("closes More on a followed link and on a resize, without a sidebar", () => {
+  const links = document.createElement("cookbook-header-links");
+  links.innerHTML = '<div popover="auto"><a href="/next">Next</a></div>';
+  document.body.append(links);
+  const panel = links.querySelector<HTMLElement>("[popover]")!;
+  const { open, isOpen } = openable(panel);
+  open();
+  panel.querySelector("a")!.dispatchEvent(click());
+  expect(isOpen()).toBe(false);
+  open();
+  resize(true);
+  expect(isOpen()).toBe(false);
+});
+
+it("stops following the page once removed", () => {
+  const { host, pane } = mountDrawer();
+  pane.remove();
+  resize(true);
+  expect(host.isInline).toBe(false);
 });

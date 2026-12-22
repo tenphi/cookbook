@@ -34,7 +34,10 @@ it("imports without customElements, as during server rendering", async () => {
 const quiet = () => {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   return () => {
-    expect(warn.mock.calls).toEqual([]);
+    // happy-dom has no anchor positioning, which isn't about the markup.
+    expect(
+      warn.mock.calls.filter(([text]) => !/anchor positioning/.test(text)),
+    ).toEqual([]);
     warn.mockRestore();
   };
 };
@@ -113,5 +116,58 @@ it("leaves a toolbar host without a toolbar alone", async () => {
   document.body.innerHTML = `<cookbook-toolbar data-element="Caption"><strong data-element="Name">Card</strong></cookbook-toolbar>`;
   await Promise.resolve();
   expect(document.querySelector("[role=toolbar]")).toBeNull();
+  expectQuiet();
+});
+
+it("takes over a server-rendered select popover", async () => {
+  const expectQuiet = quiet();
+  // The anatomy SelectPopover.astro and PopoverHost.astro render.
+  document.body.innerHTML = `
+    <cookbook-popover data-element="PopoverHost" non-modal="" focus-on-open="false">
+      <div data-element="VersionSwitcher">
+        <button type="button" data-uni-part="popover-trigger" popovertarget="versions">Version</button>
+        <div id="versions" data-element="Panel" data-uni="popover" popover="auto" aria-label="Version">
+          <a href="/v1/">1.0</a>
+        </div>
+      </div>
+    </cookbook-popover>`;
+  await import("./elements.js");
+  await Promise.resolve();
+  const trigger = document.querySelector("button")!;
+  const panel = document.querySelector<HTMLElement>("#versions")!;
+  expect(panel.getAttribute("role")).toBe("dialog");
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  trigger.click();
+  await Promise.resolve();
+  expect(panel.hasAttribute("data-open")).toBe(true);
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  trigger.click();
+  await Promise.resolve();
+  expect(panel.hasAttribute("data-open")).toBe(false);
+  expectQuiet();
+});
+
+it("leaves the sidebar plain content while inline", async () => {
+  const expectQuiet = quiet();
+  await import("./elements.js");
+  // The anatomy PageFrame.astro renders.
+  document.body.innerHTML = `
+    <button type="button" popovertarget="sidebar">Menu</button>
+    <cookbook-popover data-element="PopoverHost" labelled-by="navigation">
+      <div id="sidebar" data-element="Sidebar" data-uni="popover">
+        <nav id="navigation" data-element="Content" aria-label="Main navigation"></nav>
+      </div>
+    </cookbook-popover>`;
+  const host = document.querySelector("cookbook-popover")!;
+  const sidebar = document.querySelector<HTMLElement>("#sidebar")!;
+  host.isInline = true;
+  await Promise.resolve();
+  expect(sidebar.hasAttribute("data-inline")).toBe(true);
+  for (const name of ["popover", "role", "hidden", "aria-labelledby"])
+    expect(sidebar.hasAttribute(name)).toBe(false);
+  host.isInline = false;
+  await Promise.resolve();
+  expect(sidebar.getAttribute("role")).toBe("dialog");
+  expect(sidebar.getAttribute("aria-labelledby")).toBe("navigation");
   expectQuiet();
 });

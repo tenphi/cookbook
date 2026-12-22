@@ -4,6 +4,15 @@ type PagefindOptions = Record<string, unknown> & {
   processResult?: (result: SearchResult) => SearchResult | void;
 };
 
+/** The button outside a popover that opens it. */
+const popoverButton = (popover: HTMLElement) =>
+  [
+    ...document.querySelectorAll<HTMLButtonElement>("button[popovertarget]"),
+  ].find(
+    (button) =>
+      button.popoverTargetElement === popover && !popover.contains(button),
+  );
+
 /** Own the dialog lifecycle; Pagefind owns indexing, filtering and result rendering. */
 export function initializeSearch(
   element: HTMLElement,
@@ -114,13 +123,23 @@ export function initializeSearch(
     generation += 1;
     closing = false;
     if (!dialog.open) {
+      const active = document.activeElement;
+      const popovers = [
+        ...document.querySelectorAll<HTMLElement>(":popover-open"),
+      ];
+      // An open popover closes, so focus returns to the button that opened it.
+      const popover = popovers.find((element) => element.contains(active));
       returnFocus =
         trigger ??
-        (document.activeElement instanceof HTMLElement &&
-        document.activeElement !== document.body
-          ? document.activeElement
-          : open);
+        (popover
+          ? popoverButton(popover)
+          : active instanceof HTMLElement && active !== document.body
+            ? active
+            : undefined) ??
+        open;
       dialog.removeAttribute("data-open");
+      // The dialog closes native popovers itself, but not UniAria's.
+      popovers.forEach((element) => element.hidePopover());
       dialog.showModal();
     }
     // Do this synchronously, before the lazy import releases user activation.

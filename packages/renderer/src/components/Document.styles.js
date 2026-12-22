@@ -51,7 +51,7 @@ export default function DocumentStyles() {
       "$docs-menu-button-size": { "": "2.5rem", "!@md": "2.25rem" },
       "$docs-mobile-toc-height": "0rem",
       Islands: {
-        $: "astro-island, astro-slot, astro-static-slot",
+        $: "astro-island, astro-slot, astro-static-slot, [data-element=PopoverHost]",
         display: "contents",
       },
     }),

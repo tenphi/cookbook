@@ -182,19 +182,14 @@ for (const transition of [
   }
 }
 if (
-  // Native panels use data-open; UniAria also holds the entering frame.
-  !/\[data-element="Panel"\]:where\(\[data-open\]:popover-open\)\s*\{\s*opacity:\s*1;\s*scale:\s*1;/.test(
-    sharedCss,
-  ) ||
-  !/\[data-element="Panel"\]:where\(\[data-open\]:not\(\[data-entering\]\):popover-open\)\s*\{\s*opacity:\s*1;\s*scale:\s*1;/.test(
+  // UniAria marks the first and last frames; a native panel has neither mark.
+  !/\[data-element="?Panel"?\]:where\(:not\(\[data-entering\]\):not\(\[data-exiting\]\):popover-open\)\s*\{\s*opacity:\s*1;\s*scale:\s*1;/.test(
     sharedCss,
   ) ||
   !sharedCss.includes("scale: 1 0.96") ||
   !sharedCss.includes("display var(--popover-transition) allow-discrete")
 ) {
-  throw new Error(
-    "Native and UniAria popovers must preserve their fade and scale transitions.",
-  );
+  throw new Error("Popovers must preserve their fade and scale transitions.");
 }
 const notFound = await readFile(join(output, "404.html"), "utf8");
 if (
@@ -478,11 +473,11 @@ async function checkAssetBudgets() {
     [
       "all JavaScript including lazy Pagefind assets",
       total([".js", ".mjs"]),
-      // Include UniAria's runtime, loaded only by pages that use it: popover
-      // and dialog for the mobile section popover, tabs for Tabs, CodeGroup
-      // and Example sources, and toolbar for Example controls (~111 KB raw,
-      // ~33 KB brotli). The measured total is ~858 KiB; keep initial page JS
-      // under its existing 24 KiB cap.
+      // Include UniAria's runtime, loaded on demand: popover for the header
+      // popovers and the mobile drawer once a reader reaches for one, tabs for
+      // Tabs, CodeGroup and Example sources, and toolbar for Example controls
+      // (~121 KB raw, ~36 KB brotli). The measured total is ~865 KiB; keep
+      // initial page JS under its existing 24 KiB cap.
       880 * 1024,
     ],
     ["font files", total([".woff2", ".woff", ".ttf"]), 100 * 1024],

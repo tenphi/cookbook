@@ -40,8 +40,8 @@ catalog:
   "@tenphi/tasty": 3.26.1
   "@tenphi/glaze": 3.5.2
   "@tenphi/eslint-plugin-tasty": 1.26.0
-  "@uniaria/core": 0.18.1
-  "@uniaria/elements": 0.18.1
+  "@uniaria/core": 0.19.0
+  "@uniaria/elements": 0.19.0
   typescript: ^7.0.2
   vitest: ^4.1.11
 

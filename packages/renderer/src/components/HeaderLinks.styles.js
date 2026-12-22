@@ -71,7 +71,7 @@ export const HeaderLinksRoot = defineComponent("HeaderLinks", {
       },
     },
     Trigger: {
-      $: "Trigger",
+      $: "> button",
       display: "grid",
       hide: { "": true, "!@md": false },
       placeItems: "center",
@@ -84,7 +84,7 @@ export const HeaderLinksRoot = defineComponent("HeaderLinks", {
       fill: "#clear",
     },
     HoverTrigger: {
-      $: "[data-element=Trigger]",
+      $: "> button",
       color: { "": null, "@own(:hover)": "#text" },
       fill: { "": null, "@own(:hover)": "#surface-2-hover" },
     },
@@ -114,8 +114,14 @@ export const HeaderLinksRoot = defineComponent("HeaderLinks", {
     },
     OpenPanel: {
       $: "[data-element=Panel]",
-      opacity: { "": null, "@own(:popover-open & [data-open])": "1" },
-      scale: { "": null, "@own(:popover-open & [data-open])": "1" },
+      opacity: {
+        "": null,
+        "@own(:popover-open & ![data-entering] & ![data-exiting])": "1",
+      },
+      scale: {
+        "": null,
+        "@own(:popover-open & ![data-entering] & ![data-exiting])": "1",
+      },
     },
     PanelNavigation: {
       $: "Panel nav",

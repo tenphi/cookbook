@@ -16,11 +16,11 @@ catalogs:
       specifier: 3.26.1
       version: 3.26.1
     '@uniaria/core':
-      specifier: 0.18.1
-      version: 0.18.1
+      specifier: 0.19.0
+      version: 0.19.0
     '@uniaria/elements':
-      specifier: 0.18.1
-      version: 0.18.1
+      specifier: 0.19.0
+      version: 0.19.0
     astro:
       specifier: ^7.3.2
       version: 7.3.2
@@ -300,10 +300,10 @@ importers:
         version: 3.26.1(@babel/core@7.29.7(supports-color@10.2.2))(@babel/helper-plugin-utils@7.29.7)(@babel/types@7.29.8)(jiti@2.7.0)(react@19.2.8)
       '@uniaria/core':
         specifier: 'catalog:'
-        version: 0.18.1
+        version: 0.19.0
       '@uniaria/elements':
         specifier: 'catalog:'
-        version: 0.18.1
+        version: 0.19.0
       beautiful-mermaid:
         specifier: ^1.1.3
         version: 1.1.3
@@ -2061,12 +2061,12 @@ packages:
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
-  '@uniaria/core@0.18.1':
-    resolution: {integrity: sha512-1lt2rst2NROtmxoKcf+Vz4D6k/diXoRe4jCigxqbbThTd8W9Bo2LP5jEDkXjC5xx9yhCBNXFUsV+pzoYVTMvJw==}
+  '@uniaria/core@0.19.0':
+    resolution: {integrity: sha512-V8uZAha0Um+dreUWRw4UhOm9lc33zQDazHp914aIoytboCpv13q+Z21juI9E63pnl3txepPr4B33swR1ni+x2A==}
     engines: {node: '>=22'}
 
-  '@uniaria/elements@0.18.1':
-    resolution: {integrity: sha512-+ImUKWK3KNXDgXY1cf/bquKgHXMczL/OEE5pwPmBXqwpkSSbbHBMH5Zy66WKu2xCX0QoqzECHpz3JQn/41AT4Q==}
+  '@uniaria/elements@0.19.0':
+    resolution: {integrity: sha512-6HTLatJf385wy81og4++F70jwZStWkQhhiPmB2ky+7/5MOZ6adUosuUgQ4LPOKWFiGp3+6QzDH2DdgejsG+B5Q==}
     engines: {node: '>=22'}
 
   '@vitejs/plugin-react@5.2.0':
@@ -6257,13 +6257,13 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@uniaria/core@0.18.1':
+  '@uniaria/core@0.19.0':
     dependencies:
       '@internationalized/number': 3.6.9
 
-  '@uniaria/elements@0.18.1':
+  '@uniaria/elements@0.19.0':
     dependencies:
-      '@uniaria/core': 0.18.1
+      '@uniaria/core': 0.19.0
 
   '@vitejs/plugin-react@5.2.0(supports-color@10.2.2)(vite@8.2.2(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.12)(yaml@2.9.1))':
     dependencies:
