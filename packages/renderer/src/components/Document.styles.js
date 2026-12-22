@@ -201,7 +201,9 @@ export default function DocumentStyles() {
         $: ":where(a), :where(button), :where(input), :where(select), :where(textarea), :where(summary)",
         outline: {
           "": null,
-          "@own(:focus-visible)":
+          // UniAria's own state too: after a mouse press and then a key, as
+          // when Escape closes a menu, the browser can leave its own off.
+          "@own(:focus-visible | [data-focus-visible])":
             "$outline-width solid #focus / $outline-offset",
         },
       },

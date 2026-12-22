@@ -49,6 +49,33 @@ test("header popovers return focus to their trigger after Escape", async ({
   }
 });
 
+test("a header button shows its focus ring for keys, not for a mouse press", async ({
+  page,
+}) => {
+  const tools = page.locator("[data-element=Tools]");
+  for (const { name, menu } of [
+    { name: "Appearance", menu: "cookbook-appearance-menu" },
+    { name: "Select language: English", menu: "cookbook-language-select" },
+  ]) {
+    // A new page, where nothing has focus: browsers show the focus a script
+    // moves then, and UniAria moves it for a press.
+    await page.goto("/manual/guide/");
+    const trigger = tools.getByRole("button", { name, exact: true });
+    const panel = tools.locator(`${menu} [popover]`);
+    await trigger.hover();
+    // UniAria has taken the button over.
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveCSS("outline-style", "none");
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveCSS("outline-style", "solid");
+  }
+});
+
 test.describe("narrow screens", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

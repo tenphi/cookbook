@@ -100,7 +100,8 @@ changes only if `theme.styles` customizes `Tabs`, `Tab`, or `CodeGroup`.
 - **Tabs and code groups.** `Tabs` and `CodeGroup` run on UniAria's tabs,
   as an Example's sources do, and their parts follow its anatomy:
   - `Tabs.Button` is now `Tabs.Tab`. Style the selected and focused tab with
-    its `@own([data-selected])` and `@own(:focus-visible)` states instead of
+    its `@own([data-selected])` and
+    `@own(:focus-visible | [data-focus-visible])` states instead of
     `SelectedButton` and `FocusedButton`. The panels, formerly `Tabs.Tab`, are
     `Tabs.Panel`, and a `Tab`'s root is marked `data-element="Panel"`.
   - `Tab.HiddenHeading` is gone. `Tab.Heading` names the panel while the tabs
