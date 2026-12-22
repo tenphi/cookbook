@@ -154,6 +154,9 @@ export const ExampleRoot = defineComponent("Example", {
       $: VIEWPORT,
       // eslint-disable-next-line tasty/no-style-spread -- The frame is Preview's frame, defined once there.
       ...previewFrameStyles,
+      // The handle captures the pointer only from the next move on. A quick
+      // drag lands that move on the frame, which would then keep the drag.
+      pointerEvents: { "": null, resizing: "none" },
     },
     ResizeHandle: {
       $: VIEWPORT,
