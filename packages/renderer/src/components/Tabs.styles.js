@@ -44,7 +44,7 @@ export const TabsRoot = defineComponent("Tabs", {
       fill: { "": "#clear", "@own([data-selected])": "#accent-surface" },
       outline: {
         "": null,
-        "@own(:focus-visible)":
+        "@own(:focus-visible | [data-focus-visible])":
           "$outline-width #focus / ($outline-offset * -1)",
       },
       cursor: "pointer",
