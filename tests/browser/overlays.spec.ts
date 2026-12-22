@@ -76,6 +76,35 @@ test("a header button shows its focus ring for keys, not for a mouse press", asy
   }
 });
 
+test("a press before UniAria arrives shows no focus ring once it does", async ({
+  page,
+}) => {
+  // A tap loads UniAria itself, so on a touch screen this is every first one.
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route(uniaria, async (route) => {
+    await released;
+    await route.continue();
+  });
+  await page.goto("/manual/guide/");
+  const tools = page.locator("[data-element=Tools]");
+  const trigger = tools.getByRole("button", {
+    name: "Appearance",
+    exact: true,
+  });
+  await trigger.click();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).not.toHaveAttribute("aria-expanded");
+
+  release();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(trigger).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveCSS("outline-style", "solid");
+});
+
 test.describe("narrow screens", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
